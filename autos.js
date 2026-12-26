@@ -26,7 +26,7 @@ const PAINTS=[0xe9ebec,0xe9ebec,0xa9adb1,0xa9adb1,0x54585d,0x54585d,0x101114,0x1
 
 const CAR_GLSL=GLSL_NOISE.replace('i<5','i<3').replace('return s;}','return s*1.107;}')+GLSL_SKY+`varying vec3 vWP;varying vec3 vWN;varying vec3 vOP;varying vec3 vON;uniform float uNight,uWet,uT;uniform vec3 uL,uLc;
   // what a shiny panel sees: sky, a skyline, and the road
-  vec3 envR(vec3 r,float ro){vec3 s=skyBase(normalize(vec3(r.x,max(r.y,0.)+.02,r.z)));if(r.y<.5){float a=atan(r.x,r.z)*3.2+vWP.x*.013+vWP.z*.017,id=floor(a),f=fract(a),k=h21(vec2(id,3.)),h=.05+.27*k*smoothstep(0.,.04+ro,f)*smoothstep(1.,.96-ro,f),e=.02+ro*.22;vec3 b=pow(uH*.5+.04,vec3(2.2))*(.45+.8*h21(vec2(id,7.)));if(ro<.2)b+=vec3(1.3,.8,.36)*uNight*step(.62,h21(floor(vec2(a*14.,r.y*46.))))*.5;
+  vec3 envR(vec3 r,float ro){vec3 s=skyBase(normalize(vec3(r.x,max(r.y,0.)+.02,r.z)));if(r.y<.5){float a=atan(r.x,r.z)*3.2+vWP.x*.013+vWP.z*.017,id=floor(a),f=fract(a),k=h21(vec2(id,3.)),h=.05+.27*k*smoothstep(0.,.04+ro,f)*smoothstep(1.,.96-ro,f),e=.02+ro*.22;vec3 b=pow(uH*.5+.04,vec3(2.2))*(.45+.8*h21(vec2(id,7.)));if(ro<.1)b+=vec3(1.3,.8,.36)*uNight*step(.62,h21(floor(vec2(a*14.,r.y*46.))))*.5;
       s=mix(s,b,smoothstep(h+e,h-e,r.y));s=mix(s,pow(uH*.34+.03,vec3(2.2))*.8,smoothstep(.03+ro*.2,-.05-ro*.2,r.y));}return s;}`;
 const carHook=(mat,frag,un={},key)=>{mat.onBeforeCompile=s=>{Object.assign(s.uniforms,ENV,un);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;varying vec3 vOP;varying vec3 vON;').replace('#include <fog_vertex>','#include <fog_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;vWN=normalize(mat3(modelMatrix)*objectNormal);vOP=position;vON=normal;');
@@ -52,10 +52,10 @@ const BODY_F=['uniform sampler2D uMask,uDecal;uniform vec3 uPaint;uniform vec4 u
         if(sd&&abs(vOP.z)<.86&&vOP.y>.62&&vOP.y<.86){vec2 q=vec2(.5-vOP.z*sign(vON.x)/1.72,(.86-vOP.y)/.24*.5);vec4 d=texture2D(uDecal,q);diffuseColor.rgb=mix(diffuseColor.rgb,d.rgb,d.a);pm*=1.-d.a;}}
       else if(uLiv<2.5&&sd&&vOP.z>-1.05&&vOP.z<1.05&&vOP.y>.6&&vOP.y<.84){float yy=(vOP.y-.6)/.08;if(yy<2.&&abs(vOP.z)<1.05){float ck=mod(floor(yy)+floor(vOP.z*12.5+100.),2.);pc=mix(vec3(.02),vec3(.85),ck);}}}
     vec3 base=mix(diffuseColor.rgb,pc*lum*1.02,pm);
-    float dirt=fbm(vOP.zy*vec2(2.6,5.)+vOP.x*3.);base*=1.-.3*smoothstep(.75,.2,vOP.y)*dirt;
+    if(uLiv<0.&&abs(vOP.x)<.78&&vOP.y<.815&&vOP.z>-.7&&vOP.z<1.2){base=vec3(.03,.031,.034)*(.7+.5*fbm(vOP.xz*60.));pm=0.;lum=0.;}float dirt=fbm(vOP.zy*vec2(2.6,5.)+vOP.x*3.);base*=1.-.3*smoothstep(.75,.2,vOP.y)*dirt;
     float sh=clamp(max(pm,smoothstep(.55,.9,lum)*.5),0.,1.),wet=uWet*.5;
     float F=(.045+.8*pow(1.-nv,5.))*(.25+.75*sh)+wet*.05;
-    totalEmissiveRadiance+=envR(rf,mix(.35,.0,sh))*F+base*envR(rf,.8)*.26*sh+uLc*(pow(max(dot(rf,uL),0.),260.)*.8*sh+pow(max(dot(rf,uL),0.),22.)*.05*sh)*(1.-.85*uNight);
+    totalEmissiveRadiance+=envR(rf,mix(.35,.14,sh))*F+base*envR(rf,.8)*.26*sh+uLc*(pow(max(dot(rf,uL),0.),260.)*.8*sh+pow(max(dot(rf,uL),0.),22.)*.05*sh)*(1.-.85*uNight);
     diffuseColor.rgb=base*(1.-.18*sh);
     float hd=max(mk.b-.5,0.)*2.,tl=mk.b>.04&&mk.b<=.5?mk.b*2.:0.;if(uSt.x>0.||uSt.y>0.)totalEmissiveRadiance+=vec3(2.6,2.35,1.9)*hd*uSt.x*(.3+1.05*uNight)+vec3(1.,.035,.02)*tl*(uSt.x*(.25+1.1*uNight)+uSt.y*3.4);}
   #endif
@@ -63,7 +63,7 @@ const BODY_F=['uniform sampler2D uMask,uDecal;uniform vec3 uPaint;uniform vec4 u
 const tag=(txt,w,h,paint)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');paint(x,w,h);const t=new T3.CanvasTexture(c);t.colorSpace=T3.SRGBColorSpace;t.flipY=false;t.anisotropy=4;return t};
 const policeTex=tag('',512,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.font='900 60px Arial Narrow,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#0b1a3a';let f=60;const t=(LAND.police||{}).t||'POLICE';x.font=`900 ${f}px "Arial Narrow","Malgun Gothic","Apple SD Gothic Neo",Arial,sans-serif`;x.fillText(t,w/2,h/4+2)});
 const taxiTex=tag('',256,64,(x,w,h)=>{x.fillStyle='#ffd23a';x.fillRect(0,0,w,h);x.font='900 50px Arial Narrow,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#111';x.fillText('TAXI',w/2,h/2+3)});taxiTex.flipY=true;
-function carMats(R,paint){const e=CARS[R.m],T=carTex[R.m]||(carTex[R.m]={map:dataTex(e.tex),mask:dataTex(e.mask,false)}),u={uMask:{value:T.mask},uDecal:{value:policeTex},uPaint:{value:new T3.Color(paint)},uSt:{value:new T3.Vector4(0,0,0,0)},uLiv:{value:R.liv||0}};e.tex=e.mask=null;
+function carMats(R,paint){const e=CARS[R.m],T=carTex[R.m]||(carTex[R.m]={map:dataTex(e.tex),mask:dataTex(e.mask,false)}),u={uMask:{value:T.mask},uDecal:{value:policeTex},uPaint:{value:new T3.Color(paint)},uSt:{value:new T3.Vector4(0,0,0,0)},uLiv:{value:R.liv||(R.m==='sport'?-1:0)}};e.tex=e.mask=null;
   const body=carHook(new T3.MeshPhongMaterial({map:T.map,specular:0x0a0a0a,shininess:30,side:T3.DoubleSide}),BODY_F,u,'carbody'),glass=carHook(new T3.MeshPhongMaterial({map:T.map,specular:0x000000,transparent:true,depthWrite:false,defines:{GLASS:1}}),BODY_F,u,'carglass');glass.defines={GLASS:1};
   return{body,glass,u}}
 const wheelTex=dataTex(CARS._wheels),wheelMat2=carHook(new T3.MeshPhongMaterial({map:wheelTex,specular:0x111111,shininess:40}),['',`float lm=dot(diffuseColor.rgb,vec3(.333)),mt=smoothstep(.04,.3,lm);totalEmissiveRadiance+=diffuseColor.rgb*envR(rf,.3)*mt*.7+envR(rf,.1)*mt*(.03+.4*pow(1.-nv,4.));diffuseColor.rgb*=1.-.35*uWet*(1.-mt);`],{},'carwheel');

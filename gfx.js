@@ -121,7 +121,7 @@ function enrich(mat,kind){mat.onBeforeCompile=s=>{Object.assign(s.uniforms,ENV);
     #endif
 `;
   // skin and cloth: a soft edge light instead of the cartoon rim, and a little sky colour from above
-  if(kind===5)body+=`if(uEye>0.&&vArm<.5&&distance(vWP,cameraPosition)<uEye)discard;`+`float e5=pow(1.-clamp(dot(-vW,nW),0.,1.),4.);totalEmissiveRadiance+=(diffuseColor.rgb*.35+.015)*e5*mix(vec3(1.,.86,.74),vec3(.26,.34,.6),uNight)*(.3+.7*clamp(dot(nW,uL)+.35,0.,1.));diffuseColor.rgb*=.93+.09*nW.y;diffuseColor.rgb*=1.-.22*uWet;`;
+  if(kind===5)body+=`if(uEye>0.&&vArm<.5&&distance(vWP.xz,cameraPosition.xz)<.6&&(distance(vWP,cameraPosition)<uEye||abs(vWP.y-cameraPosition.y)<.235))discard;`+`float e5=pow(1.-clamp(dot(-vW,nW),0.,1.),4.);totalEmissiveRadiance+=(diffuseColor.rgb*.35+.015)*e5*mix(vec3(1.,.86,.74),vec3(.26,.34,.6),uNight)*(.3+.7*clamp(dot(nW,uL)+.35,0.,1.));diffuseColor.rgb*=.93+.09*nW.y;diffuseColor.rgb*=1.-.22*uWet;`;
   if(kind===4)body+=`
     if(nW.y>.5){vec3 c=diffuseColor.rgb;float gk=(c.g-max(c.r,c.b))*2.4;vec2 p=vWP.xz;float o=max(abs(p.x),abs(p.y));
       if(gk>.04)c=grass(c,p);else if(vWP.y<-.03&&o>${(HALF+13).toFixed(1)})c=sand(c,p);else if(vWP.y<.02&&vWP.y>-.03)c=asphalt(c,p);else if(vWP.y<-.03)c=paving(c,p,2.);else if(c.r-c.b<.02)c=asphalt(c*1.1,p);else c=paving(c,p,1.5);vec3 wl=wetLook(c,nW,vW,p);if(gk>.04||(vWP.y<-.03&&o>${(HALF+13).toFixed(1)}))wl*=.12;totalEmissiveRadiance+=wl;diffuseColor.rgb=c;}`;
@@ -176,7 +176,7 @@ class Post{
         for(int i=0;i<14;i++){float k=(float(i)+.5)/14.,a=ph+float(i)*2.39996;vec2 u=v+vec2(cos(a)*P[0][0]/P[1][1],sin(a))*sr*k;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)continue;w+=1.;vec3 q=at(u)-p;float l2=dot(q,q),l=sqrt(l2);float c=max(0.,dot(q,n)/(l+1e-4)-.12);s+=c*smoothstep(R0*1.6,R0*.35,l);}
         float o=1.-clamp(s/w*1.75,0.,.85);gl_FragColor=vec4(mix(o,1.,smoothstep(45.,110.,-p.z)),-p.z,0.,1.);}`,{tD:{value:this.main.depthTexture},iP:{value:new T3.Matrix4()},P:{value:new T3.Matrix4()},px:{value:new T3.Vector2()}});
     this.mAB=mk(`varying vec2 v;uniform sampler2D t;uniform vec2 px;void main(){vec2 c=texture2D(t,v).xy;float s=c.x,w=1.;for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){if(i==0&&j==0)continue;vec2 q=texture2D(t,v+vec2(i,j)*px).xy;float k=max(0.,1.-abs(q.y-c.y)/(.12+c.y*.02));s+=q.x*k;w+=k;}gl_FragColor=vec4(s/w,c.y,0.,1.);}`,{t:{value:null},px:{value:new T3.Vector2()}});
-    this.mBr=mk(`varying vec2 v;uniform sampler2D t;uniform vec2 px;void main(){vec3 s=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i==0||i==2?-1.:1.,i<2?-1.:1.)*px;vec3 c=min(texture2D(t,v+o).rgb,vec3(8.));float l=max(c.r,max(c.g,c.b));s+=c*smoothstep(1.05,1.9,l);}gl_FragColor=vec4(s*.25,1.);}`,{t:{value:null},px:{value:new T3.Vector2()}});
+    this.mBr=mk(`varying vec2 v;uniform sampler2D t;uniform vec2 px;void main(){vec3 s=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i==0||i==2?-1.:1.,i<2?-1.:1.)*px;vec3 c=texture2D(t,v+o).rgb;c=c.r+c.g+c.b<1e5?min(c,vec3(8.)):vec3(0.);float l=max(c.r,max(c.g,c.b));s+=c*smoothstep(1.05,1.9,l);}gl_FragColor=vec4(s*.25,1.);}`,{t:{value:null},px:{value:new T3.Vector2()}});
     this.mBl=mk(`varying vec2 v;uniform sampler2D t;uniform vec2 d;void main(){vec3 s=texture2D(t,v).rgb*.196;s+=(texture2D(t,v+d*1.41).rgb+texture2D(t,v-d*1.41).rgb)*.297;s+=(texture2D(t,v+d*3.29).rgb+texture2D(t,v-d*3.29).rgb)*.0945;s+=(texture2D(t,v+d*5.2).rgb+texture2D(t,v-d*5.2).rgb)*.0105;gl_FragColor=vec4(s,1.);}`,{t:{value:null},d:{value:new T3.Vector2()}});
     this.mOut=mk(`varying vec2 v;uniform sampler2D t,tA,b1,b2,tS,tG;uniform vec3 gc;uniform float useAO,useSS,slow,dead,spd;void main(){vec3 c=texture2D(t,v).rgb;if(spd>.01){vec2 d=(v-vec2(.5,.52));float k=smoothstep(.16,.62,length(d))*spd*.085;for(int i=1;i<=6;i++)c+=texture2D(t,v-d*k*float(i)/6.).rgb;c/=7.;}float a=mix(1.,texture2D(tA,v).x,useAO);c*=mix(vec3(a),vec3(1.),vec3(.12,.05,0.)*(1.-a));if(useSS>.5)c+=texture2D(tS,v).rgb;c+=gc*texture2D(tG,v).r;c+=texture2D(b1,v).rgb*.55+texture2D(b2,v).rgb*.75;
         float l=dot(c,vec3(.25,.6,.15));c=mix(vec3(l),c,1.2-.45*slow-.95*dead);c=mix(c,c*vec3(.86,.95,1.14),slow*.6);vec2 q=v-.5;c*=1.-dot(q,q)*(.5+.75*slow+.6*dead);gl_FragColor=vec4(c,1.);
@@ -207,6 +207,8 @@ class Post{
     this.mOut.uniforms.useAO.value=this.useAO?1:0;this.pass(this.mOut,null);r.shadowMap.autoUpdate=sh}
 }
 
+// one broken pixel must never spread into a glow: anything that isn't a real colour is painted dark
+T3.ShaderChunk.opaque_fragment+='\nif(isnan(gl_FragColor.r+gl_FragColor.g+gl_FragColor.b)||gl_FragColor.r+gl_FragColor.g+gl_FragColor.b>3000.)gl_FragColor=vec4(vec3(.02),1.);';
 enrich(cityMat,1);enrich(vcMat,3);const railMat=enrich(new T3.MeshLambertMaterial({vertexColors:true,side:T3.DoubleSide}),8);
 const carMat=enrich(new T3.MeshPhongMaterial({map:cityTex,specular:0x5c534a,shininess:60}),2),wetMats=[],glossy=m=>{wetMats.push(m);return m},groundMat=glossy(enrich(new T3.MeshPhongMaterial({vertexColors:true,specular:0,shininess:48}),4)),flatGround=color=>glossy(enrich(new T3.MeshPhongMaterial({color,specular:0,shininess:48}),4));
 

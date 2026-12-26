@@ -112,11 +112,11 @@ function buildWorld(scene){
     gr.add(box(SLAB*2+.5,.24,SLAB*2+.5,0xd8d3c8),x,0,z);
     const tree=(tx,tz,kinds,s)=>{const palm=pick(kinds).startsWith('Palm')&&!LAND.trees;lf.add(palm?'palm':'oak',tx,groundY(tx,tz)-.03,tz,rnd()*6,(palm?.76:.86)*s*(.85+rnd()*.35),LAND.blossom&&rnd()<.55);b.posts.push({x:tx,z:tz,r:.4,v:.2,h:2.6})};
     if(b.kind==='park'){
-      gr.add(box(40,.1,40,0x5f7a3c),x,.13,z);gr.add(box(4,.12,40,0xe4d6b8),x,.13,z);gr.add(box(40,.12,4,0xe4d6b8),x,.13,z);
+      gr.add(box(40,.1,40,0x5f7a3c),x,.13,z);gr.add(box(4,.12,39.9,0xe4d6b8),x,.134,z);for(const e of[-1,1])gr.add(box(17.95,.12,4,0xe4d6b8),x+e*10.975,.134,z);
       for(let k=0;k<300;k++){const a=(rnd()-.5)*39,c=(rnd()-.5)*39;if(Math.abs(a)<2.4||Math.abs(c)<2.4||a*a+c*c<34)continue;const f=rnd();const ry=rnd()*6,s=.7+rnd()*.6;if(f<.07)vc.add(geo('Flowers'),x+a,.17,z+c,ry,.55*s);else if(f<.15)lf.add('bush',x+a,.17,z+c,ry,1.15*s);else for(let q=0;q<4;q++)lf.add('grass',x+a+Math.sin(ry+q*2.1)*.45*q*.5,.18,z+c+Math.cos(ry+q*2.1)*.45*q*.5,ry+q,s*(1-.1*q))}
       if(b.i===4&&b.j===4&&PARKPIECE[LANDID])PARKPIECE[LANDID](scene,b);else{vc.add(dye(new T3.CylinderGeometry(5,5.3,.9,20),0xd9d2c4),x,.5,z);vc.add(dye(new T3.CylinderGeometry(4.4,4.4,.1,20),0x2b565c),x,.95,z);vc.add(dye(new T3.CylinderGeometry(.5,.9,2.4,10),0xd9d2c4),x,1.5,z);b.posts.push({x,z,r:5.2,v:5.2,h:.95})}
       for(let k=0;k<22;k++){const a=(rnd()-.5)*36,c=(rnd()-.5)*36;if(Math.abs(a)<4||Math.abs(c)<4)continue;tree(x+a,z+c,['CommonTree_1','CommonTree_3','PalmTree_1'],1.5)}
-      for(const[a,c,r]of[[3,9,1],[-3,-9,-1],[9,-3,2],[-9,3,0]]){uv.add(geo('bench'),x+a,.18,z+c,r*Math.PI/2,S);solid(b,[-.2,.2,-.08,.08],x+a,z+c,r*Math.PI/2,.7);seats.push({x:x+a,z:z+c,h:r*Math.PI/2+(r%2?0:Math.PI*(c>0?1:0)),used:null})}
+      for(const[a,c,r]of[[3,9,1],[-3,-9,-1],[9,-3,2],[-9,3,0]]){uv.add(geo('bench'),x+a,.18,z+c,r*Math.PI/2,S);solid(b,[-.2,.2,-.08,.08],x+a,z+c,r*Math.PI/2,.7);{const h=Math.abs(a)===3?-Math.sign(a)*Math.PI/2:c>0?Math.PI:0;seats.push({x:x+a+Math.sin(h)*.25,z:z+c+Math.cos(h)*.25,h,used:null})}}
     }else if(b.kind==='lot'){
       gr.add(box(40,.08,40,0x565963),x,.12,z);
       for(let k=-6;k<=6;k++)for(const s of[-1,1])vc.add(box(.15,.02,5.5,0xf3efe2),x+k*3,.17,z+s*8);

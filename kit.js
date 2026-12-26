@@ -32,6 +32,8 @@ function wrapping(dt){const p=player;if(!(Kit.wrap>0))return;if(p.rag||p.up<1||p
 
 // ---------------------------------------------------------------- hands that aren't part of a clip
 const kT=new T3.Vector3(),kE=new T3.Vector3();
+// where the gun hand goes to put each gun's sights in front of your eye: across, down, out
+const ADS={hand:[0,-.13,.46],long:[0,-.15,.3]};
 function busyHands(p,dt){const g=p.rig,sc=g.rest[3][1]/1.323,lo=g.Hips.position.y-.897;
   // reaching to the hip for a gun, or putting it away
   if(p.drawT>0){const k=cl(1-Math.abs(p.drawT-.22)/.2,0,1);kT.set(-.2,.93*sc+lo,-.04);reach(p,-1,kT,k,-.7,.1,-.8)}
@@ -42,6 +44,8 @@ function busyHands(p,dt){const g=p.rig,sc=g.rest[3][1]/1.323,lo=g.Hips.position.
   if(p.wrap>.01){const w=p.wrap,a=p.wrapK*Math.PI*2*5,fp=p.fpv>.5;kT.set(-.03,1.2*sc+lo,.32);if(fp){const e=kE.setFromMatrixPosition(p.rig.Head.matrixWorld),ex=e.x-p.x,ez=e.z-p.z,sh=Math.sin(p.h),ch=Math.cos(p.h),cp=Math.cos(p.fpP),sp=Math.sin(p.fpP);kT.set(ex*ch-ez*sh-.04,e.y-p.y+.1-.2*cp+.42*sp,ex*sh+ez*ch+.1+.42*cp+.2*sp)}reach(p,1,kT,w,.75,-.75,-.1);const f=armFK(p,1),m=rv[1].clone().lerp(rv[2],.62),ax=rv[2].clone().sub(rv[1]).normalize(),u=new T3.Vector3(0,1,0).addScaledVector(ax,-ax.y).normalize(),n=ax.clone().cross(u);kT.copy(m).addScaledVector(u,Math.cos(a)*.1).addScaledVector(n,Math.sin(a)*.1);reach(p,-1,kT,w,-.8,-.5,-.2);if(!fp){g.b[5].quaternion.multiply(qa.setFromEuler(ea.set(.32*w,.1*w,0)));g.b[3].quaternion.multiply(qa.setFromEuler(ea.set(.08*w,0,0)))}}
   // first person: keep your own hands where you can see them
   p.fpR=0;if(p.fpv>.4&&p.gun&&!FREE[p.gun]&&!(p.wrap>.1)){const cp=Math.cos(p.fpP),sp=Math.sin(p.fpP),e=kE.setFromMatrixPosition(p.rig.Head.matrixWorld),ex=e.x-p.x,ez=e.z-p.z,sh=Math.sin(p.h),ch=Math.cos(p.h),eX=ex*ch-ez*sh,eZ=ex*sh+ez*ch+.1,ey=e.y-p.y+.1,at=(x,y,z)=>kT.set(eX+x,ey+y*cp+z*sp,eZ+z*cp-y*sp),L=LONG[p.gun]?.12:0;
+    // down the sights: the gun comes up to your eye
+    if(p.ads>.02&&!(p.rel>0)){const k=p.ads,S=ADS[p.gun]||(L?ADS.long:ADS.hand),rk=p.rc?p.rc[0]*.4:0,b=Math.sin(G.time*1.6)*.0012;reach(p,-1,at(S[0],S[1]+b,S[2]-rk),k,-.7,-.8,-.2);if(L)reach(p,1,at(S[0]+.03,S[1]+b+.015,S[2]+.3-rk),k,.6,-.9,0);else reach(p,1,at(S[0]+.07,S[1]+b-.035,S[2]-.02-rk),k,.6,-.8,-.1)}
     if(p.rel>0){const r=p.rel,k=cl(Math.min(r,1-r)*8,0,1),d=cl(Math.sin(r*Math.PI)*1.7-.45,0,1);reach(p,-1,at(-.13,-.2-.015*Math.sin(r*19),.34),k,-.8,-.6,-.2);reach(p,1,at(lerp(-.02,.16,d),lerp(-.25,-.56,d),lerp(.42+L,.24,d)),k,.7,-.6,-.1);p.fpR=k;p.fpE=[.5,.5,.45]}
     else if(p.wallB>.02){const k=p.wallB;reach(p,-1,at(-.14,-.27,.24),k,-.8,-.6,-.2);reach(p,1,at(-.06,-.2+L*.4,.27),k,.7,-.6,-.1);p.fpR=k;p.fpE=[.15,.25,1.15]}}
   else if(p.fpv>.4&&p.gun==='Grenade'){const cp=Math.cos(p.fpP),sp=Math.sin(p.fpP),e=kE.setFromMatrixPosition(p.rig.Head.matrixWorld),ex=e.x-p.x,ez=e.z-p.z,sh=Math.sin(p.h),ch=Math.cos(p.h),eX=ex*ch-ez*sh,eZ=ex*sh+ez*ch+.1,ey=e.y-p.y+.1,at=(x,y,z)=>kT.set(eX+x,ey+y*cp+z*sp,eZ+z*cp-y*sp),A=p.act&&p.act.name==='slash'?p.act:null;if(A){const u=A.t,b=cl((u-.12)/.12,0,1),f=cl((u-.24)/.14,0,1),d=cl((u-.42)/.25,0,1);reach(p,-1,at(lerp(lerp(-.2,-.3,b),-.08,f),lerp(lerp(-.2,.06,b),-.04,f)-d*.4,lerp(lerp(.38,.14,b),.62,f)-d*.2),1,-.8,-.4,-.3)}else reach(p,-1,at(-.2,-.2+Math.sin(G.time*2.2)*.006,.38),p.fpv,-.8,-.5,-.2)}
@@ -59,7 +63,7 @@ function zoomBy(d){const t=performance.now();if(G.view===2){if(d>0&&t-(zoomBy.t|
   if(d<0&&G.zoom<=ZMIN+.01){if(t-(zoomBy.t||0)>200){G.view=2;zoomBy.t=t;saveView()}return}const z=cl(G.zoom*Math.exp(cl(d,-120,120)*.0021),ZMIN,ZMAX);if(z!==G.zoom){G.zoom=z;if(z>ZMIN)zoomBy.t=t-150;else zoomBy.t=t;saveView()}}
 
 // ---------------------------------------------------------------- the readouts under the map
-function kitHud(){const s=$('stam'),b=$('bar2'),r=rollIn();s.style.width=Kit.st+'%';b.className=Kit.no>G.time?'no':Kit.tired?'tired':G.buzz>G.time?'buzz':'';const R1=$('rollP');R1.style.setProperty('--k',r);R1.classList.toggle('on',r>=1&&!Kit.tired);R1.hidden=!!G.car;Pal.pill();
+function kitHud(){const s=$('stam'),b=$('bar2'),r=rollIn();s.style.width=Kit.st+'%';b.className=Kit.no>G.time?'no':Kit.tired?'tired':G.buzz>G.time?'buzz':'';const R1=$('rollP');R1.style.setProperty('--k',r);R1.classList.toggle('on',r>=1&&!Kit.tired);R1.hidden=!!G.car;
   const n=G.meds||0;set('medN',String(n));$('medP').classList.toggle('on',n>0);$('medP').classList.toggle('need',n>0&&(player.bleed>0||player.hp<45)&&player.hp>0&&!(Kit.wrap>0));if(touch){$('tRoll').textContent=G.car?'Boost':'Roll';$('tRoll').style.opacity=G.car?G.nos<.1?.45:1:r<1||Kit.tired?.45:1;$('tMed').hidden=!n;$('tMed').textContent=`Heal ${n}`}}
 // ---------------------------------------------------------------- over the bonnet
 // run at the nose or the boot of a parked car and jump: you go across it instead of round it
