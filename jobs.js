@@ -13,7 +13,7 @@ function stepSky(dt){const S=Sky;if(G.mode==='title')S.hour=18.25;else S.hour=(S
   // the four nearest street lamps really light things; they fade with distance so nothing pops
   if((S.lampT-=dt)<0||!S.near){S.lampT=.25;const o=G.mode==='title'?cam.position:pos();S.near=world.lamps.map(l=>[l,Math.hypot(l[0]-o.x,l[1]-o.z)]).sort((a,b)=>a[1]-b[1]).slice(0,4)}
   const o=pos();S.lamps.forEach((p,i)=>{const l=S.near[i][0],d=Math.hypot(l[0]-o.x,l[1]-o.z);p.position.set(l[0],5,l[1]);p.intensity=36*lamp*cl((44-d)/14,0,1)*(gfx||0?1:0)});
-  const c=G.car;if(c&&!c.dead){const s=Math.sin(c.h),k=Math.cos(c.h);S.head.position.set(c.x+s*2.2,c.y+1,c.z+k*2.2);S.head.target.position.set(c.x+s*18,c.y-.6,c.z+k*18);S.head.intensity=95*lamp}else S.head.intensity=0}
+  const c=G.car;if(c&&!c.dead){const s=Math.sin(c.h),k=Math.cos(c.h);S.head.position.set(c.x+s*2.2,c.y+1,c.z+k*2.2);S.head.target.position.set(c.x+s*18,c.y-.6,c.z+k*18);{const b=c.mt.u.uBk.value;S.head.intensity=95*lamp*(1-(b.x+b.y)*.5)}}else S.head.intensity=0}
 const clock=()=>{const h=Math.floor(Sky.hour),m=Math.floor((Sky.hour-h)*60);return`${String(h).padStart(2,'0')}:${String(m-m%5).padStart(2,'0')}`};
 
 // ---------------------------------------------------------------- GPS along the streets

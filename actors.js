@@ -159,11 +159,11 @@ class Person{
 }
 
 // ---------------------------------------------------------------- cars
-const burnt=new T3.MeshLambertMaterial({color:0x1c1a1a});
+const burnt=carHook(new T3.MeshLambertMaterial({color:0x2a2727,side:T3.DoubleSide}),['','float a=fbm(vOP.zy*3.+vOP.x*4.),b=fbm(vOP.zy*17.+vOP.x*11.);diffuseColor.rgb=mix(mix(vec3(.022,.021,.02),vec3(.085,.08,.076),smoothstep(.4,.75,a)),vec3(.085,.042,.024),smoothstep(.42,.7,b)*smoothstep(.65,.35,a)*.8)*(.6+.8*b);'],{},'carburnt');
 const hullOf=D=>{const r=D.W-.02,e=D.L-r-.06,n=D.L>2.6?2:1,H=[];for(let i=-n;i<=n;i++)H.push([e*i/n,0,r]);for(const k of[-1,1])for(const w of[-1,1])H.push([(D.L-.17)*k,(D.W-.17)*w,.16]);return H},keepMat=[];
 const barGeo=new T3.BoxGeometry(1.12,.05,.26),barMat=new T3.MeshPhongMaterial({color:0x121316,shininess:60}),lensGeo=new T3.BoxGeometry(.46,.085,.22),lens2=new T3.BoxGeometry(.22,.09,.12),taxiBox=new T3.BoxGeometry(.62,.16,.2),taxiMats=[0,1,2,3,4,5].map(i=>i>3?new T3.MeshBasicMaterial({map:taxiTex}):new T3.MeshLambertMaterial({color:0xd9a800}));
 // normals for bent bodywork: points that share a place and faced the same way stay smooth
-const seams={};function smoothNormals(g,k){const A=g.attributes.position.array,I=g.index.array,n=A.length/3;let S=seams[k];if(!S){const b=carMesh(k),p=b.attributes.position.array,q=b.attributes.normal.array,m=new Map();S=seams[k]=new Int32Array(n);for(let i=0;i<n;i++){const key=[p[i*3],p[i*3+1],p[i*3+2]].map(v=>Math.round(v*500)).join()+'|'+[q[i*3],q[i*3+1],q[i*3+2]].map(v=>Math.round(v/64)).join();let r=m.get(key);if(r===undefined)m.set(key,r=i);S[i]=r}}
+const seams={};function smoothNormals(g,k){const A=g.attributes.position.array,I=g.index.array,n=A.length/3;let S=seams[k];if(!S){const b=fineMesh(k),p=b.attributes.position.array,q=b.attributes.normal.array,m=new Map();S=seams[k]=new Int32Array(n);for(let i=0;i<n;i++){const key=[p[i*3],p[i*3+1],p[i*3+2]].map(v=>Math.round(v*500)).join()+'|'+[q[i*3],q[i*3+1],q[i*3+2]].map(v=>Math.round(v/64)).join();let r=m.get(key);if(r===undefined)m.set(key,r=i);S[i]=r}}
   const N=new Float32Array(n*3);for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,ux=A[b]-A[a],uy=A[b+1]-A[a+1],uz=A[b+2]-A[a+2],vx=A[c]-A[a],vy=A[c+1]-A[a+1],vz=A[c+2]-A[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;for(const i of[a,b,c]){const s=S[i/3]*3;N[s]+=x;N[s+1]+=y;N[s+2]+=z}}
   const O=g.attributes.normal.array;for(let i=0;i<n;i++){const s=S[i]*3,l=Math.hypot(N[s],N[s+1],N[s+2])||1;for(let j=0;j<3;j++)O[i*3+j]=N[s+j]/l*127}g.attributes.normal.needsUpdate=true}
 const rimGeo=new T3.TorusGeometry(.14,.015,8,28),rimMat=new T3.MeshPhongMaterial({color:0x141416,specular:0x222222,shininess:20});
@@ -195,7 +195,7 @@ class Car{
     const sand=!(this.z<-HALF-13)&&!inSlab(this.x,this.z)&&!(this.z>RZ0&&this.z<RZ1)&&Math.max(Math.abs(this.x),Math.abs(this.z))>HALF+ROAD+6,max=this.max*(sand?.55:1)*(1+boost*.55+tuned*.12),mine=this===G.car,wet=ENV.uWet.value;
     if(this.hp<=0||this.sink)thr=0;
     if(this.air){thr=st=0;hb=false}
-    if(thr>0)vf+=(vf<0?26:this.acc*(1+boost*(.6+1.1*cl(vf/14,0,1))+tuned*.22)*(1-cl(vf/max,0,1)))*thr*dt;else if(thr<0)vf+=(vf>0?28:this.acc*.7*(1-cl(-vf/10,0,1)))*thr*dt;
+    if(mine&&!this.air&&!this.sink){vf=this.tyres(dt,thr,st,hb,boost,tuned,max,sand,wet)}else{this.wa=undefined;if(thr>0)vf+=(vf<0?26:this.acc*(this.ai?.mode==='race'?.82:1)*(1+boost*(.6+1.1*cl(vf/14,0,1))+tuned*.22)*(1-cl(vf/max,0,1)))*thr*dt;else if(thr<0)vf+=(vf>0?28:this.acc*.7*(1-cl(-vf/10,0,1)))*thr*dt;
     vf*=Math.exp(-dt*(this.air?.02:this.sink?2.4:thr===0?.45:.08)*(sand&&!this.air?2.5:1));if(thr===0&&Math.abs(vf)<.25)vf=0;if(hb)vf*=Math.exp(-dt*.9);
     { // your tyres let go gradually, so a slide can be held on the throttle
       const sl=Math.abs(vl),grip=(this.air?0:hb?1.35:mine?lerp(8,3.1,cl((sl-2)/7,0,1)):7.5)*(1-.32*wet)*(sand?.7:1),lost=vl*(1-Math.exp(-dt*grip));vl-=lost;if(mine&&thr>0&&!hb)vf+=Math.abs(lost)*.45*Math.sign(vf||1)}this.skid=Math.abs(vl);
@@ -203,21 +203,21 @@ class Car{
     this.h+=this.steer*this.tr*cl(vf/6,-1,1)*(1/(1+Math.abs(vf)/36))*(hb?1.5:mine&&this.skid>3?1.18:1)*dt;
     this.vx=vf*s-vl*c;this.vz=vf*c+vl*s;
     this.pitch=damp(this.pitch,-cl(thr<0&&vf>1?-1.6:thr,-1.6,1)*.035,6,dt);this.roll=damp(this.roll,cl(this.steer*vf*.0052+vl*.009,-.15,.15),6,dt);
-    this.brake=(thr<0&&vf>.5)||hb&&this.driver!==0;this.h+=this.av*dt;this.av*=Math.exp(-dt*(hb?2.2:4.5));this.x+=this.vx*dt;this.z+=this.vz*dt;
-    let worst=0,hx=0,hz=0;const s2=Math.sin(this.h),c2=Math.cos(this.h);
+    this.brake=(thr<0&&vf>.5)||hb&&this.driver!==0;this.h+=this.av*dt;this.av*=Math.exp(-dt*(hb?2.2:4.5))}this.x+=this.vx*dt;this.z+=this.vz*dt;
+    let worst=0,hx=0,hz=0,wn=null;const s2=Math.sin(this.h),c2=Math.cos(this.h);
     for(const[k,w,rr]of this.hull){const q={x:this.x+s2*k-c2*w,z:this.z+c2*k+s2*w,sea:this.mine},ox=q.x,oz=q.z,n=pushOut(q,rr,true,this.y);if(!n)continue;this.x+=q.x-ox;this.z+=q.z-oz;
-      const rx=q.x-n.x*rr-this.x,rz=q.z-n.z*rr-this.z,vx=this.vx+rz*this.av,vz=this.vz-rx*this.av,into=vx*n.x+vz*n.z;if(into>=0)continue;
-      const t=rz*n.x-rx*n.z,J=-into*1.22/(1+t*t*INV);this.vx+=n.x*J;this.vz+=n.z*J;this.av=cl(this.av+t*J*INV,-5,5);
-      const tx=-n.z,tz=n.x,sl=this.vx*tx+this.vz*tz,f=cl(-sl,-J*.18,J*.18);this.vx+=tx*f;this.vz+=tz*f;if(-into>worst){worst=-into;hx=rx;hz=rz}}
-    if(worst>6)this.dent(hx,hz,worst);if(worst>5&&onHit)onHit(worst);
+      const rx=q.x-n.x*rr-this.x,rz=q.z-n.z*rr-this.z,vx=this.vx+rz*this.av,vz=this.vz-rx*this.av,into=vx*n.x+vz*n.z,along=Math.abs(vx*n.z-vz*n.x);{const X=rx*c2-rz*s2;if(along>4&&Math.abs(X)>this.W*.7&&Math.abs(n.x*c2-n.z*s2)>.6)this.scrape(X,rx*s2+rz*c2,dt,along)}if(into>=0)continue;
+      const t=rz*n.x-rx*n.z,J=-into*(1.06+.2*Math.exp(into/7))/(1+t*t*INV);this.vx+=n.x*J;this.vz+=n.z*J;this.av=cl(this.av+t*J*INV,-5,5);
+      const tx=-n.z,tz=n.x,sl=this.vx*tx+this.vz*tz,f=cl(-sl,-J*.18,J*.18);this.vx+=tx*f;this.vz+=tz*f;if(-into>worst){worst=-into;hx=rx;hz=rz;wn=n}}
+    if(worst>2.6)this.dent(hx,hz,worst,wn.x,wn.z);if(worst>5&&onHit)onHit(worst);
     this.place(dt,vf)}
   // position only: get every corner back out of the walls; returns how far it had to move
   unwall(){const ox=this.x,oz=this.z;for(let n=0;n<2;n++){const s=Math.sin(this.h),c=Math.cos(this.h);let moved=false;for(const[k,w,rr]of this.hull){const q={x:this.x+s*k-c*w,z:this.z+c*k+s*w,sea:this.mine},x=q.x,z=q.z;if(pushOut(q,rr,true,this.y)){this.x+=q.x-x;this.z+=q.z-z;moved=true}}if(!moved)break}return Math.hypot(this.x-ox,this.z-oz)}
   place(dt=0,vf=0){
-    {const on=(!!(this.driver||this===G.car&&!(this.hot>0)||this.ai)||this.alarm>0&&performance.now()%560<280)&&!this.dead,u=this.mt.u.uSt.value;this.beam.visible=on&&!this.dim;u.x=on?(this.dim?.3:1):0;u.y=on&&this.brake?1:0;if(tick0%8===this.cid%8||!dt)this.crew(this===G.car||G.mode!=='title'&&dist(this,cam.position)<46)}
+    {const on=(!!(this.driver||this===G.car&&!(this.hot>0)||this.ai)||this.alarm>0&&performance.now()%560<280)&&!this.dead,u=this.mt.u.uSt.value;this.beam.visible=on&&!this.dim;u.x=on?1:0;u.y=on&&this.brake?1:0;if(tick0%8===this.cid%8||!dt)this.crew(this===G.car||G.mode!=='title'&&dist(this,cam.position)<46)}
     if(this.cut)this.stepDoors(dt);this.vert(dt,Math.abs(vf));
     this.root.position.set(this.x,this.y+this.lift-this.squat,this.z);this.root.rotation.set(-this.slope,this.h,0,'YXZ');this.tilt.rotation.set(this.pitch,0,this.roll);
-    this.spin+=vf*dt/this.wheels[0].r;for(const w of this.wheels){w.m.rotation.x=this.spin;if(w.f)w.p.rotation.y=this.steer*.5;w.p.position.y=w.r+this.squat*.8}}
+    this.spin+=vf*dt/this.wheels[0].r;for(const w of this.wheels){w.m.rotation.x=this.spin;if(w.f)w.p.rotation.y=this.wa??this.steer*.5;w.p.rotation.z=w.cam||0;w.p.position.y=w.r+this.squat*.8}if(this.whl&&this.near)this.whl.quaternion.setFromAxisAngle(whlDone.ax,cl(-this.steer*.7,-.5,.5))}
   // height: wheels follow the ground and ramps, and leave them if the car is going fast enough
   vert(dt,v){const s=Math.sin(this.h),c=Math.cos(this.h),H=o=>{const x=this.x+s*o,z=this.z+c*o,g=groundY(x,z),r=rampAt(x,z);return r>g&&r<this.y+1.1?r:g},f=H(1.35),r=H(-1.35),t=(f+r)/2,k=Math.abs(f-r)>.3,wet=t<WATER-.75;this.squat=this.squat||0;
     if(!dt){this.y=t;this.slope=Math.atan2(f-r,2.7);return}
@@ -246,11 +246,13 @@ function carsCollide(a,b){
   // contact point: average of the corners that are inside the other car
   let cx=0,cz=0,n=0;const cor=(c,U,o,Q)=>{for(const k of[-c.L,c.L])for(const w of[-c.W,c.W]){const x=c.x+U[0]*k-U[1]*w,z=c.z+U[1]*k+U[0]*w,ex=x-o.x,ez=z-o.z;if(Math.abs(ex*Q[0]+ez*Q[1])<=o.L+.02&&Math.abs(-ex*Q[1]+ez*Q[0])<=o.W+.02){cx+=x;cz+=z;n++}}};cor(a,A,b,B);cor(b,B,a,A);
   if(n){cx/=n;cz/=n}else{cx=(a.x+b.x)/2;cz=(a.z+b.z)/2}
-  a.x+=nx*best/2;a.z+=nz*best/2;b.x-=nx*best/2;b.z-=nz*best/2;
+  const ia=1/massOf(a),ib=1/massOf(b),ka=ia/(ia+ib),kb=1-ka;a.x+=nx*best*ka;a.z+=nz*best*ka;b.x-=nx*best*kb;b.z-=nz*best*kb;
   // a car pinned against a wall can't give way, so the other one has to
   {const wa=a.unwall(),wb=b.unwall();if(wa>.02&&wb<=.02){b.x-=nx*wa;b.z-=nz*wa;b.unwall()}else if(wb>.02&&wa<=.02){a.x+=nx*wb;a.z+=nz*wb;a.unwall()}}
   const ax=cx-a.x,az=cz-a.z,bx=cx-b.x,bz=cz-b.z,vx=a.vx+az*a.av-b.vx-bz*b.av,vz=a.vz-ax*a.av-b.vz+bx*b.av,vn=vx*nx+vz*nz;if(vn>=0)return 0;
-  const ta=az*nx-ax*nz,tb=bz*nx-bx*nz,J=-vn*1.2/(2+(ta*ta+tb*tb)*INV);a.vx+=nx*J;a.vz+=nz*J;b.vx-=nx*J;b.vz-=nz*J;a.av=cl(a.av+ta*J*INV,-6,6);b.av=cl(b.av-tb*J*INV,-6,6);if(-vn>6){a.dent(ax,az,-vn);b.dent(bx,bz,-vn)}return -vn}
+  const ta=az*nx-ax*nz,tb=bz*nx-bx*nz,J=-vn*(1.05+.2*Math.exp(vn/7))/(ia+ib+(ta*ta*ia+tb*tb*ib)*INV);a.vx+=nx*J*ia;a.vz+=nz*J*ia;b.vx-=nx*J*ib;b.vz-=nz*J*ib;a.av=cl(a.av+ta*J*INV*ia,-6,6);b.av=cl(b.av-tb*J*INV*ib,-6,6);
+  // the lighter one comes off worse. Two panels rubbing past each other leave marks too
+  if(-vn>2.6){a.dent(ax,az,-vn*(.4+1.2*ka),nx,nz);b.dent(bx,bz,-vn*(.4+1.2*kb),-nx,-nz)}return -vn}
 // bullets: a rough sphere, then body capsules, then the exact mesh. A graze within 4 cm still counts
 function rayPerson(o,d,p){const cx=p.rag?p.rag.x[0].x:p.x,cy=p.rag?p.rag.x[0].y:p.y+.95,cz=p.rag?p.rag.x[0].z:p.z,x=cx-o.x,y=cy-o.y,z=cz-o.z,k=x*d.x+y*d.y+z*d.z;if(k<-1||x*x+y*y+z*z-k*k>1.35)return null;p.root.updateMatrixWorld(true);
   const c=rayCaps(p,o,d,.1);if(!c)return null;const h=bodyHit(p,o,d);if(h)return{t:h.t,zone:zoneOf(h.bone),hit:h};/* a graze still leaves a mark, on the nearest bit of them */const g=rayCaps(p,o,d,.04);if(!g)return null;capEnds(p,g.cap);const e=new T3.Vector3(o.x+d.x*g.t,o.y+d.y*g.t,o.z+d.z*g.t),ab=segB.clone().sub(segA),l=ab.lengthSq(),c2=segA.clone().addScaledVector(ab,l?cl(e.clone().sub(segA).dot(ab)/l,0,1):0),d2=c2.sub(new T3.Vector3(o.x,o.y,o.z)).normalize(),h2=bodyHit(p,o,d2);return{t:g.t,zone:g.cap[3],hit:h2}}

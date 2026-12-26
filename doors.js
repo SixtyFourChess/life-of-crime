@@ -43,7 +43,7 @@ Object.assign(Car.prototype,{
   swing(side,to,rate=7){return this.push(doorOf(side),to,rate)},
   push(side,to,rate=7){this.dT=this.dT||[0,0];this.dA=this.dA||[0,0];this.dR=this.dR||[7,7];if(to>0&&!this.dT[side]&&this.dA[side]<.02)this.creak&&this.creak();this.dT[side]=to;this.dR[side]=rate;if(to>0||this.dA[side]>0)this.split()},
   open(side){return this.dA?this.dA[doorOf(side)]:0},
-  split(){if(this.cut||this.dead)return;const k=this.D.m,C=doorCut(k),J=innerCut(this.D),O=DOOR[k];let B=C.body,E=C.d;this.cutOwn=!!this.own;if(this.own){const cp=g=>{const q=g.clone();q.src=g.src;follow(q,this.own);return q};B=cp(B);E=E.map(cp)}
+  split(){if(this.cut||this.dead)return;const k=this.D.m,C=this.own?fineCut(k):doorCut(k),J=innerCut(this.D),O=DOOR[k];let B=C.body,E=C.d;this.cutOwn=!!this.own;if(this.own){const cp=g=>{const q=g.clone();q.src=g.src;q.setAttribute('aO',g.attributes.position);follow(q,this.own);return q};B=cp(B);E=E.map(cp)}
     this.cut=B;this.body.geometry=this.glass.geometry=B;if(J&&this.inner)this.inner.geometry=J.body;
     if(!this.doors){this.doors=[0,1].map(i=>{const h=new T3.Group(),s=i?1:-1;let hz=0,hy=0;for(const[z,y]of O.o)if(z>hz){hz=z;hy=y}h.hx=s*(this.W-.05);h.hz=hz-.02;h.hy=O.up?.85:0;h.position.set(h.hx,h.hy,h.hz);const add=(g,m)=>{const q=new T3.Mesh(g,m);q.position.set(-h.hx,-h.hy,-h.hz);h.add(q);return q};h.b=add(E[i],this.mt.body);h.b.castShadow=h.b.receiveShadow=true;h.g=add(E[i],this.mt.glass);h.g.renderOrder=3;if(J&&this.inner){h.i=add(J.d[i],this.inner.material);h.i.scale.copy(this.inner.scale);h.i.position.add(this.inner.position);h.i.position.x+=s*.07}this.tilt.add(h);return h})}
     else this.doors.forEach((h,i)=>{h.b.geometry=h.g.geometry=E[i];h.visible=true});this.hang()},
