@@ -6,7 +6,7 @@ const scene=new T3.Scene(),cam=new T3.PerspectiveCamera(62,1,.12,900);scene.fog=
 const sunDir=SUN;scene.add(makeSky());
 const hemi=new T3.HemisphereLight(0xc4d6ff,0xd0a07c,2.05);scene.add(hemi);
 const sun=new T3.DirectionalLight(0xffcf98,3.5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-62,right:62,top:62,bottom:-62,near:1,far:260});sun.shadow.bias=-.00009;sun.shadow.normalBias=.035;scene.add(sun,sun.target);
-const world=buildWorld(scene);addSpots(scene);initSky({sun,hemi,fog:scene.fog});
+const world=buildWorld(scene);addSpots(scene);initSky({sun,hemi,fog:scene.fog});lampMap(world.lamps,SHOPS);
 
 // ---------------------------------------------------------------- effects
 const puffs=[],PM=560,puffMesh=new T3.InstancedMesh(new T3.IcosahedronGeometry(1,1),new T3.MeshLambertMaterial(),PM);puffMesh.frustumCulled=false;puffMesh.instanceColor=new T3.InstancedBufferAttribute(new Float32Array(PM*3),3);scene.add(puffMesh,splatM,softM);

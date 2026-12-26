@@ -30,7 +30,7 @@ const CAR_GLSL=GLSL_NOISE.replace('i<5','i<3').replace('return s;}','return s*1.
       s=mix(s,b,smoothstep(h+e,h-e,r.y));s=mix(s,pow(uH*.34+.03,vec3(2.2))*.8,smoothstep(.03+ro*.2,-.05-ro*.2,r.y));}return s;}`;
 const carHook=(mat,frag,un={},key)=>{mat.onBeforeCompile=s=>{Object.assign(s.uniforms,ENV,un);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;varying vec3 vOP;varying vec3 vON;').replace('#include <fog_vertex>','#include <fog_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;vWN=normalize(mat3(modelMatrix)*objectNormal);vOP=position;vON=normal;');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+CAR_GLSL+frag[0]).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{vec3 nW=normalize(vWN);bool back=!gl_FrontFacing;if(back)nW=-nW;vec3 vW=normalize(vWP-cameraPosition);float nv=clamp(dot(-vW,nW),0.,1.);vec3 rf=reflect(vW,nW);'+frag[1]+'}')};mat.customProgramCacheKey=()=>key;return mat};
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+CAR_GLSL+LAMP_GLSL+frag[0]).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{vec3 nW=normalize(vWN);bool back=!gl_FrontFacing;if(back)nW=-nW;vec3 vW=normalize(vWP-cameraPosition);float nv=clamp(dot(-vW,nW),0.,1.);vec3 rf=reflect(vW,nW);'+frag[1]+'\ntotalEmissiveRadiance+=diffuseColor.rgb*lampL(vWP,nW);}')};mat.customProgramCacheKey=()=>key;return mat};
 const BODY_F=['uniform sampler2D uMask,uDecal;uniform vec3 uPaint;uniform vec4 uSt;uniform float uLiv;',`
   vec4 mk=texture2D(uMask,vMapUv);bool gls=mk.g>.5;
   if(gls){

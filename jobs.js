@@ -12,7 +12,7 @@ function stepSky(dt){const S=Sky;if(G.mode==='title')S.hour=18.25;else S.hour=(S
   if(S.rain>.25&&!G.slow)for(let i=0;i<2;i++){const x=cam.position.x+R(-9,9),z=cam.position.z+R(-9,9);if(!roofed(x,z))puff(x,groundY(x,z)+.03,z,R(-.3,.3),R(.5,1.1),R(-.3,.3),R(.008,.016),.16,0xb8c4d4,0,8)}
   // the four nearest street lamps really light things; they fade with distance so nothing pops
   if((S.lampT-=dt)<0||!S.near){S.lampT=.25;const o=G.mode==='title'?cam.position:pos();S.near=world.lamps.map(l=>[l,Math.hypot(l[0]-o.x,l[1]-o.z)]).sort((a,b)=>a[1]-b[1]).slice(0,4)}
-  const o=pos();S.lamps.forEach((p,i)=>{const l=S.near[i][0],d=Math.hypot(l[0]-o.x,l[1]-o.z);p.position.set(l[0],5,l[1]);p.intensity=58*lamp*cl((44-d)/14,0,1)*(gfx||0?1:0)});
+  const o=pos();S.lamps.forEach((p,i)=>{const l=S.near[i][0],d=Math.hypot(l[0]-o.x,l[1]-o.z);p.position.set(l[0],5,l[1]);p.intensity=36*lamp*cl((44-d)/14,0,1)*(gfx||0?1:0)});
   const c=G.car;if(c&&!c.dead){const s=Math.sin(c.h),k=Math.cos(c.h);S.head.position.set(c.x+s*2.2,c.y+1,c.z+k*2.2);S.head.target.position.set(c.x+s*18,c.y-.6,c.z+k*18);S.head.intensity=95*lamp}else S.head.intensity=0}
 const clock=()=>{const h=Math.floor(Sky.hour),m=Math.floor((Sky.hour-h)*60);return`${String(h).padStart(2,'0')}:${String(m-m%5).padStart(2,'0')}`};
 
