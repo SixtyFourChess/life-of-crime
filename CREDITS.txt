@@ -1,0 +1,81 @@
+LIFE OF CRIME: who recorded what
+
+Every sound effect and song in the game is a real recording or a song made by a real person. Clips were cut, levelled and looped. Spoken lines are ElevenLabs voices.
+
+GUNS: The Free Firearm Sound Library (CC0), via github.com/buddingmonkey/FreeFirearmsSFXLibrary
+FIGHTS, DOORS, CLOTH, FOOTSTEPS ON GRASS, SCREAMS, PAPER, METAL: The FilmCow Royalty Free Sound Effects Library, filmcow.itch.io/filmcow-sfx
+CAR CRASHES: Halleck (CC BY-SA 3.0) and sagetyrtle (CC0) on freesound.org, as cut for Stunt Rally. TYRE SQUEAL and ROAD WIND: VDrift / Stunt Rally (GPL)
+
+FROM FREESOUND.ORG, as cut for the ESC-50 collection by Karol J. Piczak:
+  thunderstorm.wav by raoul_slayer (CC0) http://www.freesound.org/people/raoul_slayer/sounds/101296/
+  Footsteps in Factory Hall on Wood and Concrete.wav by RutgerMuller (CC0) http://www.freesound.org/people/RutgerMuller/sounds/155858/
+  car sharp horn.wav by cognito perceptu (CC0) http://www.freesound.org/people/cognito%20perceptu/sounds/17124/
+  Small Helicopter Takes Off by senorstudy (CC0) http://www.freesound.org/people/senorstudy/sounds/172649/
+  claxon.wav by han1 (CC-BY) http://www.freesound.org/people/han1/sounds/19026/
+  Louisiana Rain 1.wav by uberhuberman (CC0) http://www.freesound.org/people/uberhuberman/sounds/21189/
+  Jet over Rosemont Horizon Parking Lot.wav by Terwelp (CC-BY) http://www.freesound.org/people/Terwelp/sounds/24796/
+  laughter.wav by sagetyrtle (CC0) http://www.freesound.org/people/sagetyrtle/sounds/33658/
+  Crows_01.wav by Q.K. (CC0) http://www.freesound.org/people/Q.K./sounds/56233/
+  1951 Mercury-Turnover and Cold Start.wav by lonemonk (CC-BY) http://www.freesound.org/people/lonemonk/sounds/62565/
+  laugh5_woman.wav by sagetyrtle (CC0) http://www.freesound.org/people/sagetyrtle/sounds/72695/
+  samurai_tailpipe.wav by Corsica_S (CC-BY) http://www.freesound.org/people/Corsica_S/sounds/106015/
+  birds_late_morning.wav by soundbytez (CC-BY) http://www.freesound.org/people/soundbytez/sounds/108761/
+  Window breaking.MP3 by m1a2t3z4 (CC0) http://www.freesound.org/people/m1a2t3z4/sounds/112213/
+  angry_dogs.wav by polipa (CC0) http://www.freesound.org/people/polipa/sounds/117271/
+  fireworks exploding 1.wav by soundmary (CC0) http://www.freesound.org/people/soundmary/sounds/117616/
+  Dog barking at night (nice reflection).wav by rickyjezz (CC0) http://www.freesound.org/people/rickyjezz/sounds/122104/
+  Waves in sea.wav by Ryding (CC0) http://www.freesound.org/people/Ryding/sounds/125966/
+  Glass Break by avrahamy (CC0) http://www.freesound.org/people/avrahamy/sounds/141563/
+  2 Car Horns by alukahn (CC-BY) http://www.freesound.org/people/alukahn/sounds/144137/
+  horn.wav by guitarguy1985 (CC0) http://www.freesound.org/people/guitarguy1985/sounds/54086/
+  sorana bells_sette_casa.wav by dADDoiT (CC0) http://www.freesound.org/people/dADDoiT/sounds/56926/
+  police.wav by guitarguy1985 (CC0) http://www.freesound.org/people/guitarguy1985/sounds/70936/
+  police2.wav by guitarguy1985 (CC0) http://www.freesound.org/people/guitarguy1985/sounds/70938/
+  police3.wav by guitarguy1985 (CC0) http://www.freesound.org/people/guitarguy1985/sounds/70939/
+  Frightened Breathing.aiff by nickrave (CC0) http://www.freesound.org/people/nickrave/sounds/112557/
+  winter wind 01a.aiff by klangfabrik (CC0) http://www.freesound.org/people/klangfabrik/sounds/117504/
+  FemaleLaughing.wav by morningfrost (CC0) http://www.freesound.org/people/morningfrost/sounds/118487/
+  Motorbike Idling.wav by lmbubec (CC0) http://www.freesound.org/people/lmbubec/sounds/119455/
+  Male Laughter.wav by Eneasz (CC0) http://www.freesound.org/people/Eneasz/sounds/119459/
+  Diesel Truck Idling Front.wav by ibirdfilm (CC0) http://www.freesound.org/people/ibirdfilm/sounds/128160/
+  crickets by FreethinkerAnon (CC0) http://www.freesound.org/people/FreethinkerAnon/sounds/129678/
+  Rain over a car by Sam80 (CC0) http://www.freesound.org/people/Sam80/sounds/140774/
+  20120202 Bangkok Thunderstorm by kijjaz (CC0) http://www.freesound.org/people/kijjaz/sounds/144891/
+  crackling_fire_021012.wav by sagetyrtle (CC0) http://www.freesound.org/people/sagetyrtle/sounds/145774/
+  Car-horn.wav by Xampi8 (CC-BY) http://www.freesound.org/people/Xampi8/sounds/153057/
+  MITSUBISHI IMIEV electric car HORN LONG.wav by jakobthiesen (CC-BY) http://www.freesound.org/people/jakobthiesen/sounds/174840/
+  bird chirps.wav by keweldog (CC0) http://www.freesound.org/people/keweldog/sounds/181132/
+  VHCL_S_Airplane_Prop_001.wav by conleec (CC0) http://www.freesound.org/people/conleec/sounds/193767/
+  glass-explosion_01.ogg by C_Rogers (CC0) http://www.freesound.org/people/C_Rogers/sounds/203371/
+  glass-shattering_03.ogg by C_Rogers (CC0) http://www.freesound.org/people/C_Rogers/sounds/203373/
+  glass-shattering_01.ogg by C_Rogers (CC0) http://www.freesound.org/people/C_Rogers/sounds/203375/
+  glass-shattering_05.ogg by C_Rogers (CC0) http://www.freesound.org/people/C_Rogers/sounds/203377/
+  Diesel Engine Rattle.wav by Stevious42 (CC-BY) http://www.freesound.org/people/Stevious42/sounds/259622/
+  Fotsteg på asfalt.wav by Ryding (CC0) http://www.freesound.org/people/Ryding/sounds/94343/
+  engine_idle_loop.wav by ReadeOnly (CC0) http://www.freesound.org/people/ReadeOnly/sounds/186935/
+  engine3_idle_loop.wav by ReadeOnly (CC0) http://www.freesound.org/people/ReadeOnly/sounds/186940/
+  engine2_up.wav by ReadeOnly (CC0) http://www.freesound.org/people/ReadeOnly/sounds/186962/
+  footsteps on wood by Mydo1 (CC0) http://www.freesound.org/people/Mydo1/sounds/198962/
+  police siren perpignan.wav by thfc140491 (CC-BY) http://www.freesound.org/people/thfc140491/sounds/90014/
+  siren_short_low.wav by UncleSigmund (CC0) http://www.freesound.org/people/UncleSigmund/sounds/117122/
+  car horn 1 - 9.4.11.wav by toiletrolltube (CC0) http://www.freesound.org/people/toiletrolltube/sounds/179860/
+  car horn 4 - 26.3.11.wav by toiletrolltube (CC0) http://www.freesound.org/people/toiletrolltube/sounds/179868/
+  Idle and Rev - Engine.wav by wikusv (CC-BY) http://www.freesound.org/people/wikusv/sounds/232272/
+  Chrysler Start and Idle (Exhaust perspective) by lonemonk (CC-BY) http://www.freesound.org/people/lonemonk/sounds/240671/
+  Walking on pavement.wav by JohnsonBrandEditing (CC0) http://www.freesound.org/people/JohnsonBrandEditing/sounds/244310/
+
+STREETS (freesound.org, CC0): lenguaverde (Seattle market), erilee (Leidseplein), alcappuccino (Trivandrum market), timsc (Century Square, Shanghai), milton (Quito), nikitralala (market, China), ptp8ss (shopping mall)
+
+RADIO, all CC0 / public domain
+  Block 96: klaudux 'Hip Hop Beat'; PaynesBeats 'Confessions', 'The Return', 'Running', 'Confused'; Decentyo 'Hip Hop Loop'; FrankyBoomer 'Trap Sample'; HoliznaCC0 'Good Vibes', 'Make Money', 'Quiet Houses'
+  Low Tide: HoliznaCC0 'Glad To Be Stuck Inside', 'Laundry On The Wire', 'Blue Skies', 'Morning Coffee'
+  Strobe 124: HoliznaCC0 'Back In The 80s', 'Retro Synths', 'Mutant Club'; Twelvety9 'Techtrain'
+  World FM: Kevin MacLeod 'Bollywood Groove', 'Cumbish', 'Breaking Bollywood'; Alexander Nakarada 'Nomadic Sunset'
+
+MODELS AND MOVEMENT
+  People: Microsoft Rocketbox avatars, MIT License, Copyright (c) 2020 Microsoft (licence text in people.js)
+  Punches, kicks, get-ups: Carnegie Mellon University motion capture database, mocap.cs.cmu.edu, funded by NSF EIA-0196217
+  Everyday life, walks and runs: Microsoft Rocketbox, MIT License. Other clips by Quaternius (public domain), some via @pmndrs/viverse (MIT, Copyright 2024 Bela Bohlender)
+  Everyday cars: Nathan Koenig / Open Source Robotics Foundation (gazebo_models), CC BY 3.0, repainted and unbadged
+  Supercar: "Car Concept" by Eric Chadwick / Darmstadt Graphics Group (Khronos glTF Sample Assets), CC BY 4.0, from a public domain model by Unity Fan
+  Guns, trees and dogs: Quaternius (CC0). City props: KayKit by Kay Lousberg (CC0)
