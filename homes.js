@@ -25,7 +25,7 @@ const HSTY={
     P:{out:0xf2f2ee,oid:2,inn:0xf4f4f0,iid:2,fl:hp(0xd8d4cc,0xc4c8cc),fid:8,trim:0x1f2226,door:0x4a3020,ceil:0xffffff,clad:hp(WD,0x6a4a30,0x9a7a5a)},win:[[-4.65,-1.2,.12,2.95,2],[1.2,4.65,.12,2.95,2]]},
   mansion:{n:'Mansion',price:155000,hold:5,wow:5,H:3.5,solo:1,t:'Columns, a chandelier, a grand piano nobody can play. You made it. People will want to know how.',
     P:{out:hp(0xe6dcc4,0xd8cfc0,0xeae4d4),oid:8,inn:hp(0xe9dcc0,0xd8c4b0),iid:2,fl:0xe9e4da,fid:5,trim:0xf7f2e4,door:0x3a2010,ceil:0xfaf6ec,roof:0x4a5058},win:[[-4.1,-1.9,.6,2.9,2],[1.9,4.1,.6,2.9,2]]}};
-const HKIND=(window.HALL||HAND[LANDID]).split(' '),HOUSEP={},HOUSEH={};for(const k in HSTY){ROOMN[k]=HSTY[k].n;HOUSEP[k]=HSTY[k].price;HOUSEH[k]=HSTY[k].hold}
+const HKIND=(k=>[...k,...Object.keys(HSTY).filter(q=>!k.includes(q)).slice(0,3)])((window.HALL||HAND[LANDID]).split(' ')),HOUSEP={},HOUSEH={};for(const k in HSTY){ROOMN[k]=HSTY[k].n;HOUSEP[k]=HSTY[k].price;HOUSEH[k]=HSTY[k].hold}
 // find them somewhere to stand: a free plot on a pavement, spread out round the map
 {const K={};for(let i=0;i<3;i++)for(let j=0;j<3;j++)K[i+','+j]='suburb';for(const k in LAND.kinds)for(const[i,j]of LAND.kinds[k])K[i+','+j]=k;for(const[i,j]of[[4,4],[2,6],[7,3],[1,1],[8,5],[1,8],[5,9],[6,6],[3,3],[1,5],[8,1],[9,0],[9,2],[7,1],[5,0]])K[i+','+j]='x';for(const k in LAND.marks||{})K[LAND.marks[k].slice(0,2).join()]='x';
   const used={};for(const[,i,j,s]of SHOP_AT){used[i+','+(RJ>=0&&j===RJ?RJ-1:j)+','+s]=1}for(const[i,j,s]of[[2,6,0],[8,3,2],[7,5,2],[2,4,0]])used[i+','+j+','+s]=1;

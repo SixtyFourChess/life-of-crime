@@ -9,7 +9,7 @@ function stepKit(dt){const p=player,s=Math.hypot(p.wx||0,p.wz||0),on=!G.car&&!p.
   if(on&&!p.air&&!p.swim&&p.run>.45&&s>5.4&&!(G.rollT>0))tire(6.2*dt);if(on&&G.held&&s>.8)tire(2.2*dt);if(on&&p.swim&&s>2.3)tire(2.4*dt);
   if(G.time-Kit.used>(Kit.tired?.5:.8))Kit.st=Math.min(100,Kit.st+dt*(!on||s<.6?22:s<3?16:10));if(Kit.tired&&Kit.st>=34)Kit.tired=false;
   // breathing you can hear
-  if(on&&(Kit.tired||Kit.st<18)){if((Kit.breath-=dt)<0){Kit.breath=2.3;Snd.play('pant',Kit.tired?1:.6,{rate:player.fem?1.1:.92,still:1})}}
+
   wrapping(dt);if(Kit.bandT>0&&(Kit.bandT-=dt)<=0&&Kit.band)Kit.band.visible=false}
 const rollIn=()=>cl(1-(Kit.roll0-G.time)/ROLLGAP,0,1);
 

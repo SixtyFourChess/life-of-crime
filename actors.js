@@ -142,7 +142,7 @@ class Person{
       const A=this.act,T=this.tgt,K=A&&PUNCH.includes(A.name)&&STRIKE[A.name];if(K&&T&&!T.removed){const w2=cl((A.t-K.pk+.17)/.15,0,1)*(A.back?cl(A.fade-.3,0,1):cl((K.pk+.12-A.t)/.1,0,1))*K.aim;if(w2>.01){const rt=K.b===13,q=T.rag?T.rag.x[1]:rv[8].setFromMatrixPosition(T.rig[A.hi?'Head':'Chest'].matrixWorld),dx=q.x-this.x,dz=q.z-this.z,ch=Math.cos(this.h),sh=Math.sin(this.h);hT.set(dx*ch-dz*sh,q.y-this.y+(T.rag?0:.05),dx*sh+dz*ch);const l=hT.z;if(l>.15&&Math.abs(hT.x)<.9&&Math.hypot(hT.x,l)<1.35){hT.y=cl(hT.y,.45,1.75);reach(this,rt?-1:1,hT,w2,rt?-.5:.5,-.6,-.4)}}}
       if(this.tiedW>.05){const k=this.tiedW,y=1.0*sc+lo;hT.set(.055,y,-.2);reach(this,1,hT,k,.95,-.1,-.45);hT.set(-.055,y+.03,-.215);reach(this,-1,hT,k,-.95,-.1,-.45)}
       if(this.liftW>.05){hT.set(-.22,1.12*sc+lo*.9,.36);reach(this,-1,hT,this.liftW,-.9,-.5,.2)}
-    if(MEL[this.gun]||this.batW>.01)batHands(this,dt);if(this.drawT>0||this.wrap>.01||this.fpv>.01||this.chk>.01)busyHands(this,dt);
+    if(MEL[this.gun]||this.batW>.01)batHands(this,dt);if(this.drawT>0||this.wrap>.01||this.fpv>.01||this.chk>.01||this.gun==='Phone'&&this===player)busyHands(this,dt);
     // hands close into fists to fight, and round whatever they hold
       const A2=this.act,fs=this.guardW>.3||(A2&&PUNCH.includes(A2.name))||this.onBody?1:0;this.fist=damp(this.fist,fs,fs?22:7,dt);const rh=Math.max(this.fist,this.gun?this.gun==='Phone'?.45:.85:0),lh=Math.max(this.fist,this.grab2?.85:0,w>.3&&this.gun||cy>.3?.75:0);if(rh!==this.rh0||lh!==this.lh0){g.HandR.scale.setScalar(1+.04*(this.rh0=rh));g.HandL.scale.setScalar(1+.04*(this.lh0=lh))}}
     this.root.position.set(this.x,this.y,this.z);this.root.rotation.set(0,this.h,0);

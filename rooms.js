@@ -41,9 +41,9 @@ function backRoom({sh,B,wall,g,W,f0,r2}){for(const s of[-1,1])for(let i=0;i<7;i+
 const HOMES=['flat','ware','pent'];
 
 // ---------------------------------------------------------------- the life you've built. Saved with everything else
-const LIFE0=()=>({v:1,k:0,c:0,prod:[0,0,0,0],stash:{},safe:0,props:{},biz:{},till:0,gang:null,turf:{},hate:{},law:null,caps:[],msgs:[],seen:{},ties:0,calls:0,fired:0,xp:0,story:0,ramp:{},fc:0});
-// what gets sold on corners. None of it is real, and none of it is good for you
-const PROD=[{n:'Moss',u:'bag',b:18,c:0x4f8a3a},{n:'Static',u:'strip',b:55,c:0xc9ccd0},{n:'Glow',u:'vial',b:130,c:0x37b8d0},{n:'Redline',u:'tin',b:420,c:0xc9302a}],LOAD=Infinity;
+const LIFE0=()=>({v:1,k:0,c:0,prod:[0,0,0,0,0,0],stash:{},safe:0,props:{},biz:{},till:0,gang:null,turf:{},hate:{},law:null,caps:[],msgs:[],seen:{},ties:0,calls:0,fired:0,xp:0,story:0,ramp:{},fc:0});
+// what gets sold on corners. None of it is good for you
+const PROD=[{n:'Weed',u:'bag',b:18,c:0x5f7a3a},{n:'Ecstasy',u:'pill',b:26,c:0xd88ab0},{n:'Cocaine',u:'gram',b:130,c:0xf2f0ea},{n:'Heroin',u:'wrap',b:210,c:0x8a6a4a},{n:'Meth',u:'bag',b:95,c:0xbfe0ea},{n:'Ketamine',u:'vial',b:62,c:0xe6e4dc}],LOAD=Infinity;
 const FOLKN={home:['Jack','Cooper','Noah','Hamish','Mia','Ruby','Chloe','Isla'],us:['Marcus','Tyler','Andre','Vince','Kayla','Denise','Brooke','Tasha'],uk:['Callum','Harry','Imran','Dev','Poppy','Amelia','Zara','Gemma'],kr:['Minjun','Jiho','Seojun','Dohyun','Jiwoo','Soyeon','Hana','Yuna'],
   il:['Noam','Eitan','Yossi','Amir','Maya','Tamar','Shira','Layla'],ae:['Omar','Khalid','Rashid','Imran','Mariam','Noura','Aisha','Priya'],in:['Arjun','Rohan','Vikram','Farhan','Ananya','Priya','Meera','Zoya'],cn:['Wei','Hao','Jun','Lei','Mei','Lin','Xiu','Yan'],tw:['Chih-wei','Ming','Kai','Jason','Yi-chun','Ting','Mei-ling','Peggy'],hk:['Ka-ho','Chun','Tony','Alvin','Wing','Suki','Mei','Carmen'],
   jp:['Kenji','Haruto','Daichi','Ren','Yui','Sakura','Aoi','Naoko'],mm:['Aung','Min','Zaw','Kyaw','Thiri','Su','Hnin','May'],th:['Somchai','Anan','Niran','Krit','Mali','Ploy','Nok','Suda'],ph:['Jun','Paolo','Rico','Miguel','Maria','Jasmine','Liza','Grace'],mx:['Diego','Mateo','Luis','Carlos','Sofia','Lucia','Elena','Rosa'],co:['Andres','Felipe','Juan','Camilo','Valentina','Daniela','Laura','Paola']};
