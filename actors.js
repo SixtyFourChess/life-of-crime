@@ -57,13 +57,15 @@ class Person{
     this.downT=this===player?secs:secs+(this.kind==='civ'?R(2,4):R(1.4,2.6));this.kx=this.kz=this.vy=0;this.sp=0;this.act=null;this.air=false;this.up=1}
   // getting up is a real move: which one depends on whether they ended up on their back or their face
   standUp(clip,h){
-    const r=this.rag,g=this.rig,X=r.x[0];r.pose();this.rolled=this.rdir=0;const back=v2.set(0,0,1).applyQuaternion(r.W[0]).y+v3.set(0,0,1).applyQuaternion(r.W[3]).y>0;
-    if(this.wpins&&r.pins===this.wpins)r.pins=null;this.gname=clip||(this.crawl?'crawl':back?'upBack':'upFront');this.gt=0;this.grate=(this===player?2:R(.85,1.1))*(this.limp?.85:1);if(h===undefined)h=r.heading();
+    const r=this.rag,g=this.rig,X=r.x[0];r.pose();this.rolled=this.rdir=0;const back=r.gath?r.fc>0:v2.set(0,0,1).applyQuaternion(r.W[0]).y+v3.set(0,0,1).applyQuaternion(r.W[3]).y>0;
+    if(this.wpins&&r.pins===this.wpins)r.pins=null;this.gname=clip||(this.crawl?'crawl':back?'upBack':'upFront');this.gt=0;this.grate=(this===player?1.5:R(.85,1.1))*(this.limp?.85:1);if(h===undefined)h=r.heading();
     const c=CLIPS[this.gname],f=clip==='roll'?Math.round(.3*(c.n-1)):0,k=j=>c.hip[f*3+j]/8000+g.rest[0][j],s=Math.sin(h),q=Math.cos(h);if(clip==='roll')this.gt=.3*c.t;
     // put the feet where the move will end, then let the hips slide there from where they really are
     this.x=X.x-(k(0)*q+k(2)*s);this.z=X.z-(k(2)*q-k(0)*s);this.y=X.y;this.y=floorAt(this);if(Math.max(Math.abs(X.x),Math.abs(X.z))>SHORE-1)this.sea=true;pushOut(this,.36,true,this.y+.05);offCars(this);
     const dx=X.x-this.x,dz=X.z-this.z;this.lyP=[dx*q-dz*s-g.rest[0][0],X.y-this.y-g.rest[0][1],dx*s+dz*q-g.rest[0][2]];
     q1.setFromAxisAngle(v1.set(0,1,0),-h);this.lying=g.b.map(b=>b.quaternion.clone());this.lying[0].premultiply(q1);
+    // the further the body is from where the move begins, the longer it takes to get there
+    {const F=this.GP;F.fill(0);sample(F,this.gname,this.gt,1);norm(F);let m=0;for(const i of[0,1,2,3,7,8,11,12,14,15,17,18])m=Math.max(m,this.lying[i].angleTo(q3.set(F[i*4],F[i*4+1],F[i*4+2],F[i*4+3])));this.gd=clip==='roll'?.14:.3+.42*Math.min(m,2)}
     this.gv=null;if(this!==player&&Math.max(Math.abs(X.x),Math.abs(X.z))>SHORE-1)this.sea=true;this.gb=.0;this.h=h;this.ph0=null;this.rag=null;this.up=0;this.crouch=0;this.sp=0;this.vy=0;this.wx=this.wz=0;this.airW=0;this.landT=9;this.act=null}
   animate(dt){
     const g=this.rig,P=this.P,B=g.b;
@@ -126,7 +128,7 @@ class Person{
       }
     // eyes follow whatever matters
     {let t=0,q=0;if(this.lookY!==null&&w<.3&&!this.crouch){t=angd(this.h,this.lookY);t=Math.abs(t)>1.9?0:cl(t,-1.05,1.05);q=cl(this.lookP,-.5,.5)}this.lookR=damp(this.lookR,t,6,dt);this.lookQ=damp(this.lookQ,q,6,dt);if(Math.abs(this.lookR)+Math.abs(this.lookQ)>.01){B[4].quaternion.multiply(qa.setFromEuler(ea.set(-this.lookQ*.35,this.lookR*.4,0,'YXZ')));B[5].quaternion.multiply(qa.setFromEuler(ea.set(-this.lookQ*.55,this.lookR*.55,0,'YXZ')));B[3].quaternion.multiply(qa.setFromEuler(ea.set(0,this.lookR*.12,0)))}}
-    if(this.up<1){const c=CLIPS[this.gname],G=this.GP,rl=this.gname==='roll';this.gb=Math.min(1,this.gb+dt*(rl?7:this===player?3.6:1.7));if(this.gb>.3)this.gt+=dt*this.grate;this.up=Math.min(1,this.gt/(c.t*(rl?.92:1)));if(this.gname==='crawl'){this.hph=0;this.hurtW=1}
+    if(this.up<1){const c=CLIPS[this.gname],G=this.GP,rl=this.gname==='roll';this.gb=Math.min(1,this.gb+dt/(this.gd||.5));if(this.gb>.35)this.gt+=dt*this.grate*(rl?1:(this===player&&(keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD)?1.25:1)*cl((this.gb-.35)/.4,.15,1));this.up=Math.min(1,this.gt/(c.t*(rl?.92:1)));if(this.gname==='crawl'){this.hph=0;this.hurtW=1}
       G.fill(0);sample(G,this.gname,this.gname==='crawl'?0:this.gt,1);norm(G);const k=this.gb*this.gb*(3-2*this.gb),o=cl((this.up-.72)/.28,0,1),e=o*o*(3-2*o),L=this.lyP;
       for(let i=0;i<20;i++){qb.copy(this.lying[i]).slerp(q3.set(G[i*4],G[i*4+1],G[i*4+2],G[i*4+3]),k);B[i].quaternion.copy(qb.slerp(B[i].quaternion,e))}
       hx=lerp(lerp(L[0],G[80],k),hx,e);hy=lerp(lerp(L[1],G[81],k),hy,e);hz=lerp(lerp(L[2],G[82],k),hz,e)}

@@ -35,7 +35,15 @@ class Ragdoll{
     // remember the pose the body was in, relative to the hips and the chest
     axes(this.x[9],this.x[12],this.x[0],this.x[19],PX,PY,PZ);axes(this.x[3],this.x[6],this.x[19],this.x[1],CX,CY,CZ);
     this.keep=this.x.map((q,i)=>{if(i<2||i===9||i===12||i===3||i===6||i===19)return null;const leg=[10,11,13,14,15,16].includes(i),o=leg?this.x[0]:this.x[1],A=leg?[PX,PY,PZ]:[CX,CY,CZ];v1.subVectors(q,o);return{leg,v:[v1.dot(A[0]),v1.dot(A[1]),v1.dot(A[2])]}});
-    if(this.brace)for(const[i,x,y,z]of[[4,.3,-.2,.12],[5,.2,-.12,.36],[17,.16,-.02,.48],[7,-.3,-.2,.12],[8,-.2,-.12,.36],[18,-.16,-.02,.48]])this.keep[i].v=[x,y,z]}
+    // awake, you throw your hands out: ahead of you, or down behind you if you're going over backwards
+    const vf=vx*Math.sin(p.h)+vz*Math.cos(p.h),awake=p.state!=='dead'&&p.hp>0&&!(p.ko>G.time);if(this.brace||awake&&Math.hypot(vx,vz)>.5)for(const[i,x,y,z]of vf<-.4&&!this.brace?[[4,.27,-.24,-.13],[5,.27,-.46,-.22],[17,.27,-.52,-.3],[7,-.27,-.24,-.13],[8,-.27,-.46,-.22],[18,-.27,-.52,-.3]]:[[4,.3,-.2,.12],[5,.2,-.12,.36],[17,.16,-.02,.48],[7,-.3,-.2,.12],[8,-.2,-.12,.36],[18,-.16,-.02,.48]])this.keep[i].v=[x,y,z];
+    // going backwards the knees give first, so you sit down into it instead of toppling like a plank
+    if(awake&&vf<-.4&&!this.brace)for(const[i,x,y,z]of[[10,.1,-.24,.34],[11,.11,-.6,.16],[13,-.1,-.24,.34],[14,-.11,-.6,.16],[15,.11,-.64,.3],[16,-.11,-.64,.3]])if(this.keep[i])this.keep[i].v=[x,y,z];
+    if(awake&&style.tone===undefined)this.tone=this.tone0=.8;if(awake&&style.support===undefined)this.sup=this.sup0=.45}
+  // coming round: pull the arms and legs in and roll flat, into the position the getting-up move starts from
+  gather(clip,face){if(this.gath)return;const c=CLIPS[clip];if(!c)return;const F=new Float32Array(83);sample(F,clip,0,1);norm(F);const b=this.p.rig.rest,W=[],T=[],q=new T3.Quaternion();for(let i=0;i<20;i++){q.set(F[i*4],F[i*4+1],F[i*4+2],F[i*4+3]);if(!i){W.push(new T3.Quaternion());T.push(new T3.Vector3(...b[0]));continue}const a=PARENT[i];W.push(W[a].clone().multiply(q));T.push(new T3.Vector3(b[i][0]-b[a][0],b[i][1]-b[a][1],b[i][2]-b[a][2]).applyQuaternion(W[a]).add(T[a]))}
+    const X=Array.from({length:NP},(_,i)=>new T3.Vector3(...(OFF[i]||[0,0,0])).applyQuaternion(W[RB[i]]).add(T[RB[i]])),A=[1,2,3].map(()=>new T3.Vector3()),C=[1,2,3].map(()=>new T3.Vector3());axes(X[9],X[12],X[0],X[19],...A);axes(X[3],X[6],X[19],X[1],...C);
+    this.aimK=X.map((x,i)=>{if(i<2||i===9||i===12||i===3||i===6||i===19)return null;const leg=[10,11,13,14,15,16].includes(i),o=leg?X[0]:X[1],B=leg?A:C,d=x.clone().sub(o);return{leg,v:B.map(e=>d.dot(e))}});this.gath=.001;this.fc=face;this.tone=0;this.wake()}
   // set every point's speed from a function of its place in the body: how trips, car hits and dives get their spin
   vel(f){for(let i=0;i<NP;i++){const x=this.x[i],[a,b,c]=f(i,x);this.o[i].set(x.x-a*DT,x.y-b*DT,x.z-c*DT)}this.wake();return this}
   get speed(){const x=this.x[0],o=this.o[0];return Math.hypot(x.x-o.x,x.y-o.y,x.z-o.z)*HZ}
@@ -57,6 +65,8 @@ class Ragdoll{
     axes(X[9],X[12],X[0],X[19],PX,PY,PZ);axes(X[3],X[6],X[19],X[1],CX,CY,CZ);
     // muscles: pull limbs toward the pose they had, weaker and weaker
     if(this.tone>0){const t=this.tone/this.tone0,k=t*t*.05;for(let i=0;i<NP;i++){const e=this.keep[i];if(!e)continue;const A=e.leg?[PX,PY,PZ]:[CX,CY,CZ],o=e.leg?X[0]:X[1],x=X[i],s=e.leg?k*.45:k;v1.copy(o).addScaledVector(A[0],e.v[0]).addScaledVector(A[1],e.v[1]).addScaledVector(A[2],e.v[2]).sub(x).multiplyScalar(s);x.add(v1)}}
+    if(this.gath){this.gath+=DT;const t=Math.min(1,this.gath/.45),e=t*t*(3-2*t),k=e*.03;for(let i=0;i<NP;i++){const g=this.aimK[i];if(!g||this.p.lost&&this.p.lost[i])continue;const A=g.leg?[PX,PY,PZ]:[CX,CY,CZ];v1.copy(g.leg?X[0]:X[1]).addScaledVector(A[0],g.v[0]).addScaledVector(A[1],g.v[1]).addScaledVector(A[2],g.v[2]).sub(X[i]).multiplyScalar(k);X[i].add(v1);O[i].addScaledVector(v1,.55)}
+      v4.subVectors(X[1],X[0]).normalize();v3.copy(CZ).add(PZ).normalize();v5.set(0,this.fc,0);let w=v2.crossVectors(v3,v5).dot(v4);if(v3.y*this.fc<0)w=Math.sign(w||1);this.turn(cl(w*4,-2.8,2.8),.045*e)}
     if(this.pins){for(const[i,t,k,own]of this.pins){const q=X[i],o=O[i];for(const c of['x','y','z']){const v=(t[c]-q[c])*k;q[c]+=v;o[c]+=v*(own?.92:.6);if(own){const m=v*.5*IM[0]/IM[i];for(const j of[0,1]){X[j][c]-=m;O[j][c]-=m*.92}}}}this.still=0}
     if(X[0].y<WATER+.6&&groundY(X[0].x,X[0].z)<WATER)for(let i=0;i<NP;i++){const x=X[i],o=O[i];if(x.y<WATER-.02){x.y+=Math.min(.0016,(WATER-x.y)*.02);const k=.045;o.x+=(x.x-o.x)*k;o.y+=(x.y-o.y)*k*1.6;o.z+=(x.z-o.z)*k}}
     {const k=cl((this.age-.3)/.7,0,1)*.012;if(k>0&&this.still<.5){for(const[a,c,m]of this.sag){const p=X[a],q=X[c];if(Math.hypot(q.x-p.x,q.y-p.y,q.z-p.z)>m)sep(a,c,m,k)}const p=X[11],q=X[14];if(Math.hypot(q.x-p.x,q.y-p.y,q.z-p.z)<this.gap)sep(11,14,this.gap,k)}}
@@ -76,7 +86,7 @@ class Ragdoll{
       for(let i=0;i<NP;i++)this.land(i,n===4)}
     if(mv<.0024)this.still+=DT;else this.still=0;
     if(this.p.state==='dead'){if(this.twitch>0&&this.still>.25&&Math.random()<DT*2.2){this.twitch--;const i=any([5,8,11,14,2,4,7]);this.kick(i,R(-.7,.7),R(.5,1.3),R(-.7,.7));this.still=.05}else if(this.still>.7&&this.age>1.6)this.asleep=true}
-    else if(this.still>.2&&Math.random()<DT*2.5)this.kick(any([10,13,2,4,7]),R(-.6,.6),R(.4,1),R(-.6,.6))} // still alive: squirm
+    else if(!this.gath&&this.still>.2&&Math.random()<DT*1.6)this.kick(any([10,13,2,4,7]),R(-.25,.25),R(.12,.4),R(-.25,.25))} // still alive: squirm
   // ground, walls and props, with friction
   land(i,last){if(this.p.lost&&this.p.lost[i])return;const x=X3=this.x[i],o=this.o[i],r=RR[i],rp=rampAt(x.x,x.z),g0=groundY(x.x,x.z),g=(rp>g0&&x.y>rp-.6?rp:g0)+r;
     if(x.y<g){const dep=g-x.y,vy=x.y-o.y;x.y=g;if(vy<-.022&&last&&!this.thud){this.thud=true;Snd.play(vy<-.05?'fall':'soft',cl(-vy*16,.15,1)*Snd.far(this.p,40));setTimeout(()=>this.thud=false,220)}const tx=x.x-o.x,tz=x.z-o.z,t=Math.hypot(tx,tz);if(t>1e-6){const f=Math.min(1,(dep*.38+.0001)/t);x.x-=tx*f;x.z-=tz*f}if(last){o.y=x.y+vy*(vy<-.03?.1:.03);if(vy<-.034&&this.dust>0){this.dust--;for(let k=0;k<3;k++)puff(x.x,g,x.z,R(-1,1)+(x.x-o.x)*40,R(.2,.8),R(-1,1)+(x.z-o.z)*40,R(.08,.16),R(.35,.7),0xcfc6b8,.5)}}}
