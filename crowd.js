@@ -1,0 +1,23 @@
+// More people. They arrive a few at a time once the game is running, so nobody has to wait for them.
+const Folks={uni:{chef:['w60'],nurse:['w62'],doctor:['w63','m64','m65'],medic:['w64','m63'],build:['w61','m60','m61'],garden:['m62'],fire:['m66','m67'],army:['m68','m69'],pilot:['w65','m70'],guard:['w66','m71'],sport:['m46','m47','m48','w45'],biz:['w42','w43','w44','m41','m42','m43','m44','m45']},in:new Set(),n:0,packs:0,
+  fixed:new Set(['w32','w35','m38','m39','m40','w60','w61','w62','w63','w64','w65','w66','m47','m48','m60','m61','m62','m63','m64','m65','m66','m67','m68','m69','m70','m71']),
+  add(p){const s=atob(p.bin),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);p.bin=null;for(const n in p.man){if(FOLK.man[n])continue;p.man[n].buf=u.buffer;FOLK.man[n]=p.man[n];FOLK.tex[n]=p.tex[n];LOOKS[n]=p.looks[n];LODS[n]=p.lods[n];this.in.add(n);this.n++;if(!CIVS.includes(n)&&this.fits(n)){CIVS.push(n);if(!this.fixed.has(n))CIVS.push(n)}if(typeof WHO!=='undefined'&&!WHO.includes(n))WHO.push(n)}deck.length=0},
+  // some people turn up more in some places than others
+  fits(n){if(['m68','m69','m66','m67','m65'].includes(n))return false;if(LAND.keep!==undefined&&LAND.keep<1&&!['w42','m43','m45'].includes(n))return Math.random()<.45;return true},
+  // who you'd expect behind that counter
+  clerk(s){const k={med:'doctor',food:'chef'}[s.type];return k&&Math.random()<.75?this.one(k,null):null},
+  guards:0,step(dt){if((this.t=(this.t||0)-dt)>0)return;this.t=4;const o=pos(),day=dayK();
+    // somebody minding the jewellers
+    for(const s of SHOPS)if(s.jew&&!(s.guardT>G.time)&&Math.hypot(s.doorX-o.x,s.doorZ-o.z)<85&&this.has('guard').length&&!(s.guard&&!s.guard.removed&&s.guard.state!=='dead')){const[x,z]=s.W(1.7,5.75);if(inView(x,z)||shut(x,z))continue;const p=s.guard=newCiv(x,z,{state:'life',h:s.ry,brave:true,lk0:1});this.wear(p,this.one('guard'));p.todo={n:'do',loop:'wait',shots:['look','nod'],t:9e4,h:s.ry};s.guardT=G.time+30}
+    // a bit of work going on somewhere nearby
+    if(day>.6&&Math.random()<.3&&!people.some(p=>p.site&&!p.removed)){const k=Math.random()<.5?'build':'garden',L=this.has(k);if(L.length)for(let i=0;i<16;i++){const q=k==='garden'?(()=>{const b=any(roam.filter(b=>b.kind==='park'));return{x:b.x+R(-16,16),z:b.z+R(-16,16)}})():spotFar(30,90),d=dist(q,o);if(d<26||d>92||shut(q.x,q.z)||inView(q.x,q.z))continue;const n=k==='build'?2+(Math.random()*2|0):1;for(let j=0;j<n;j++){const p=newCiv(q.x+j*1.1,q.z+(j%2)*.8,{state:'life',h:R(6.3)});this.wear(p,any(L));p.site=1;p.todo={n:'do',loop:any(j&&Math.random()<.4?['wait','drink','talk2']:['work','sweep']),t:R(60,140),h:p.h};if(p.todo.loop==='sweep')carryProp(p,'Broom');if(p.todo.loop==='drink')carryProp(p,'Bottle')}break}}},
+  // change somebody into someone else without losing who they are
+  wear(p,n,t=null){if(!n)return;const r=makePerson(n,t),o=p.root;scene.remove(o);p.rig.mesh.skeleton.dispose();p.lk=[n,t];p.look=n;p.root=r;p.rig=r.rig;p.fem=/^w\d/.test(n);p.GW=p.fem?'walkF':'walk';p.ID=p.fem?'idleF':'idleM';p.TK=p.fem?'talkF':'talk';p.GR=p.fem?'runF':'run';p.seat=p.fem?'sitF':'sit';p.guns={};const g=p.gun;p.gun='';r.position.set(p.x,p.y,p.z);r.rotation.y=p.h;scene.add(r);p.hold(g);p.animate(0)},
+  has(k){return(this.uni[k]||[]).filter(n=>this.in.has(n))},one(k,o){const L=this.has(k);return L.length?any(L):o},
+  load(i){if(i>=(matchMedia('(pointer:coarse)').matches?2:NCROWD))return;const e=document.createElement('script');e.src=`crowd${i+1}.js`;e.onload=()=>{try{const p=window.CROWD;window.CROWD=null;this.add(p);this.packs++}catch(x){console.warn('crowd',x)}setTimeout(()=>this.load(i+1),900)};e.onerror=()=>setTimeout(()=>this.load(i+1),4000);document.head.append(e)}};
+const NCROWD=7;
+{const r0=randomOutfit;randomOutfit=function(n){return Folks.fixed.has(n)?null:r0(n)}}
+// no two bodies the same: some lean, some strong, some carrying a bit extra
+{const d0=dressUp;dressUp=function(n){const r=d0(n),L=n.lk&&n.lk[0];if(Folks.uni.sport.includes(L)&&!n.drunk){n.jog=true;n.phone=0;n.hold(null);n.sp0=R(2.4,3);n.GR='runS'}else if(n.jog&&Folks.fixed.has(L)){n.jog=false;n.sp0=R(1,1.4)}const u=n.rig.mesh.material.u;if(u&&u.uBod2){u.uBod2.value.y=Math.random()<.3?R(.3,1):0;u.uBod2.value.z=Math.random()<.34?R(.25,1.05):0}return r}}
+{const s0=stepShops;stepShops=function(dt){s0(dt);if(Folks.n&&G.mode==='play')Folks.step(dt)}}
+(async()=>{while(!window.BOOT)await new Promise(r=>setTimeout(r,200));await new Promise(r=>setTimeout(r,2500));Folks.load(0)})();
