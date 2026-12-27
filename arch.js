@@ -63,7 +63,7 @@ function trims(F,h,S,t){const W=S.win,[a,b,c,d]=h;if(W.sill!==0)F.bx(a-.1,b+.1,c
   if(W.sur){F.bx(a-.17,a,c,d+.17,0,.06,t,25);F.bx(b,b+.17,c,d+.17,0,.06,t,25);F.bx(a-.17,b+.17,d,d+.17,0,.06,t,7)}
   if(W.sh){const s=mt(W.sh,32),w=(b-a)*.48;F.bx(a-w-.02,a-.02,c,d,0,.05,s,25);F.bx(b+.02,b+w+.02,c,d,0,.05,s,25)}
   if(W.chaj)F.bx(a-.22,b+.22,d+.02,d+.12,0,W.chaj,t,31)}
-const acUnit=(F,u,v,w=0)=>{const m=mt(pickR(F.p.rnd,[0xd9d8d0,0xc9c6bc,0xb8b4a8]),2);F.bx(u-.42,u+.42,v,v+.56,w,w+.34,m,31);F.q(u-.3,u+.12,v+.07,v+.49,w+.345,mt(0x2b2d30,11));F.bx(u+.26,u+.31,v-1.6,v+.1,w,w+.04,mt(0xb0aca2,2),25)};
+const acUnit=(F,u,v,w=0)=>{Props.ac(F,u,v,w);const m=mt(pickR(F.p.rnd,[0xd9d8d0,0xc9c6bc,0xb8b4a8]),2);F.bx(u-.42,u+.42,v,v+.56,w,w+.34,m,31);F.q(u-.3,u+.12,v+.07,v+.49,w+.345,mt(0x2b2d30,11));F.bx(u+.26,u+.31,v-1.6,v+.1,w,w+.04,mt(0xb0aca2,2),25)};
 // washing on a pole
 const wash=(F,u0,u1,v,w)=>{const r=F.p.rnd;F.bx(u0,u1,v,v+.03,w-.02,w+.02,mt(0x9aa0a4,11),7);for(let u=u0+.1;u<u1-.35;){const L=.3+r()*.3,h=.4+r()*.5,c=lin(pickR(r,[0xf0ece2,0x3f6fa0,0xb8433a,0xe0b04a,0x5a8a6a,0xd8d4cc,0x7a5a8a,0x2f3540]));F.rl(u,u+L,v-h,v,w,c,7);u+=L+.08}};
 // balconies. t: slab, solid, glass, cage, wood, deco
@@ -217,7 +217,7 @@ function fillBlock(scene,b,uv,rl,vc,gr,lf,tree,tall){const{x,z}=b,FL=LAND.floors
     const ry=eC?(c===0?Math.PI:0):(a===0?-Math.PI/2:Math.PI/2),L={'0,1':c===3?2:1,'0,-1':c===0?2:1,'1,0':a===3?2:1,'-1,0':a===0?2:1};
     if(shp){buildShop(scene,b,shp);const y0=3.98,n=HSTY[shp.type]||shp.fl?3:1;if(!(HSTY[shp.type]&&HSTY[shp.type].solo))putArch(b,uv,rl,vc,tx,tz,ry,5,5,'street',{L,y0,n});continue}
     gr.add(box(10,.06,10,0x9a968e),tx,.132,tz);
-    if(gaps[a+','+c]){const e=gaps[a+','+c],k=Math.cos(ry),q=Math.sin(ry),W=3.42,o=e*(4.98-W);putArch(b,uv,rl,vc,tx+k*o,tz-q*o,ry,W,4.96,'street',{L});const gx=tx-k*e*3.4,gz=tz+q*e*3.4;uv.add(geo('dumpster'),gx-q*2.6-k*e*.72,.17,gz-k*2.6+q*e*.72,ry+Math.PI/2,S5);solid(b,[-.28,.28,-.18,.18],gx-q*2.6-k*e*.72,gz-k*2.6+q*e*.72,ry+Math.PI/2,1.8);continue}
+    if(gaps[a+','+c]){const e=gaps[a+','+c],k=Math.cos(ry),q=Math.sin(ry),W=3.42,o=e*(4.98-W);putArch(b,uv,rl,vc,tx+k*o,tz-q*o,ry,W,4.96,'street',{L});const gx=tx-k*e*3.4,gz=tz+q*e*3.4;uv.add(geo('dumpster'),gx-q*2.6-k*e*.72,.17,gz-k*2.6+q*e*.72,ry+Math.PI/2,S5);solid(b,[-.28,.28,-.18,.18],gx-q*2.6-k*e*.72,gz-k*2.6+q*e*.72,ry+Math.PI/2,1.8);{const a=gx-k*e*.75,c=gz+q*e*.75,f=(i,d,n,s=1)=>Props.add(n,a+q*d,.17,c+k*d,i*2.3,s);f(b.i,-.95,'bag');f(b.j,-.4,'bag',.85);f(b.i+b.j,.15,'carton',1.15);if((b.i+b.j)%2)f(b.j+1,.8,'crate',1.1)}continue}
     // two lots side by side make one wide building
     if(!tall&&!gaps[(eC?a+1:a)+','+(eC?c:c+1)]&&!(eA&&eC)&&rnd()<.4){const a2=eC?a+1:a,c2=eC?c:c+1;if((eC?a===1:c===1)&&!done[a2+','+c2]&&!shopHere(a2,c2)){done[a2+','+c2]=1;putArch(b,uv,rl,vc,(tx+x+(a2-1.5)*10)/2,(tz+z+(c2-1.5)*10)/2,ry,9.96,4.96,'street',{L});continue}}
     putArch(b,uv,rl,vc,tx,tz,ry,4.98,4.96,'street',{L})}}

@@ -48,5 +48,5 @@ spawnParked=function(){const o=pos(),g=Math.sign(LANE);for(let k=0;k<16;k++){con
 
 // a parked car nobody is near only has to be looked at now and then
 {const u0=updateCar;updateCar=function(c,dt){if(c.parked&&!c.driver&&!c.dead&&c!==G.car&&tick0%8!==c.cid%8&&c.hp>45&&!(c.speed>.01)&&!(c.sink>0)&&!(c.alarm>0)&&!(c.wail>0)&&!c.taken&&!c.job&&dist(c,player)>28)return;return u0(c,dt)};
-const d0=draw;draw=function(dt){Bustle.sight(dt);if(Bustle.far())return d0(dt);const h=[];for(const L of[people,cars])for(const e of L)if(e.unseen&&e.root.visible){e.root.visible=false;h.push(e.root)}Bustle.hid=h.length;try{return d0(dt)}finally{for(const r of h)r.visible=true}}}
+const d0=draw;draw=function(dt){Props.step();Bustle.sight(dt);if(Bustle.far())return d0(dt);const h=[];for(const L of[people,cars])for(const e of L)if(e.unseen&&e.root.visible){e.root.visible=false;h.push(e.root)}Bustle.hid=h.length;try{return d0(dt)}finally{for(const r of h)r.visible=true}}}
 for(let i=0;i<46;i++)spawnCiv(false);for(let i=0;i<14;i++)spawnTraffic(14,150);for(let i=0;i<28;i++)spawnParked();

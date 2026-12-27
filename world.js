@@ -116,7 +116,7 @@ function buildWorld(scene){
       for(let k=0;k<300;k++){const a=(rnd()-.5)*39,c=(rnd()-.5)*39;if(Math.abs(a)<2.4||Math.abs(c)<2.4||a*a+c*c<34)continue;const f=rnd();const ry=rnd()*6,s=.7+rnd()*.6;if(f<.07)vc.add(geo('Flowers'),x+a,.17,z+c,ry,.55*s);else if(f<.15)lf.add('bush',x+a,.17,z+c,ry,1.15*s);else for(let q=0;q<4;q++)lf.add('grass',x+a+Math.sin(ry+q*2.1)*.45*q*.5,.18,z+c+Math.cos(ry+q*2.1)*.45*q*.5,ry+q,s*(1-.1*q))}
       if(b.i===4&&b.j===4&&PARKPIECE[LANDID])PARKPIECE[LANDID](scene,b);else{vc.add(dye(new T3.CylinderGeometry(5,5.3,.9,20),0xd9d2c4),x,.5,z);vc.add(dye(new T3.CylinderGeometry(4.4,4.4,.1,20),0x2b565c),x,.95,z);vc.add(dye(new T3.CylinderGeometry(.5,.9,2.4,10),0xd9d2c4),x,1.5,z);b.posts.push({x,z,r:5.2,v:5.2,h:.95})}
       for(let k=0;k<22;k++){const a=(rnd()-.5)*36,c=(rnd()-.5)*36;if(Math.abs(a)<4||Math.abs(c)<4)continue;tree(x+a,z+c,['CommonTree_1','CommonTree_3','PalmTree_1'],1.5)}
-      for(const[a,c,r]of[[3,9,1],[-3,-9,-1],[9,-3,2],[-9,3,0]]){uv.add(geo('bench'),x+a,.18,z+c,r*Math.PI/2,S);solid(b,[-.2,.2,-.08,.08],x+a,z+c,r*Math.PI/2,.7);{const h=Math.abs(a)===3?-Math.sign(a)*Math.PI/2:c>0?Math.PI:0;seats.push({x:x+a+Math.sin(h)*.25,z:z+c+Math.cos(h)*.25,h,used:null})}}
+      for(const[a,c,r]of[[3,9,1],[-3,-9,-1],[9,-3,2],[-9,3,0]]){solid(b,[-.23,.23,-.07,.07],x+a,z+c,r*Math.PI/2,.7);{const h=Math.abs(a)===3?-Math.sign(a)*Math.PI/2:c>0?Math.PI:0;Props.add('bench',x+a,.18,z+c,h);seats.push({x:x+a+Math.sin(h)*.25,z:z+c+Math.cos(h)*.25,h,used:null})}}
     }else if(b.kind==='lot'){
       gr.add(box(40,.08,40,0x565963),x,.12,z);
       for(let k=-6;k<=6;k++)for(const s of[-1,1])vc.add(box(.15,.02,5.5,0xf3efe2),x+k*3,.17,z+s*8);
@@ -148,7 +148,7 @@ function buildWorld(scene){
       if(t===0){if(b.mark==='gate'&&d>0)continue;lamps.push([px+c*1.32,pz+d*1.32]);uv.add(geo('streetlight'),px,.15,pz,Math.atan2(-d,c)+Math.PI,S*1.15);b.posts.push({x:px,z:pz,r:.25,v:.12,h:5.4})}
       else if(b.kind==='airport'||streetPiece(b,px,pz,Math.atan2(c,d),vc,rnd))continue;
       else if(rnd()<.62)tree(px,pz,['PalmTree_1','PalmTree_3'],1.35);
-      else if(rnd()<.5){uv.add(geo('firehydrant'),px,.15,pz,0,S*.8);b.posts.push({x:px,z:pz,r:.35,v:.24,h:.95})}}}
+      else if(rnd()<.5){Props.add(b.i+b.j&1?'hydrant':'hydrant2',px,.15,pz,Math.atan2(c,d),1.12);b.posts.push({x:px,z:pz,r:.3,v:.2,h:.9})}}}
     {if(b.hk)b.hk.done(scene,surfMat);const M=b.meshes=b.meshes||[];if(uv.i.length)M.push(uv.mesh(cityMat));if(rl.i.length)M.push(rl.mesh());if(vc.i.length)M.push(vc.mesh(vcMat));if(lf.n)M.push(lf.mesh());const m=gr.mesh(groundMat);m.castShadow=false;b.ground=m;scene.add(m);scene.add(...M)}
   }
   // beach palms and umbrellas
