@@ -21,7 +21,7 @@ const PERS={warm:{h:9,f:6,w:10,x:-9},dry:{h:4,f:11,w:0,x:-3},blunt:{h:11,f:3,w:-
   CREEPY=['Can we go somewhere with more people?','I might get a taxi soon.','I\'m just going to text my friend where I am.','You\'re making me a bit nervous.'];
 {const D0=Dates,CH=(p,m)=>Chat.me(m);
   D0.per=function(o){if(!o.per){const h=h01((o.id||o.n||'q')+(o.age||''));o.per=Object.keys(PERS)[h*5|0];o.jb=JOBD[h*997%JOBD.length|0];o.why=WHYD[h*761%WHYD.length|0];o.lf=pickN(LIFE,2)}return o};
-  const ab=D0.about;D0.about=function(p){const D=ab.call(this,p);if(!D.per){D.per=any(Object.keys(PERS));D.jb=any(JOBD);D.why=any(WHYD);D.lf=pickN(LIFE,2);const q=Phys.of(p);D.age=Math.round(q.age)}return D};
+  const ab=D0.about;D0.about=function(p){const D=ab.call(this,p);if(!D.per){D.per=any(Object.keys(PERS));D.jb=any(JOBD);D.why=any(WHYD);D.lf=pickN(LIFE,2);const q=Phys.of(p);D.age=Math.max(21,Math.round(q.age))}return D};
   const ad=D0.add;D0.add=function(p,D){ad.call(this,p,D);const c=this.all()[this.all().length-1];if(c&&c.n===nameOf(p))Object.assign(c,{per:D.per,jb:D.jb,why:D.why,lf:D.lf});save()};
   // your half of it: shown on the page, then they answer
   D0.reply=function(p,D,r){const k=PERS[D.per||'warm'][r[1]],risk=(D.L||[]).includes('risk'),v=r[1]==='x'&&risk?3:k;D.int=cl(D.int+v+R(-1.5,1.5),0,100);D.n+=.5;if(r[1]==='x'){D.odd=(D.odd||0)+1;if(!risk)D.fear=(D.fear||0)+1}D.mine=r[0];this.say(p,r[2],v>7?'nod':v<0?'scratch':'talk2');if(r[1]==='f'&&v>5)this.laugh(p);D.q=null;D.just=1;if(D.fear>2&&Math.random()<.7){this.say(p,any(CREEPY),'scratch');D.int=Math.max(0,D.int-6)}};

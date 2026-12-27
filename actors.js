@@ -176,7 +176,7 @@ class Car{
     if(D.in){const q=D.in;this.inner=new T3.Mesh(carMesh('_inner'),innerMat(D.clip??-9,D.cut));this.inner.scale.set(q[0],q[1],q[2]);this.inner.position.set(q[3],q[4],q[5]);this.tilt.add(this.inner)}
     if(D.m==='sport'){const m=this.rim=new T3.Mesh(rimGeo,rimMat);m.position.set(D.seat[0],D.seat[1]+.5,D.seat[2]+.62);m.rotation.set(-.3,0,0);this.tilt.add(m)}
     const wh=CARS[D.m].w;this.wheels=[0,1,2,3].map(i=>{const w=wh[i>>1],side=i&1?-1:1,m=new T3.Mesh(wheelGeo(w[3],Math.min(.27,w[4]*.8),D.rr||.24,D.m==='sport'?'S':D.rim),wheelMat2),p=new T3.Group();p.position.set((w[0]-(D.m==='sport'?0:.015))*side,w[1],w[2]);if(side<0)m.rotation.y=Math.PI;const sp=new T3.Group();sp.add(m);p.add(sp);this.root.add(p);return{p,m:sp,mesh:m,f:i<2,r:w[3]}});
-    if(cop)this.addLights([[-.33,0xff1a14],[.33,0x1a48ff]],D.top+.055,-.2,true);else if(type==='ambulance')this.addLights([[-.5,0xff1a14],[.5,0xff1a14]],D.top+.02,.75,false);
+    if(cop)this.addLights([[-.33,0xff1a14],[.33,0x1a48ff]],D.top+.055,-.2,true);else if(type==='ambulance')this.addLights([[-.5,0xff1a14],[.5,0xff1a14]],D.top+.0,.3,false);
     if(type==='taxi'){const m=new T3.Mesh(taxiBox,taxiMats);m.position.set(0,D.top+.07,-.25);this.tilt.add(m)}
     this.lampZ=D.L;this.beam=new T3.Mesh(flatQuad,beamMat);this.beam.scale.set(6.5,1,11);this.beam.position.set(0,.05,D.L+4.6);this.beam.renderOrder=2;this.beam.visible=false;this.root.add(this.beam);
     this.lift=0;scene.add(this.root);this.place()}
@@ -216,8 +216,8 @@ class Car{
   place(dt=0,vf=0){
     {const on=(!!(this.driver||this===G.car&&!(this.hot>0)||this.ai)||this.alarm>0&&performance.now()%560<280)&&!this.dead,u=this.mt.u.uSt.value;this.beam.visible=on&&!this.dim;u.x=on?1:0;u.y=on&&this.brake?1:0;if(tick0%8===this.cid%8||!dt)this.crew(this===G.car||G.mode!=='title'&&dist(this,cam.position)<46)}
     if(this.cut)this.stepDoors(dt);this.vert(dt,Math.abs(vf));
-    this.root.position.set(this.x,this.y+this.lift-this.squat,this.z);this.root.rotation.set(-this.slope,this.h,0,'YXZ');this.tilt.rotation.set(this.pitch,0,this.roll);
-    this.spin+=vf*dt/this.wheels[0].r;for(const w of this.wheels){w.m.rotation.x=this.spin;if(w.f)w.p.rotation.y=this.wa??this.steer*.5;w.p.rotation.z=w.cam||0;w.p.position.y=w.r+this.squat*.8}if(this.whl&&this.near)this.whl.quaternion.setFromAxisAngle(whlDone.ax,cl(-this.steer*.7,-.5,.5))}
+    this.root.position.set(this.x,this.y+this.lift-this.squat,this.z);this.root.rotation.set(-this.slope,this.h,0,'YXZ');this.tilt.rotation.set(this.pitch,0,this.roll*(Math.abs(this.roll)<.2?.58:1));
+    this.spin+=vf*dt/this.wheels[0].r;for(const w of this.wheels){w.m.rotation.x=this.spin;if(w.f){const a=this.wa??this.steer*.52/(1+Math.abs(vf)*.075);w.p.rotation.y=a;w.x0??(w.x0=w.p.position.x);w.p.position.x=w.x0-Math.sign(w.x0)*Math.min(.075,Math.abs(a)*.17)}w.p.rotation.z=w.cam||0;w.p.position.y=w.r+this.squat*.8}if(this.whl&&this.near)this.whl.quaternion.setFromAxisAngle(whlDone.ax,cl(-this.steer*.7,-.5,.5))}
   // height: wheels follow the ground and ramps, and leave them if the car is going fast enough
   vert(dt,v){const s=Math.sin(this.h),c=Math.cos(this.h),H=o=>{const x=this.x+s*o,z=this.z+c*o,g=groundY(x,z),r=rampAt(x,z);return r>g&&r<this.y+1.1?r:g},f=H(1.35),r=H(-1.35),t=(f+r)/2,k=Math.abs(f-r)>.3,wet=t<WATER-.75;this.squat=this.squat||0;
     if(!dt){this.y=t;this.slope=Math.atan2(f-r,2.7);return}

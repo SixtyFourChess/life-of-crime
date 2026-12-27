@@ -22,7 +22,7 @@ const Bust={on:false,c:null,t:0,st:0,
     if(st===0){p.hands=damp(p.hands||0,1,9,dt);p.turn(away,3.4,dt);if(t>1.5)this.next(1)}
     else if(st===1){p.hands=damp(p.hands,1,9,dt);p.kneel=1;if(t>1.1&&this.at)this.next(2);else if(t>4.5)this.next(2)}
     else if(st===2){p.kneel=1;p.hands=damp(p.hands,t>.35?0:1,7,dt);if(t>.35)p.tied=1;if(t>1.15)this.iron(p,1);if(t>1.9)this.iron(p,2);if(t>2.5){this.next(3);if(this.say){big(...this.say);this.say=null}speak(c,'arrest')}}
-    else if(st===3){p.kneel=t<.25?1:0;p.tied=1;if(t>1.05){this.next(4);const o=cars.filter(q=>q.type==='police'&&!q.dead&&q.speed<2&&dist(q,p)<26).sort((a,b)=>dist(a,p)-dist(b,p))[0];this.pc=o||null;this.h=o?0:p.h}}
+    else if(st===3){p.kneel=t<.25?1:0;p.tied=1;if(t>1.05){this.next(4);const o=cars.filter(q=>POLICE(q.type)&&!q.dead&&q.speed<2&&dist(q,p)<26).sort((a,b)=>dist(a,p)-dist(b,p))[0];this.pc=o||null;this.h=o?0:p.h}}
     else{p.tied=1;p.kneel=0;let tx=p.x+Math.sin(this.h)*6,tz=p.z+Math.cos(this.h)*6;if(this.pc){const o=this.pc,s=Math.sin(o.h),k=Math.cos(o.h),W=o.W+.45,side=((p.x-o.x)*k-(p.z-o.z)*s)>0?1:-1;tx=o.x+k*W*side-s*.55;tz=o.z-s*W*side-k*.55}const d=Math.hypot(tx-p.x,tz-p.z);if(this.pc&&d<.45){p.turn(Math.atan2(this.pc.x-p.x,this.pc.z-p.z),7,dt);this.dk=damp(this.dk||0,1,4,dt);if((this.at2=(this.at2||0)+dt)>1.1&&!this.out)this.fade()}else{this.dk=0;this.at2=0;if(this.pc)seekTo(p,tx,tz,1.35,dt);else walkTo(p,tx,tz,1.35,dt);if(t>(this.pc?14:5.2)&&!this.out)this.fade()}}
     if(fpOn()){yaw+=angd(yaw,p.h)*(1-Math.exp(-3.4*dt));pitch=damp(pitch,st===2?-.42:st===1?-.2:-.14,2.2,dt)}
     p.animate(dt);if(st>=2){p.rig.b[5].quaternion.multiply(qa.setFromEuler(ea.set(.3,0,0)));if(this.dk>.02){this.bend(p,this.dk*.9)}p.root.updateMatrixWorld(true);this.link(p)}},

@@ -82,3 +82,6 @@ MODELS AND MOVEMENT
 
 SURFACES, STREET OBJECTS, LEAVES AND BARK
 Photographed and scanned materials and models from Poly Haven (polyhaven.com), CC0: walls, roofs, roads, paving, grass, sand, painted metal, leaves, bark, hydrants, bins, bags, benches, utility boxes, barriers, boxes, air conditioners, cameras, covered cars, tables, chalkboards, planters, crates and the Victorian street lamp. The remaining street objects were modelled for this game.
+
+VOICES
+Conversations, customers and hustles (said_*.js): ElevenLabs eleven_v4, voices Susan, Jessica, Charlie and Roger, from lines written for this game.
