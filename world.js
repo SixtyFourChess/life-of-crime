@@ -104,7 +104,7 @@ function buildWorld(scene){
   const lamps=[];
   // which block is what
   for(let i=0;i<3;i++)for(let j=0;j<3;j++)blocks[i][j].kind='suburb';for(const k in LAND.kinds)for(const[i,j]of LAND.kinds[k])blocks[i][j].kind=k;
-  for(const[k,l]of[['park',[[4,4],[2,6],[7,3],[1,1],[8,5],[1,8],[5,9]]],['lot',[[6,6],[3,3],[1,5],[8,1]]],['yard',[[9,0],[9,2],[7,1]]]])for(const[i,j]of l)blocks[i][j].kind=k;for(const k in LAND.marks||{}){const b=blocks[LAND.marks[k][0]][LAND.marks[k][1]];b.kind='mark';b.mark=k;b.hill=['hill','haifa','greatwall','peak','monserrate','terraces'].includes(k)}blocks[5][0].kind='airport';if(RJ>=0)for(let i=0;i<N;i++)blocks[i][RJ].kind='river';
+  for(const[k,l]of[['park',[[4,4],[2,6],[7,3],[1,1],[8,5],[1,8],[5,9]]],['lot',[[6,6],[3,3],[1,5],[8,1]]],['yard',[[9,0],[9,2],[7,1]]]])for(const[i,j]of l)blocks[i][j].kind=k;for(const k in LAND.marks||{}){const b=blocks[LAND.marks[k][0]][LAND.marks[k][1]];b.kind='mark';b.mark=k;b.hill=['hill','haifa','greatwall','peak','monserrate','terraces'].includes(k)}blocks[5][0].kind='airport';{const b=blocks[6][2];b.kind='mark';b.mark='worship'}if(RJ>=0)for(let i=0;i<N;i++)blocks[i][RJ].kind='river';
   for(const row of blocks)for(const b of row)if(b.kind!=='river')roam.push(b);else b.meshes=[];
   for(const row of blocks)for(const b of row){if(b.kind==='river')continue;
     const uv=new Batch('uv'),rl=new Rails(),vc=new Batch('color'),gr=new Batch('color'),lf=new Trees.Leafy(),{x,z}=b;

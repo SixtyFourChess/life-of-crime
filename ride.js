@@ -46,7 +46,7 @@ function stepRide(p,dt){const e=p.entering;if(e.st==='held')return;const c=e.c,m
   if(p.kx||p.kz)p.kx=p.kz=0;
   if(e.st==='go'){const armed=me&&WEAPONS[G.wi].clip&&(c.driver||c.corpse&&0),open=c.open(e.side)>.4,T=armed?[o*(W+1.6),S[2]+.05]:open?[o*(W+.4),S[2]+.1]:[o*(W+.44),zr-.12],l=c.rel(p),n=wayRound(c,l,T),end=n===T,q=c.at(n[0],0,n[1],wr),dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz)||.01,v=end?Math.min(e.v,.7+d*4):e.v;
     p.sp=damp(p.sp,Math.min(v,d/Math.max(dt,.01)*.6),10,dt);if(d>.1){p.turn(Math.atan2(dx,dz),12,dt);p.x+=dx/d*p.sp*dt;p.z+=dz/d*p.sp*dt;pushOut(p,.3)}p.y=damp(p.y,groundY(p.x,p.z),14,dt);p.animate(dt);
-    if(end&&(d<.2||e.tot>4&&d<.7)&&c.speed<.5){if(c.driver&&me&&armed)next('gun');else if(!me&&(c.driver&&e.side===0||c===G.car))quitRide(p);else{e.x0=p.x;e.z0=p.z;next('open')}}return}
+    if(end&&(d<.2||e.tot>4&&d<.7)&&c.speed<.5){if(c.driver&&me&&armed)next('gun');else if(!me&&(c.driver&&e.side===0||c===G.car&&!e.fare))quitRide(p);else{e.x0=p.x;e.z0=p.z;next('open')}}return}
   const face=c.h-o*(Math.PI/2-.4);
   // ---- gun in their face: they do the getting out
   if(e.st==='gun'){p.sp=0;p.turn(Math.atan2(c.at(S[0],0,S[2],wr).x-p.x,wr.z-p.z),12,dt);p.aim=damp(p.aim,1,12,dt);p.aimP=-.22;p.animate(dt);
