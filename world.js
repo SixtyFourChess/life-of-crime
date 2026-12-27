@@ -120,7 +120,7 @@ function buildWorld(scene){
     }else if(b.kind==='lot'){
       gr.add(box(40,.08,40,0x565963),x,.12,z);
       for(let k=-6;k<=6;k++)for(const s of[-1,1])vc.add(box(.15,.02,5.5,0xf3efe2),x+k*3,.17,z+s*8);
-      for(const s of[-1,1])for(let k=0;k<2;k++){uv.add(geo('dumpster'),x+s*17,.15,z-12+k*3,Math.PI/2*s,S);solid(b,[-.28,.28,-.18,.18],x+s*17,z-12+k*3,Math.PI/2*s,1.8)}
+      for(const s of[-1,1])for(let k=0;k<2;k++){Props.add(k?'dump':'dump2',x+s*17,.16,z-12+k*3,-Math.PI/2*s);solid(b,[-.28,.28,-.18,.18],x+s*17,z-12+k*3,Math.PI/2*s,1.8)}
     }else if(b.kind==='mark'||b.kind==='airport'||b.kind==='apt'){SIGHTS[b.mark||b.kind](b,{scene,uv,vc,gr,lf,tree,pick,rnd,lamps});
     }else if(b.kind==='yard'){ // shipping containers, stacked two high in rows, with a gate on every side
       gr.add(box(44,.08,44,0x6a6862),x,.12,z);const COL=[0x9c3b2c,0x2f6d7a,0xb7862f,0x3d5a3f,0x6c7178,0x7b4a2d,0x24466b];
@@ -145,7 +145,7 @@ function buildWorld(scene){
     }
     // street furniture along the kerb
     for(let s=0;s<4;s++){const c=[1,0,-1,0][s],d=[0,1,0,-1][s];for(const t of[-14,0,14]){const px=x+c*23+d*t,pz=z+d*23+c*t;
-      if(t===0){if(b.mark==='gate'&&d>0)continue;lamps.push([px+c*1.32,pz+d*1.32]);uv.add(geo('streetlight'),px,.15,pz,Math.atan2(-d,c)+Math.PI,S*1.15);b.posts.push({x:px,z:pz,r:.25,v:.12,h:5.4})}
+      if(t===0){if(b.mark==='gate'&&d>0)continue;{const V=LANDID==='uk';lamps.push(V?[px,pz,c*1.4,d*1.4]:[px+c*1.28,pz+d*1.28]);Props.add(V?'lampV':'lamp',px,.15,pz,Math.atan2(c,d),V?1.5:.968)}b.posts.push({x:px,z:pz,r:.25,v:.12,h:5.4})}
       else if(b.kind==='airport'||streetPiece(b,px,pz,Math.atan2(c,d),vc,rnd))continue;
       else if(rnd()<.62)tree(px,pz,['PalmTree_1','PalmTree_3'],1.35);
       else if(rnd()<.5){Props.add(b.i+b.j&1?'hydrant':'hydrant2',px,.15,pz,Math.atan2(c,d),1.12);b.posts.push({x:px,z:pz,r:.3,v:.2,h:.9})}}}
