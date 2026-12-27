@@ -1,6 +1,6 @@
 // Walk up to whoever is behind the counter, press the shop button, buy what you want.
 const Till={s:null,c:null,t:0,cx:null};
-const goodsOf=s=>s.jew?null:GOODS[s.type],RANK=[0,1,1,3,3,4,4,8.5,10,2,2,5,5,6,6,7,7,9];
+const RANK=[0,1,1,3,3,4,4,8.5,10,2,2,5,5,6,6,7,7,9];
 // what goes on the list right now: each gun, or its ammo once it's yours
 const onShow=s=>{const L=goodsOf(s);if(!L||s.type!=='guns')return L;return L.map((q,i)=>[q,RANK[i]??i]).filter(([q])=>q.own?!(G.own[q.own]&&L.some(z=>z.need===q.own)):q.need?G.own[q.need]:true).sort((a,b)=>a[1]-b[1]).map(q=>q[0])};
 // the clerk you could be talking to right now

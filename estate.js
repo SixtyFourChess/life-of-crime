@@ -12,4 +12,8 @@ const Estate={L:[],K:[
   lots(t,list){const o=pos();if(t===0)return[];return[...this.L].sort((a,b)=>a.p-b.p).filter(e=>(t===2)===!!this.lv(e)).map(e=>{const own=!!this.lv(e),key='x'+e.id;return list(e,e.n,`${e.s}. ${money(own?this.earn(e):e.i)} a minute. ${Math.round(dist(e,o))} m away`,own?'Owned':money(e.p),own,btn(sure===key?'Tap again to buy':'Buy now',()=>{if(G.cash<e.p)return toast(`You need ${money(e.p)}`);twice(key,()=>{this.buy(e);redo()})},G.cash<e.p))})}};
 const placeAt=(x,z)=>places.some(p=>Math.hypot(p.x-x,p.z-z)<5);
 {const i0=incomeOf;incomeOf=function(){return i0()+Estate.total()}}
-Estate.build();
+Estate.build();// every other shopfront on the street serves you at the door
+Stock.hang();
+const Hatch={goods:k=>STYLE[k]?STYLE[k].goods:HATCH[k](),
+  open(d){if(Mask.on)return toast('They won\'t open the door to a mask','crime');if(stars())return toast('They\'ve locked the door');player.h=Math.atan2(Math.sin(d.h),Math.cos(d.h));Snd.bell();const L=this.goods(d.k);ask(()=>({n:d.n,t:any(['Morning. What can I get you?','Hi there. Just shout if you need anything.','We\'re just closing, but go on.','Take your time.']),list:L.map(q=>{const own=q.own&&G.own[q.own];return{n:q.n,r:own?'Owned':money(q.c),off:own||G.cash<q.c,keep:1,f(){OS.why=d.n;G.cash-=q.c;Snd.till();q.f(true);feat('shop',1);if(q.say)toast(`"${q.say}"`);save()}}}),x:'Leave'}))}};
+for(const d of Stock.doors)if(!Estate.L.some(e=>Math.hypot(e.x-d.x,e.z-d.z)<1.6))Near.add({x:d.x,z:d.z,r:1.05,on:()=>!G.job||!G.job.mark||dist(G.job.mark,d)>2,say:K=>`${K}  ${d.n}`,use:()=>Hatch.open(d)});
