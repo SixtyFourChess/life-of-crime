@@ -28,7 +28,8 @@ const REAL={
   meter(x,y,z,h){Props.add('meter',x,y,z,h);return[.1,.1,1.4]},
   cone(x,y,z){for(let i=0,n=1+Math.floor(r()*3);i<n;i++)Props.add('cone',x+(i-1)*.55,y,z+(r()-.5)*.4,r()*6);return[.2,.2,.7]},
   bol(x,y,z,h){const c=Math.cos(h),s=Math.sin(h);for(const o of[-.9,0,.9]){Props.add('bol',x+c*o,y,z-s*o,h);b0.posts.push({x:x+c*o,z:z-s*o,r:.1,v:.09,h:.95})}return[.1,.1,.95]},
-  pot(x,y,z,h){Props.add('planter',x,y,z,h);return null}};let b0;
+  pot(x,y,z,h){Props.add('planter',x,y,z,h);return null},
+  bike(x,y,z,h){Bikes.rack(x,y,z,h,r);return[.62,.32,.85]}};let b0;
 // a blackboard outside the door
 const boardOf=(A,c)=>{for(const s of[-1,1]){const g=box(.52,.86,.03,c);g.rotateX(s*.2);A(g,0,.44,s*.1);const h=box(.44,.66,.008,0x1b1d20);h.rotateX(s*.2);A(h,0,.47,s*.12);for(let i=0;i<4;i++){const q=box(.3-r()*.14,.03,.004,pick([0xe8e6e0,0xe8e6e0,0xf0c060]));q.rotateX(s*.2);A(q,0,.68-i*.13,s*(.074+.026*i+.009))}}};
 for(let I=0;I<N;I+=2)for(let J=0;J<N;J+=2){const g=new Batch('color');let any0=0;for(const[i,j]of[[I,J],[I+1,J],[I,J+1],[I+1,J+1]]){const b=blocks[i]&&blocks[i][j];if(!b||!['city','tower','suburb','lot','park'].includes(b.kind))continue;const quiet=b.kind==='suburb'||b.kind==='park';

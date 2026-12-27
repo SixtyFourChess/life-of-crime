@@ -14,7 +14,7 @@ function wounded(p,o,by){const part=o.part;p.pain=Math.max(p.pain||0,part==='leg
   if(part==='leg'){p.legHurt=(p.legHurt||0)|(o.leg||1);if(p.legHurt===3){p.crawl=1;if(cop){p.disarm=true;p.wep=null;p.hold(null)}}}
   if(part==='gut'){p.gutHurt=1;p.bleedR=2.6;p.bleed=99}if(part==='chest'){p.gutHurt=1;p.bleedR=4.4;p.bleed=99;if(p.hp<45)p.crawl=1}
   if(!p.painSaid||p.painSaid<G.time){p.painSaid=G.time+3;speak(p,cop?'chit':part==='leg'?'leg':part==='arm'?'arm':'gut')}}
-const paceOf=p=>p.crawl?.4:p.legHurt?1.0:p.gutHurt?1.25:p.armHurt?3.1:99;
+let paceOf=p=>p.crawl?.4:p.legHurt?1.0:p.gutHurt?1.25:p.armHurt?3.1:99;
 // moans, pleading, and trying to get away. Runs for everybody who's been shot and is still alive
 function suffer(p,dt,d){if(!(p.pain>0)||p.state==='dead')return;p.pain-=dt*.35;const v=Snd.near(d,34);p.painT-=dt;if(p.painT<0){const first=p.painN===undefined;p.painN=1;p.painT=first?R(.9,1.4):R(1.4,3.6);if(v>.03&&!(p.sayT>G.time||Math.random()<.75&&speak(p,'pain')))Snd.moan(v*(first?1:.62),p.fem,first)}
   if(d<6&&p.rag&&Math.random()<dt*.35||d<5&&WEAPONS[G.wi].clip&&aimT>.6&&Math.random()<dt*.8)speak(p,p.kind==='civ'?'beg':'chit')
