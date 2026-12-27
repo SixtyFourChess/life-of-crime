@@ -30,8 +30,8 @@ function findThing(p){const b=p.b,ox=p.x-b.x,oz=p.z-b.z,side=Math.abs(ox)>Math.a
   if(r<.52){carryProp(p,'Bottle');return T({n:'do',loop:'drink',t:9.3*(1+(Math.random()*2|0)),h:out+R(-1.2,1.2)})}
   if(r<.6)return T({n:'do',shots:any([['stretch'],['yawn'],['look','look'],['scratch'],['cough'],['look','yawn']]),t:R(5,11),h:p.h});
   if(r<.7&&mid&&b.kind!=='park'&&b.kind!=='lot')return T({n:'go',x:p.x-side[0]*1.05,z:p.z-side[1]*1.05,then:{n:'do',loop:Math.random()<.5?'wait':null,shots:['look','nod'],t:R(6,13),h:out+Math.PI}}); // window shopping
-  if(r<.8&&mid){if(cars.length<34)return T({n:'hail',x:p.x+side[0]*1.15,z:p.z+side[1]*1.15,h:out,t:34,side,call:R(2,7)})}
-  if(r<.9){const c=cars.find(c=>c.parked&&!c.mine&&!c.taken&&!c.dead&&c.hp>60&&!c.driver&&dist(c,p)<15);if(c&&cars.filter(q=>q.ai?.mode==='traffic').length<13){c.taken=p;return T({n:'car',car:c,t:14})}}
+  if(r<.8&&mid){if(cars.length<90)return T({n:'hail',x:p.x+side[0]*1.15,z:p.z+side[1]*1.15,h:out,t:34,side,call:R(2,7)})}
+  if(r<.9){const c=cars.find(c=>c.parked&&!c.mine&&!c.taken&&!c.dead&&c.hp>60&&!c.driver&&dist(c,p)<15);if(c&&cars.filter(q=>q.ai?.mode==='traffic').length<30){c.taken=p;return T({n:'car',car:c,t:14})}}
   if(!p.brave||Math.random()>.3)return T({n:'do',loop:'wait',t:R(5,12),h:p.h+R(-1.5,1.5)});
   const f=people.find(q=>q!==p&&q.kind==='civ'&&q.state==='walk'&&!q.busy&&!q.job&&!q.jog&&dist(q,p)<9);if(f){const o=T({n:'argue',foe:f,t:R(6,11)});f.state='life';tidy(f);f.phone=0;f.todo={n:'argue',foe:p,t:o.t,h:1};return o}
   return T({n:'do',loop:'angry',t:R(4,8),h:p.h})}

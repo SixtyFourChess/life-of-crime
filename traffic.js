@@ -31,7 +31,7 @@ function lookAhead(c,a){const v=c.speed,D=9+v*1.5+v*v/9;seg.length=0;let px=c.x,
   return{gap,who,vo}}
 function mayGo(c,a){if(a.scared>0)return true;const[ni,nj]=a.node,g=signal(ni,nj),ax=a.d&1,nx=lineAt(ni),nz=lineAt(nj);let box=false,on=false;const x=lanePt(ni,nj,a.next[2],12.5+c.L);
   for(const o of cars){if(o===c||o.removed)continue;const dx=o.x-nx,dz=o.z-nz;if(Math.abs(dx)>42||Math.abs(dz)>42)continue;const q=o.ai;
-    if(o.speed<1.6&&Math.hypot(o.x-x.x,o.z-x.z)<c.L+o.L+1.6)return false; // no room on the far side: don't block the junction
+    if(o.speed<1.6&&!o.parked&&Math.hypot(o.x-x.x,o.z-x.z)<c.L+o.L+1.6)return false; // no room on the far side: don't block the junction
     if(Math.abs(dx)<8.5&&Math.abs(dz)<8.5&&!(q&&q.mode==='traffic'&&q.d===a.d))box=true;
     if(q&&q.mode==='traffic'&&q.d===(a.d+2)%4&&q.turn!==1&&q.node&&q.node[0]===ni&&q.node[1]===nj&&Math.hypot(dx,dz)<34&&!q.hold)on=true}
   if(g.go===ax)return g.left>.25&&!(a.turn===1&&on)&&!(box&&a.turn);return g.go===-1&&g.was===ax&&g.left>1&&a.turn===1&&!box&&a.wait>3}
@@ -45,7 +45,7 @@ function driveTraffic(c,dt,d){const a=c.ai;if(!a.path)planRoute(a);a.off=a.off||
     const dead=o&&(o.D?!(o.ai&&o.ai.mode==='traffic')&&o.speed<.4&&o!==G.car||o===G.car&&o.speed<.4&&a.jam>4:o.rag||o===player);
     // pull in to the kerb for a siren coming up behind
     if(!a.want&&c.speed>1)for(const q of cars)if(q.ai&&q.ai.mode==='chase'&&q.ai.crew&&Math.abs(q.x-c.x)<30&&Math.abs(q.z-c.z)<30){const f=(q.x-c.x)*Math.sin(c.h)+(q.z-c.z)*Math.cos(c.h);if(f<-3&&f>-28&&Math.cos(angd(q.h,c.h))>.6){a.want=-1.5;a.wantT=1.6}break}
-    a.jam=still?(a.jam||0)+.1:Math.max(0,(a.jam||0)-.05);if(a.pause>0)a.wait=0;else if(slow&&!a.hold)a.wait+=.1;else if(!slow)a.wait=0;else a.wait=Math.min(a.wait+.1,8);
+    a.jam=still?(a.jam||0)+.1:Math.max(0,(a.jam||0)-.05);if(a.pause>0)a.wait=0;else if(slow&&!a.hold)a.wait+=.1;else if(!slow)a.wait=0;else a.wait=Math.min(a.wait+.1,8);a.held=slow?(a.held||0)+.1:0;
     if(still&&(dead||a.jam>9)&&a.jam>1.4&&!a.want){const w=a.off;let best=0;for(const t of[3.1,-1.5,4.6]){a.off=t;if(lookAhead(c,a).gap>9+c.L){best=t;break}}a.off=w;if(best){a.want=best;a.wantT=2.6+c.L*.5}else if(a.jam>3&&!(a.rev>0)&&backClear(c)){a.rev=1.3;a.jam=.8}}
     if(a.want){a.wantT-=.1;if(a.wantT<0){const w=a.off;a.off=0;const g=lookAhead(c,a).gap;a.off=w;if(g>4)a.want=0;else a.wantT=.4}}
     // two drivers nose to nose, each waiting for the other
@@ -65,7 +65,7 @@ function driveTraffic(c,dt,d){const a=c.ai;if(!a.path)planRoute(a);a.off=a.off||
   if(V2>0){const f=(c.x-q.x)*dx/l+(c.z-q.z)*dz/l;if(dist2<1.1+V2*.07||f>-.2&&dist2<7){a.last={x:q.x,z:q.z};a.path.shift();if(!a.path.length){[a.i,a.j,a.d]=a.next;planRoute(a)}}
     else if(dist2>(a.far0??1e9)+7){rejoin(c);return}a.far0=Math.min(a.far0??1e9,dist2);if(a.last!==a.l0){a.l0=a.last;a.far0=1e9}}
   // last resort for a car nobody is looking at
-  if(a.wait>(d>45?12:22)&&!inView(c.x,c.z,110)&&d>22)return c.gone();if(a.wait>16&&!(a.rev>0)&&backClear(c)){a.wait=6;a.rev=1.6;a.want=0}}
+  if((a.wait>(d>45?12:22)||a.held>50)&&!inView(c.x,c.z,110)&&d>22)return c.gone();if(a.wait>16&&!(a.rev>0)&&backClear(c)){a.wait=6;a.rev=1.6;a.want=0}}
 function backClear(c){const s=Math.sin(c.h),k=Math.cos(c.h),bx=c.x-s*(c.L+1.5),bz=c.z-k*(c.L+1.5);for(const o of cars)if(o!==c&&Math.hypot(o.x-bx,o.z-bz)<o.L+.6)return false;for(const p of[player,...people])if(!(p===player&&G.car)&&Math.hypot(p.x-bx,p.z-bz)<1.5)return false;const q={x:bx,z:bz};return!pushOut(q,.8)}
 // hit, shot at or scraped: most drivers shake it off and carry on, some floor it, a few get out
 function panic(c,v=0,mine=false){const a=c.ai;if(!a||a.mode!=='traffic')return;if(c.driver&&(v>3||mine))yell(c,v?'crash':'run');if(v&&v<7.5){a.pause=Math.max(a.pause||0,R(.5,1.4));a.rough=2.5;return}if(!v){if(Math.random()<.8){a.scared=9;return}}c.ai={mode:'loose',t:R(.6,1.8),mine}}
