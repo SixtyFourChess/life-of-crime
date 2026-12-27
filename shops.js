@@ -84,7 +84,8 @@ function buildShop(scene,b,sh,uv){if(HSTY[sh.type])return buildHome(scene,b,sh);
   // the floors above
   return H}
 // put the stock out, once the rest of the game knows what it costs
-function stockShops(){for(const sh of SHOPS){const W=sh.W,items=sh.items,f0=.17,guns=sh.type==='guns',jew=sh.jew;
+function stockShops(){for(let i=SHOPS.length;i--;)if(!SHOPS[i].W)SHOPS.splice(i,1); // a shop whose plot went to something else
+  for(const sh of SHOPS){const W=sh.W,items=sh.items,f0=.17,guns=sh.type==='guns',jew=sh.jew;
   // things for sale
   for(const it of items){const G0=new T3.Group(),[X,Z]=W(it.p[0],it.p[2]);G0.position.set(X,f0+it.p[1],Z);G0.rotation.y=sh.ry+it.ry;const m=wareMesh(it.mesh);if(it.tilt)m.rotation.x+=it.tilt;G0.add(m);scene.add(G0);it.g=G0;[it.x,it.z]=W(...it.s)}
   if(guns||!jew)for(const it of items){const q=goodsOf(sh)[it.k],m=new T3.Mesh(new T3.PlaneGeometry(.5,.24),priceTag(q)),wallSide=Math.abs(it.p[0])>4.3,[X,Z]=wallSide?W(it.p[0]+(it.p[0]<0?.18:-.18),it.p[2]):W(it.p[0],it.p[2]+.33);m.position.set(X,f0+it.p[1]+(wallSide?(it.p[1]>1.5&&it.p[0]<0?.3:-.02):.125),Z);m.rotation.y=sh.ry+(wallSide?(it.p[0]<0?Math.PI/2:-Math.PI/2):0);if(!wallSide)m.rotation.x=-.25;m.rotation.order='YXZ';if(wallSide&&it.p[1]<1.5){m.position.y=f0+1.0}scene.add(m)}

@@ -12,9 +12,11 @@ const LMS=2*(HALF+70);
 function lampMap(lamps,shops){const S=1024,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),k=S/LMS,P=v=>(v/LMS+.5)*S;x.fillStyle='#000';x.fillRect(0,0,S,S);x.globalCompositeOperation='lighter';
   const spot=(X,Z,r,R,G,B)=>{const g=x.createRadialGradient(P(X),P(Z),0,P(X),P(Z),r*k);for(let i=0;i<=8;i++){const t=i/8,q=t*r/5,f=Math.sqrt(Math.max(0,1/Math.pow(1+q*q,1.5)-t*.03/Math.max(.1,1))*(1-t*t));g.addColorStop(t,`rgba(${R},${G},${B},${f.toFixed(3)})`)}x.fillStyle=g;x.fillRect(P(X)-r*k,P(Z)-r*k,2*r*k,2*r*k)};
   for(const[a,b]of lamps)spot(a,b,25,215,168,108);for(const s of shops)if(s.doorX!==undefined)spot(s.doorX+(s.c||0)*2,s.doorZ+(s.d||0)*2,7,110,100,84);
-  const t=new T3.CanvasTexture(c);t.flipY=false;t.anisotropy=4;ENV.uLM.value=t}
+  // alpha says how far inside a room you are (.5 is its wall), so ceiling lights stay in and street lamps stay out
+  const D=x.getImageData(0,0,S,S).data,A=new Uint8Array(D.length);A.set(D);for(let i=3;i<A.length;i+=4)A[i]=0;for(const s of shops){const X=s.x,Z=s.z,m=8;for(let j=Math.floor(P(Z-m));j<=P(Z+m);j++)for(let i=Math.floor(P(X-m));i<=P(X+m);i++){if(i<0||j<0||i>=S||j>=S)continue;const wx=((i+.5)/S-.5)*LMS,wz=((j+.5)/S-.5)*LMS,d=Math.min(5-Math.abs(wx-X),5-Math.abs(wz-Z)),q=(j*S+i)*4+3;A[q]=Math.max(A[q],cl(127.5+d*32,0,255))}}
+  const t=new T3.DataTexture(A,S,S);t.minFilter=T3.LinearMipmapLinearFilter;t.magFilter=T3.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;ENV.uLM.value=t}
 const LAMP_GLSL=`uniform sampler2D uLM;uniform float uLamp;
-  vec3 lampL(vec3 p,vec3 n){if(uLamp<.02)return vec3(0.);vec3 l=texture2D(uLM,p.xz/${LMS.toFixed(1)}+.5).rgb;return l*l*uLamp*(.42+.58*clamp(n.y,0.,1.))*(1.-smoothstep(3.5,9.5,p.y))*3.6;}`;
+  vec3 lampL(vec3 p,vec3 n){if(uLamp<.02)return vec3(0.);vec4 l4=texture2D(uLM,p.xz/${LMS.toFixed(1)}+.5);if(l4.a>.51&&p.y<3.5)return vec3(1.,.93,.81)*uLamp*(.62+.38*n.y);vec3 l=l4.rgb;return l*l*uLamp*(.42+.58*clamp(n.y,0.,1.))*(1.-smoothstep(3.5,9.5,p.y))*3.6;}`;
 // the nearest place with a roof on it. It doesn't rain in there and the floor stays dry
 function roofOver(o){const R=ENV.uRoof.value;if(G.mode!=='title'&&Cellar.in)return R.set(1900,2100,-100,100);let b=null,m=45;for(const s of SHOPS){const d=Math.abs(s.x-o.x)+Math.abs(s.z-o.z);if(d<m){m=d;b=s}}b?R.set(b.x-5,b.x+5,b.z-5,b.z+5):R.set(1e6,-1e6,1e6,-1e6)}
 const roofed=(x,z)=>{const R=ENV.uRoof.value;return x>R.x&&x<R.y&&z>R.z&&z<R.w};
@@ -171,7 +173,7 @@ function enrich(mat,kind){mat.onBeforeCompile=s=>{Object.assign(s.uniforms,ENV);
     if(vMt>9.5&&vMt<10.5){totalEmissiveRadiance+=c0*2.1;}vec3 rr=reflect(vW,nW);rr.y=abs(rr.y);float fr=pow(1.-clamp(dot(-vW,nW),0.,1.),4.);vec3 sk=skyBase(rr);totalEmissiveRadiance+=mix(sk,vec3(dot(sk,vec3(.33))),.6)*gl*(.03+.5*fr);if(vMt>8.5&&vMt<9.5)diffuseColor.rgb*=.6;`;
   if(kind===7)body+=`vec3 rr=reflect(vW,nW);rr.y=abs(rr.y);float fr=.06+.94*pow(1.-abs(dot(vW,nW)),4.);totalEmissiveRadiance+=skyBase(rr)*fr*.8;diffuseColor.a=clamp(.14+fr*.75,0.,.9);`;
   // sun bounced back up off the street, and every lamp in town
-  if(kind!==7)body+=`totalEmissiveRadiance+=diffuseColor.rgb*(lampL(vWP,nW)*(vWP.x>uRoof.x&&vWP.x<uRoof.y&&vWP.z>uRoof.z&&vWP.z<uRoof.w?0.:1.)${kind===6?'':'+uBn*(.5-.5*nW.y)*exp(-max(vWP.y,0.)*.13)'});`;
+  if(kind!==7)body+=`totalEmissiveRadiance+=diffuseColor.rgb*(lampL(vWP,nW)${kind===6?'':'+uBn*(.5-.5*nW.y)*exp(-max(vWP.y,0.)*.13)'});`;
   if(kind===1||kind===4||kind===6)body+=`if(bH!=0.){float bf=near(34.);if(bf>0.)normal=bumpN(-vViewPosition,normal,bH*bf,gl_FrontFacing?1.:-1.);}`;
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+head).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{'+body+'}')};
   mat.customProgramCacheKey=()=>'gfx'+kind;return mat}
