@@ -173,7 +173,7 @@ function enrich(mat,kind){mat.onBeforeCompile=s=>{Object.assign(s.uniforms,ENV);
     if(vMt>9.5&&vMt<10.5){totalEmissiveRadiance+=c0*2.1;}vec3 rr=reflect(vW,nW);rr.y=abs(rr.y);float fr=pow(1.-clamp(dot(-vW,nW),0.,1.),4.);vec3 sk=skyBase(rr);totalEmissiveRadiance+=mix(sk,vec3(dot(sk,vec3(.33))),.6)*gl*(.03+.5*fr);if(vMt>8.5&&vMt<9.5)diffuseColor.rgb*=.6;`;
   if(kind===7)body+=`vec3 rr=reflect(vW,nW);rr.y=abs(rr.y);float fr=.06+.94*pow(1.-abs(dot(vW,nW)),4.);totalEmissiveRadiance+=skyBase(rr)*fr*.8;diffuseColor.a=clamp(.14+fr*.75,0.,.9);`;
   // sun bounced back up off the street, and every lamp in town
-  if(kind!==7)body+=`totalEmissiveRadiance+=diffuseColor.rgb*(lampL(vWP,nW)${kind===6?'':'+uBn*(.5-.5*nW.y)*exp(-max(vWP.y,0.)*.13)'});`;
+  if(kind!==7)body+=`totalEmissiveRadiance+=diffuseColor.rgb*(lampL(vWP,nW)+(uRoof.y-uRoof.x>12.&&uRoof.y-uRoof.x<60.&&vWP.x>uRoof.x+.5&&vWP.x<uRoof.y-.5&&vWP.z>uRoof.z+.5&&vWP.z<uRoof.w-.5&&vWP.y<9.5?vec3(1.,.83,.6)*uLamp*(.3+.16*nW.y):vec3(0.))${kind===6?'':'+uBn*(.5-.5*nW.y)*exp(-max(vWP.y,0.)*.13)'});`;
   if(kind===1||kind===4||kind===6)body+=`if(bH!=0.){float bf=near(34.);if(bf>0.)normal=bumpN(-vViewPosition,normal,bH*bf,gl_FrontFacing?1.:-1.);}`;
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+head).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{'+body+'}')};
   mat.customProgramCacheKey=()=>'gfx'+kind;return mat}
