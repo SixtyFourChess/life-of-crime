@@ -23,6 +23,7 @@ const REAL={
   bench(x,y,z,h){Props.add('bench',x,y,z,h);seats.push({x:x+Math.sin(h)*.22,z:z+Math.cos(h)*.22,h,used:null});return[.75,.4,.6]},
   box(x,y,z,h){const w=r()<.5;Props.add(w?'util':'util2',x,y,z,h+Math.PI);return[w?.32:.48,.35,1.12]},
   bags(x,y,z,h){const c=Math.cos(h),s=Math.sin(h);for(let i=0,n=2+Math.floor(r()*3);i<n;i++){const o=(r()-.5)*1.1,e=(r()-.5)*.4;Props.add('bag',x+c*o+s*e,y,z-s*o+c*e,r()*6.3,.8+r()*.35)}if(r()<.55)Props.add('carton',x+c*.7,y,z-s*.7,r()*6.3,1.1);if(r()<.25)Props.add('crate',x-c*.75,y,z+s*.75,r()*6.3);return[.5,.35,.5]},
+  post(x,y,z,h){const u=['uk','jp','in','hk','cn'].includes(LANDID);Props.add(u?'pillar':'mailbox',x,y,z,h,1,POSTB);return[.3,.25,1.4]},
   news(x,y,z,h){const c=Math.cos(h),s=Math.sin(h),n=1+Math.floor(r()*3);for(let i=0;i<n;i++){const o=(i-(n-1)/2)*.52;Props.add(pick(['news','news2','news3']),x+c*o,y,z-s*o,h)}return[n>1?.6:.32,.35,1.15]},
   meter(x,y,z,h){Props.add('meter',x,y,z,h);return[.1,.1,1.4]},
   cone(x,y,z){for(let i=0,n=1+Math.floor(r()*3);i<n;i++)Props.add('cone',x+(i-1)*.55,y,z+(r()-.5)*.4,r()*6);return[.2,.2,.7]},

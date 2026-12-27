@@ -79,3 +79,6 @@ MODELS AND MOVEMENT
   Everyday cars: Nathan Koenig / Open Source Robotics Foundation (gazebo_models), CC BY 3.0, repainted and unbadged
   Supercar: "Car Concept" by Eric Chadwick / Darmstadt Graphics Group (Khronos glTF Sample Assets), CC BY 4.0, from a public domain model by Unity Fan
   Guns, trees and dogs: Quaternius (CC0). City props: KayKit by Kay Lousberg (CC0)
+
+SURFACES, STREET OBJECTS, LEAVES AND BARK
+Photographed and scanned materials and models from Poly Haven (polyhaven.com), CC0: walls, roofs, roads, paving, grass, sand, painted metal, leaves, bark, hydrants, bins, bags, benches, utility boxes, barriers, boxes, air conditioners, cameras, covered cars, tables, chalkboards, planters, crates and the Victorian street lamp. The remaining street objects were modelled for this game.
