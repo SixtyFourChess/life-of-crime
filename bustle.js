@@ -40,7 +40,7 @@ const l0=live;live=function(p,dt,d){const t=p.todo;if(t&&t.n==='mate')return Bus
 
 // far enough up the road that they're already in the haze, or out of sight
 spawnTraffic=function(min=45,max=205){const o=pos(),q=G.car&&G.car.speed>9;for(let k=0;k<24;k++){const i=Math.floor(R(N+1)),j=Math.floor(R(N+1));if(Math.max(Math.abs(lineAt(i)-o.x),Math.abs(lineAt(j)-o.z))>max+40)continue;const d=Math.floor(R(4));if(!open(i,j,d))continue;const p=lanePt(i,j,d,R(12,48)),r=Math.hypot(p.x-o.x,p.z-o.z);if(r<min||r>max||r>150&&!q&&Math.random()<.75||cars.some(c=>Math.abs(c.x-p.x)<13&&Math.abs(c.z-p.z)<13)||(min>20&&inView(p.x,p.z,135)))continue;
-  const c=new Car(scene,rideType(),p.x,p.z,Math.atan2(DIR[d][0],DIR[d][1]));c.ai={mode:'traffic',i,j,d,v:c.D.bus?R(6.5,8.5):R(8.5,12.5),path:null};c.v2=c.D.bus?4.5:6;c.driver=civLook();cars.push(c);return c}};
+  const c=new Car(scene,rideType(),p.x,p.z,Math.atan2(DIR[d][0],DIR[d][1]));c.ai={mode:'traffic',i,j,d,v:c.D.bus?R(6.5,8.5):R(8.5,12.5),path:null};c.v2=c.D.bus?4.5:6;c.driver=typeof Folks==='undefined'?civLook():Folks.driver(c);cars.push(c);return c}};
 // nose to tail along the kerb, facing the way that side drives
 const KERBS=[-16.5,-10.6,-4.4,4.4,10.6,16.5];
 spawnParked=function(){const o=pos(),g=Math.sign(LANE);for(let k=0;k<16;k++){const b=any(roam);if(Math.max(Math.abs(b.x-o.x),Math.abs(b.z-o.z))>205)continue;const s=Math.floor(R(4)),[a,e]=DIR[s],t=any(KERBS)+R(-.35,.35),x=b.x+a*25.35+e*t,z=b.z+e*25.35+a*t,r=Math.hypot(x-o.x,z-o.z);if(r<25||r>200||r>120&&Math.random()<.5||groundY(x,z)>.08||groundY(x,z)<-.2||cars.some(c=>Math.abs(c.x-x)<5.6&&Math.abs(c.z-z)<5.6)||inView(x,z,120))continue;

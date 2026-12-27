@@ -73,7 +73,7 @@ RADIO, all CC0 / public domain
   World FM: Kevin MacLeod 'Bollywood Groove', 'Cumbish', 'Breaking Bollywood'; Alexander Nakarada 'Nomadic Sunset'
 
 MODELS AND MOVEMENT
-  People: Microsoft Rocketbox avatars, MIT License, Copyright (c) 2020 Microsoft (licence text in people.js)
+  People: Microsoft Rocketbox avatars, MIT License, Copyright (c) 2020 Microsoft (licence text in people.js); 55 more in crowd1.js to crowd7.js, same licence
   Punches, kicks, get-ups: Carnegie Mellon University motion capture database, mocap.cs.cmu.edu, funded by NSF EIA-0196217
   Everyday life, walks and runs: Microsoft Rocketbox, MIT License. Other clips by Quaternius (public domain), some via @pmndrs/viverse (MIT, Copyright 2024 Bela Bohlender)
   Everyday cars: Nathan Koenig / Open Source Robotics Foundation (gazebo_models), CC BY 3.0, repainted and unbadged
