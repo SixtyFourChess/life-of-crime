@@ -91,7 +91,7 @@ const Stock={W:1024,H:512,N:21,KEY:STY,
   cards:{},card(w,h,L,u0,v0,u1,v1){const g=new T3.PlaneGeometry(w,h),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,2*L+u0+(u1-u0)*u.getX(i),v1-(v1-v0)*u.getY(i));return g},
   lab(w,h,d,row,col){const e=.004;return this.uvBox(w,h,d,0,col/16+e/2,row/8+e,(col+1)/16-e/2,(row+1)/8-e)}};
 const R0x=(r,a,b)=>a+r()*(b-a);
-const STOCK_GLSL='uniform sampler2DArray uSh;uniform sampler2DArray uSM;uniform float uSMk;uniform float uSMl;\n';
+const STOCK_GLSL='uniform sampler2DArray uSh;uniform sampler2DArray uSM;uniform sampler2DArray uSN;uniform float uSMk;uniform float uSMl;\n';
 // ---------------------------------------------------------------- shops with a door, a clerk and a till
 const lift1=(k,n)=>{const d=Fit.d();if(d[k]!==undefined)d[k]=Math.min(100,d[k]+n)};
 const STYLE={

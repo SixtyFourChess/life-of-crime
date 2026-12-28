@@ -33,12 +33,12 @@ const HKIND=(k=>[...k,...Object.keys(HSTY).filter(q=>!k.includes(q)).slice(0,3)]
   const got=[];HKIND.forEach((k,n)=>{let b=null,bs=-1;for(const f of free){const d=got.length?Math.min(...got.map(g=>Math.hypot(g[0]-f[0],g[1]-f[1]))):3;if(got.length&&d<1.9)continue;const v=Math.min(d,4)+rn()*1.4+(HSTY[k].solo?f[3]?1.9:0:f[3]?-3:1.2);if(v>bs){bs=v;b=f}}if(!b)return;got.push(b);SHOP_AT.push([k,b[0],b[1],b[2]]);HOMES.push(k)})}
 // a box with a smaller top: gables, hips, pitched anything
 function roofGeo(w,d,h,rx,rz){const a=w/2,b=d/2,c=Math.max(.001,rx/2),e=Math.max(.001,rz/2),V0=[[-a,0,-b],[a,0,-b],[a,0,b],[-a,0,b],[-c,h,-e],[c,h,-e],[c,h,e],[-c,h,e]],P=[],U=[];for(const[p,q,r,s]of[[3,2,6,7],[1,0,4,5],[2,1,5,6],[0,3,7,4],[4,7,6,5],[0,1,2,3]]){for(const i of[p,q,r,p,r,s])P.push(...V0[i]);U.push(0,0,1,0,1,1,0,0,1,1,0,1)}const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('uv',new T3.Float32BufferAttribute(U,2));g.computeVertexNormals();return g}
-function buildHome(scene,b,sh){const Y=HSTY[sh.type],P=Y.P,cx=b.x+(sh.a-1.5)*10,cz=b.z+(sh.b-1.5)*10,C=Math.cos(sh.ry),Q=Math.sin(sh.ry),W=(x,z)=>[cx+x*C+z*Q,cz+z*C-x*Q],f0=.17,H=Y.H,T=.18,g=new Solid(),r2=(()=>{let s=sh.i*31+sh.j*7+3;return()=>(s=(s*16807)%2147483647)/2147483647})();
-  sh.x=cx;sh.z=cz;sh.W=W;sh.L=(x,z)=>{const u=x-cx,v=z-cz;return[u*C-v*Q,u*Q+v*C]};sh.boxes=[];sh.items=[];sh.doors=[];sh.open=0;
+function buildHome(scene,b,sh){const Y=HSTY[sh.type],P=Y.P,cx=b.x+(sh.a-1.5)*10,cz=b.z+(sh.b-1.5)*10,C=Math.cos(sh.ry),Q=Math.sin(sh.ry),W=(x,z)=>[cx+x*C+z*Q,cz+z*C-x*Q],f0=.17,H=Y.H,T=.18,r2=(()=>{let s=sh.i*31+sh.j*7+3;return()=>(s=(s*16807)%2147483647)/2147483647})();
+  if(P.iid===2&&['bunga','mansion','villa','town','court','studio'].includes(sh.type))P.iid=0;let g=new Solid();sh.x=cx;sh.z=cz;sh.W=W;sh.L=(x,z)=>{const u=x-cx,v=z-cz;return[u*C-v*Q,u*Q+v*C]};sh.boxes=[];sh.items=[];sh.doors=[];sh.open=0;
   const B=(w,h,d,col,id,x,y,z,ry=0)=>{const[X,Z]=W(x,z);g.box(w,h,d,col,id,X,f0+y,Z,sh.ry+ry)},G=(q,col,id,x,y,z,ry=0)=>{const[X,Z]=W(x,z);g.geo(q,col,id,X,f0+y,Z,sh.ry+ry)},cy=(r,h,col,id,x,y,z,n=14,r1=r)=>G(new T3.CylinderGeometry(r1,r,h,n),col,id,x,y,z),ball=(r,col,id,x,y,z,sx=1,sy=1,sz=1)=>{const q=new T3.SphereGeometry(r,12,9);q.scale(sx,sy,sz);G(q,col,id,x,y,z)},
     wall=(x0,x1,z0,z1,h,y0)=>{const[a,c]=W(x0,z0),[e,f]=W(x1,z1),q={x0:Math.min(a,e),x1:Math.max(a,e),z0:Math.min(c,f),z1:Math.max(c,f),h:f0+h,y0:y0?f0+y0:0};b.boxes.push(q);return q},top=Y.up?15:sh.type==='mansion'||sh.type==='villa'?7.4:H+1.2;
   // the shell
-  B(10,.06,10,P.fl,P.fid,0,0,0);B(10,Y.solo?.28:.5,10,P.ceil,2,0,H+(Y.solo?.14:.25),0);wall(-5,5,-5,5,top,H);
+  B(10,.06,10,P.fl,P.fid,0,0,0);B(10,Y.solo?.28:.5,10,P.ceil,sh.type==='bunker'||sh.type==='box'?2:0,0,H+(Y.solo?.14:.25),0);wall(-5,5,-5,5,top,H);
   for(const s of[-1,1]){B(T,H,10,P.out,P.oid,s*4.91,H/2,0);B(.02,H,9.6,P.inn,P.iid,s*4.81,H/2,0);wall(s*4.82-(s<0?.18:0),s*4.82+(s>0?.18:0),-5,5,H+.4)}
   B(10,H,T,P.out,P.oid,0,H/2,-4.91);B(9.6,H,.02,P.inn,P.iid,0,H/2,-4.81);wall(-5,5,-5,-4.82,H+.4);
   // the front, with holes in it for the windows and the door
@@ -78,7 +78,7 @@ function buildHome(scene,b,sh){const Y=HSTY[sh.type],P=Y.P,cx=b.x+(sh.a-1.5)*10,
     split(x0,z0,x1,z1,d0,d1){const c=P.inn,al=Math.abs(x1-x0)>.01,put=(a,e,y0,y1)=>{if(e-a<.02)return;al?B(e-a,y1-y0,.12,c,P.iid,(a+e)/2,(y0+y1)/2,z0):B(.12,y1-y0,e-a,c,P.iid,x0,(y0+y1)/2,(a+e)/2);if(!y0)al?wall(a,e,z0-.08,z0+.08,H+.2):wall(x0-.08,x0+.08,a,e,H+.2)},a=al?Math.min(x0,x1):Math.min(z0,z1),e=al?Math.max(x0,x1):Math.max(z0,z1);if(d0===undefined)return put(a,e,0,H);put(a,d0,0,H);put(d1,e,0,H);put(d0,d1,2.15,H);for(const q of[d0,d1])al?B(.08,2.2,.18,P.trim,4,q,1.1,z0):B(.18,2.2,.08,P.trim,4,x0,1.1,q)},
     trap(x,z,m=4){B(1.15,.05,1.15,m===4?0x3a2c20:0x3a3d41,m,x,.03,z);B(1,.03,1,m===4?0x5a4632:0x6a6d70,m,x,.065,z);if(m===4)for(const s of[-.3,0,.3])B(.02,.034,1,0x2a2018,4,x+s,.066,z);B(.18,.03,.05,0x9a9ea2,11,x,.09,z+.4);sh.hatch=[x,z]},
     bulbs(L,c=0xfff2d8,r=.14){for(const[x,z]of L){cy(.01,.4,DK2,0,x,H-.2,z,5);ball(r,c,10,x,H-.45,z)}},spots(L){for(const[x,z]of L)B(.5,.04,.5,0xfff6e6,10,x,H-.02,z)}};
-  HROOM[sh.type](F);HOUT[sh.type](F);
+  fitHome(F,q=>{const o=g;g=q;return o},sh);HROOM[sh.type](F);HOUT[sh.type](F);if(typeof HMORE!=='undefined')HMORE(F,sh);scene.add(sh.furP=sh.gp.mesh());sh.gp=null;
   scene.add(sh.mesh=g.mesh());
   [sh.doorX,sh.doorZ]=W(0,5.7);[sh.inX,sh.inZ]=W(0,3.7);const P0={type:'home',part:'door',prop:sh.type,name:sh.name,x:sh.doorX,z:sh.doorZ,ready:0,r:1.5,fx:sh.c,fz:sh.d,sign:null,signY:f0+H+.24,shop:sh};places.push(P0);sh.place=P0;
   for(const part of['bed','stash','hatch']){const[x,z]=W(...sh[part]);places.push({type:'home',part,prop:sh.type,name:sh.name,x,z,r:1.05,ready:0,shop:sh,inside:true})}
