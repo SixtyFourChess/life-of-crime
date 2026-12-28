@@ -1,5 +1,5 @@
 // Scanned furniture for the houses and the room underneath. Everything has a plain stand-in until the models have come down.
-const Furn={ok:0,P:{},L:HOMEB,
+const Furn={ok:0,P:{},L:[...ROOMF],
   async load(){const K=window.HKIT;window.HKIT=null;const B=unB64(K.b).buffer,V=new DataView(B),l1=v=>Math.pow(v/255,2.2);
     for(const k in K.i.p){const[o,n,io,m,s,w,h,d]=K.i.p[k],p=new Float32Array(n*3),N=new Float32Array(n*3),u=new Float32Array(n*2),l=new Uint8Array(n),c=new Float32Array(n*3);for(let i=0;i<n;i++){const q=o+i*17;for(let j=0;j<3;j++){p[i*3+j]=V.getInt16(q+j*2,true)/32767*s;N[i*3+j]=V.getInt8(q+6+j)/127;c[i*3+j]=l1(V.getUint8(q+10+j))}l[i]=V.getUint8(q+9);u[i*2]=V.getUint16(q+13,true)/65535;u[i*2+1]=V.getUint16(q+15,true)/65535}this.P[k]={n,p,N,u,l,c,w,h,d,i:new Uint16Array(B.slice(io,io+m*2))}}
     const n=K.c.length,S=matchMedia('(pointer:coarse)').matches?512:1024,D=new Uint8Array(S*S*4*n),cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d',{willReadFrequently:true});
@@ -8,7 +8,7 @@ const Furn={ok:0,P:{},L:HOMEB,
   // one model into a mesh that's being put together. It stands on y, facing +z before the turn
   put(g,n,X,Y,Z,t=0,s=1,tint,lie=0){const own=this.P[n],q=own||Depot.P[n],L0=own?150:50;if(!q)return;const C=Math.cos(t),S=Math.sin(t),[sx,sy,sz]=s.length?s:[s,s,s],b=g.p.length/3,T=tint===undefined?null:(c=>[c.r,c.g,c.b])(new T3.Color(tint)),cl=Math.cos(lie),sl=Math.sin(lie);for(let i=0;i<q.n;i++){const e=q.p[i*3]*sx,y0=q.p[i*3+1]*sy,f0=q.p[i*3+2]*sz,u=q.N[i*3],v0=q.N[i*3+1],w0=q.N[i*3+2],l=q.l[i],y=y0*cl-f0*sl,f=f0*cl+y0*sl,v=v0*cl-w0*sl,w=w0*cl+v0*sl;g.p.push(e*C+f*S+X,y+Y,f*C-e*S+Z);g.n.push(u*C+w*S,v,w*C-u*S);if(l===255)g.c.push(q.c[i*3],q.c[i*3+1],q.c[i*3+2]);else if(T)g.c.push(T[0],T[1],T[2]);else g.c.push(1,1,1);g.m.push(l===255?11:L0+l);g.u.push(q.u[i*2],q.u[i*2+1])}for(const i of q.i)g.i.push(b+i)},
   // the furniture of a house: drawn when you come near, gone when you've left
-  pick(){if(!this.ok||!Depot.ok&&!window.KITX||!this.L.length)return;const o=pos();let b=null,bd=38;for(const s of this.L){if(!s.fur)continue;const d=Math.hypot(s.x-o.x,s.z-o.z);if(s.furM){if(d>54){scene.remove(s.furM);s.furM.geometry.dispose();s.furM=null;s.furP.visible=true}}else if(d<bd){bd=d;b=s}}if(b)this.build(b)},
+  pick(){if(!this.ok||!Depot.ok&&!window.KITX)return;const o=pos();let b=null,bd=38;for(const s of[...this.L,...HOMEB]){if(!s.fur)continue;const d=Math.hypot(s.x-o.x,s.z-o.z);if(s.furM){if(d>54){scene.remove(s.furM);s.furM.geometry.dispose();s.furM=null;s.furP.visible=true}}else if(d<bd){bd=d;b=s}}if(b)this.build(b)},
   build(sh){const g=new Solid();for(const[n,x,y,z,t,s,c,lie]of sh.fur){const[X,Z]=sh.W(x,z);this.put(g,n,X,.17+y,Z,sh.ry+t,s,c,lie)}if(!g.p.length)return;sh.furM=g.mesh();scene.add(sh.furM);sh.furP.visible=false}};
 (function w(){if(window.HKIT&&document.readyState!=='loading')Furn.load().catch(e=>ERR.push('homekit '+e.message));else if(!window.HKITX)setTimeout(w,200)})();
 {const f0=Feed.step;let t=0;Feed.step=function(dt){f0.call(this,dt);if((t-=dt)<0){t=.4;try{Furn.pick()}catch(e){if(!Furn.err){Furn.err=1;ERR.push('furn '+e.message)}}}}}

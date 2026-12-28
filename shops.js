@@ -27,7 +27,7 @@ function buildShop(scene,b,sh,uv){if(HSTY[sh.type])return buildHome(scene,b,sh);
   if(!jew&&!guns&&(!RS||sh.style)){const ac=guns?0x3a3f33:pickOf(r2,[0x7c2a26,0x2f4f3f,0x2b4360,0x8a6a2c]);for(const s of[-1,1]){const[X,Z]=W(s*3,5.45),a=new T3.BoxGeometry(3.7,.05,1.05);a.rotateX(.42);g.geo(a,ac,0,X,f0+2.68,Z,sh.ry);B(3.7,.16,.03,ac,0,s*3,2.4,5.93)}}
   }
   // lights in the ceiling
-  if(F)fitOut({sh,B,wall,g,W,f0,r2,V,F,H});else if(V)Refit.plan(sh,{W,f0,V,b,wall});else if(V)shopLights({sh,B,g,W,f0});else for(const x of[-2.6,0,2.6])for(const z of[-3,0,3])B(1.1,.04,.26,0xfff6e6,10,x,H-.02,z);
+  if(F)fitOut({sh,B,wall,g,W,f0,r2,V,F,H});else if(V)Refit.plan(sh,{W,f0,V,b,wall});else if(V)shopLights({sh,B,g,W,f0});else if(sh.type!=='law')for(const x of[-2.6,0,2.6])for(const z of[-3,0,3])B(1.1,.04,.26,0xfff6e6,10,x,H-.02,z);
   const SH=(x,z,w,d,h,col=0x4a4d52)=>{B(w,.06,d,col,11,x,.08,z);for(let y=.42;y<=h;y+=.42)B(w,.03,d,col,11,x,y,z);for(const a of[-1,1]){if(w<.5||d<.5){const L=w>d;B(L?.035:w,h+.03,L?d:.035,col,11,x+(L?a*w/2:0),h/2,z+(L?0:a*d/2))}else for(const e of[-1,1])B(.045,h+.03,.045,col,11,x+a*(w/2-.02),h/2,z+e*(d/2-.02))}if(w>=.5&&d>=.5){const L=w>d;B(L?w:.02,h,L?.02:d,0xb9bcc0,11,x,h/2+.03,z)}wall(x-w/2,x+w/2,z-d/2,z+d/2,h)};
   let lc=0,ln=0;const LB=(w,h,d,x,y,z)=>{if(ln--<=0){ln=1+r2()*4|0;lc=r2()*16|0}const[X,Z]=W(x,z);g.geo(Stock.lab(w,h,d,med?4:parts?7:guns?7:lc%3,parts||guns?lc%8:lc),0xffffff,19,X,f0+y,Z,sh.ry)};
   const goods=(x0,x1,z,y,dz,n,cols)=>{for(let i=0;i<n;i++){const w=(x1-x0)/n,h=.14+r2()*.17;LB(w*.9,h,dz,x0+(i+.5)*w,y+h/2+.015,z)}},goodsZ=(z0,z1,x,y,dx,n,cols)=>{for(let i=0;i<n;i++){const w=(z1-z0)/n,h=.14+r2()*.17;LB(dx,h,w*.9,x,y+h/2+.015,z0+(i+.5)*w)}};
