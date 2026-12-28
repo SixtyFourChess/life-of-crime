@@ -3,7 +3,7 @@ const V=(x,y,z)=>new T3.Vector3(x,y,z),cl=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a
 const angd=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d},dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const FOLKS=['m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11','worker','w1','w2','w3','w4','w5','w6','w7','w8'],CIVS=!LAND.civs?FOLKS:LAND.keep===1?[...FOLKS,...LAND.civs]:LAND.civs,COPS=LAND.cops||[['cop1'],['cop2'],['cop3']],SWAT=['swat'],HUNTER=['hunter'];
 // deal the whole cast out before anyone repeats, so you rarely see twins
-let deck=[];const civLook=()=>{if(!deck.length){deck=CIVS.filter(n=>typeof Me==='undefined'||n!==Me.who);if(LAND.keep<1)for(let i=0;i<2;i++)deck.push(any(FOLKS));deck.sort(()=>Math.random()-.5)}const n=deck.pop();return[n,randomOutfit(n)]};
+let deck=[];let civLook=()=>{if(!deck.length){deck=CIVS.filter(n=>typeof Me==='undefined'||n!==Me.who);if(LAND.keep<1)for(let i=0;i<2;i++)deck.push(any(FOLKS));deck.sort(()=>Math.random()-.5)}const n=deck.pop();return[n,randomOutfit(n)]};
 const gunMat=vcMat;
 // what's really in a wallet these days
 const purse=()=>{const r=Math.random();return Math.round(r<.2?R(0,6):r<.68?R(6,28):r<.93?R(28,65):R(65,170))};
