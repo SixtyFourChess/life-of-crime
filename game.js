@@ -326,7 +326,7 @@ const clean=()=>{for(const a of[people,cars])for(let i=a.length;i--;)if(a[i].rem
 
 // ---------------------------------------------------------------- controls
 const keys={},stick={x:0,y:0};let aimHeld=false,fire=false,lastLook=0,sens=.0023;
-const ctl=()=>({f:cl((keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-stick.y,-1,1),s:cl((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+stick.x,-1,1),jump:!!keys.Space,walk:!!(keys.ShiftLeft||keys.ShiftRight),run:!(keys.ShiftLeft||keys.ShiftRight)&&(Math.hypot(stick.x,stick.y)<.01||Math.hypot(stick.x,stick.y)>.8)});
+const ctl=()=>{const k=ctl0();if(G.boozy>1.8&&typeof Nite!=="undefined")Nite.sway(k);return k},ctl0=()=>({f:cl((keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-stick.y,-1,1),s:cl((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+stick.x,-1,1),jump:!!keys.Space,walk:!!(keys.ShiftLeft||keys.ShiftRight),run:!(keys.ShiftLeft||keys.ShiftRight)&&(Math.hypot(stick.x,stick.y)<.01||Math.hypot(stick.x,stick.y)>.8)});
 function lock(){if(touch)return;try{const p=$('view').requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function look(dx,dy){dx=cl(dx,-160,160);dy=cl(dy,-160,160);const k=sens*(G.scoped?.17:aimHeld?.6:1);yaw-=dx*k;pitch=cl(pitch-dy*k,-1.1,1.05);lastLook=performance.now()}
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.target.tagName==='INPUT'&&e.code!=='Escape'&&e.code!=='Tab')return;if(['Space','ArrowUp','ArrowDown','Tab'].includes(e.code)&&G.mode!=='title')e.preventDefault();if(e.repeat)return;keys[e.code]=true;const n=/^(Digit|Numpad)\d$/.test(e.code)?+e.code.slice(-1):0;
@@ -405,7 +405,7 @@ function updatePlayer(dt){
   p.animate(dt);strikeStep(p,people,landed)}
 const camP=V(0,3,0);
 // first person steps aside for things it can't show properly: carrying somebody, climbing in and out of cars, dancing
-const fpOn=()=>G.view===2&&!G.held&&!G.lift&&!G.entering;
+const fpOn=()=>G.view===2&&!G.dance&&!G.held&&!G.lift&&!G.entering;
 // where your eyes are in each car, up and forward from the seat: high enough to see the road over the wheel
 const EYE={hatch:[.8,.1],hybrid:[.79,.1],suv:[.8,-.08],pickup:[.79,.08],amb:[.8,.08],sport:[.86,.1]},_eye=new T3.Vector3();
 // your head has weight: it's pushed about by braking, cornering and the road

@@ -1,5 +1,5 @@
 // Things to do: paid jobs, GPS, the respray garage, the police helicopter, grenades, plus the clock and the weather.
-const PLC={store:'#ffc94a',guns:'#ff5a3c',fixer:'#37d0b4',air:'#d8f1ff',job:'#4ab8ff',garage:'#c58bff',food:'#ff9f5a',med:'#7be08a',clothes:'#ff8fc4',parts:'#5ab4ff',home:'#9be36a',law:'#5a8cff',boss:'#ffd35a'};
+const PLC={bar:'#ffb050',club:'#ff5ab0',store:'#ffc94a',guns:'#ff5a3c',fixer:'#37d0b4',air:'#d8f1ff',job:'#4ab8ff',garage:'#c58bff',food:'#ff9f5a',med:'#7be08a',clothes:'#ff8fc4',parts:'#5ab4ff',home:'#9be36a',law:'#5a8cff',boss:'#ffd35a'};
 
 // ---------------------------------------------------------------- clock and weather
 const Sky={hour:14.2,rain:0,want:0,t:R(100,200),L:null,lamps:[],lampT:0};
