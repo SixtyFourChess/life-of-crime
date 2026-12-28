@@ -43,7 +43,10 @@ class Ragdoll{
   // coming round: pull the arms and legs in and roll flat, into the position the getting-up move starts from
   gather(clip,face){if(this.gath)return;const c=CLIPS[clip];if(!c)return;const F=new Float32Array(83);sample(F,clip,0,1);norm(F);const b=this.p.rig.rest,W=[],T=[],q=new T3.Quaternion();for(let i=0;i<20;i++){q.set(F[i*4],F[i*4+1],F[i*4+2],F[i*4+3]);if(!i){W.push(new T3.Quaternion());T.push(new T3.Vector3(...b[0]));continue}const a=PARENT[i];W.push(W[a].clone().multiply(q));T.push(new T3.Vector3(b[i][0]-b[a][0],b[i][1]-b[a][1],b[i][2]-b[a][2]).applyQuaternion(W[a]).add(T[a]))}
     const X=Array.from({length:NP},(_,i)=>new T3.Vector3(...(OFF[i]||[0,0,0])).applyQuaternion(W[RB[i]]).add(T[RB[i]])),A=[1,2,3].map(()=>new T3.Vector3()),C=[1,2,3].map(()=>new T3.Vector3());axes(X[9],X[12],X[0],X[19],...A);axes(X[3],X[6],X[19],X[1],...C);
-    this.aimK=X.map((x,i)=>{if(i<2||i===9||i===12||i===3||i===6||i===19)return null;const leg=[10,11,13,14,15,16].includes(i),o=leg?X[0]:X[1],B=leg?A:C,d=x.clone().sub(o);return{leg,v:B.map(e=>d.dot(e))}});this.gath=.001;this.fc=face;this.tone=0;this.wake()}
+    this.aimK=X.map((x,i)=>{if(i<2||i===9||i===12||i===3||i===6||i===19)return null;const leg=[10,11,13,14,15,16].includes(i),o=leg?X[0]:X[1],B=leg?A:C,d=x.clone().sub(o);return{leg,v:B.map(e=>d.dot(e))}});
+    // the recorded moves start half way up. Flat on the ground, people draw a foot in and get their hands under them first
+    const s=Math.random()<.5?1:-1,Q=clip==='upBack'?[[4,.31,-.2,-.07],[5,.36,-.4,-.05],[17,.37,-.48,-.08],[7,-.31,-.2,-.07],[8,-.36,-.4,-.05],[18,-.37,-.48,-.08],...[[1,.28,-.33,-.02,-.62,-.05,-.76],[-1,.17,-.39,-.03,-.72,0,-.85]].flatMap(([e,kz,ky,az,ay,tz,ty])=>{const q=e*s,i=q>0?10:13;return[[i,q*.13,ky,kz],[i+1,q*.13,ay,az],[q>0?15:16,q*.14,ty,tz]]})]:clip==='upFront'?[[4,.36,-.17,-.05],[5,.31,.0,.07],[17,.29,.09,.09],[7,-.36,-.17,-.05],[8,-.31,.0,.07],[18,-.29,.09,.09]]:[];
+    for(const[i,x,y,z]of Q)if(this.aimK[i])this.aimK[i].v=[x,y,z];this.gath=.001;this.fc=face;this.tone=0;this.wake()}
   // set every point's speed from a function of its place in the body: how trips, car hits and dives get their spin
   vel(f){for(let i=0;i<NP;i++){const x=this.x[i],[a,b,c]=f(i,x);this.o[i].set(x.x-a*DT,x.y-b*DT,x.z-c*DT)}this.wake();return this}
   get speed(){const x=this.x[0],o=this.o[0];return Math.hypot(x.x-o.x,x.y-o.y,x.z-o.z)*HZ}
@@ -64,7 +67,9 @@ class Ragdoll{
     const alive=this.p.state!=='dead',jd=alive?.05:.034;for(const[a,c]of LINK){const p=X[a],q=X[c],po=O[a],qo=O[c],wa=IM[a]/(IM[a]+IM[c]);for(const k of['x','y','z']){const r=((q[k]-qo[k])-(p[k]-po[k]))*jd;po[k]-=r*wa;qo[k]+=r*(1-wa)}}
     axes(X[9],X[12],X[0],X[19],PX,PY,PZ);axes(X[3],X[6],X[19],X[1],CX,CY,CZ);
     // muscles: pull limbs toward the pose they had, weaker and weaker
-    if(this.tone>0){const t=this.tone/this.tone0,k=t*t*.05;for(let i=0;i<NP;i++){const e=this.keep[i];if(!e)continue;const A=e.leg?[PX,PY,PZ]:[CX,CY,CZ],o=e.leg?X[0]:X[1],x=X[i],s=e.leg?k*.45:k;v1.copy(o).addScaledVector(A[0],e.v[0]).addScaledVector(A[1],e.v[1]).addScaledVector(A[2],e.v[2]).sub(x).multiplyScalar(s);x.add(v1)}}
+    if(this.tone>0){const t=this.tone/this.tone0,k=t*t*.05;for(let i=0;i<NP;i++){const e=this.keep[i];if(!e)continue;const A=e.leg?[PX,PY,PZ]:[CX,CY,CZ],o=e.leg?X[0]:X[1],x=X[i],s=e.leg?k*.45:k;v1.copy(o).addScaledVector(A[0],e.v[0]).addScaledVector(A[1],e.v[1]).addScaledVector(A[2],e.v[2]).sub(x).multiplyScalar(s);x.add(v1);
+        // whatever a muscle pulls on pulls back, so nobody is lifted by their own legs
+        const r=Math.min(.6,IM[e.leg?0:1]/IM[i]);if(e.leg){for(const j of[0,9,12])X[j].addScaledVector(v1,-r*.7)}else for(const j of[1,3,6])X[j].addScaledVector(v1,-r*.7)}}
     if(this.gath){this.gath+=DT;const t=Math.min(1,this.gath/.45),e=t*t*(3-2*t),k=e*.03;for(let i=0;i<NP;i++){const g=this.aimK[i];if(!g||this.p.lost&&this.p.lost[i])continue;const A=g.leg?[PX,PY,PZ]:[CX,CY,CZ];v1.copy(g.leg?X[0]:X[1]).addScaledVector(A[0],g.v[0]).addScaledVector(A[1],g.v[1]).addScaledVector(A[2],g.v[2]).sub(X[i]).multiplyScalar(k);X[i].add(v1);O[i].addScaledVector(v1,.55)}
       v4.subVectors(X[1],X[0]).normalize();v3.copy(CZ).add(PZ).normalize();v5.set(0,this.fc,0);let w=v2.crossVectors(v3,v5).dot(v4);if(v3.y*this.fc<0)w=Math.sign(w||1);this.turn(cl(w*4,-2.8,2.8),.045*e)}
     if(this.pins){for(const[i,t,k,own]of this.pins){const q=X[i],o=O[i];for(const c of['x','y','z']){const v=(t[c]-q[c])*k;q[c]+=v;o[c]+=v*(own?.92:.6);if(own){const m=v*.5*IM[0]/IM[i];for(const j of[0,1]){X[j][c]-=m;O[j][c]-=m*.92}}}}this.still=0}
@@ -77,16 +82,24 @@ class Ragdoll{
       for(const[a,b,c,s,F]of[[9,10,11,1,PZ],[12,13,14,1,PZ],[3,4,5,-1,CZ],[6,7,8,-1,CZ]]){const k=X[b],h=X[a],f=X[c],e=((k.x-(h.x+f.x)/2)*F.x+(k.y-(h.y+f.y)/2)*F.y+(k.z-(h.z+f.z)/2)*F.z)*s;if(e<.012){const m=(.012-e)*.5*s;k.x+=F.x*m;k.y+=F.y*m;k.z+=F.z*m;h.x-=F.x*m*.25;h.y-=F.y*m*.25;h.z-=F.z*m*.25;f.x-=F.x*m*.6;f.y-=F.y*m*.6;f.z-=F.z*m*.6}}
       // hips and shoulders: how far a limb can swing back, out or across
       for(const[a,b,sd,x,z,back,out,cross]of[[9,10,1,PX,PZ,-.38,.54,-.3],[12,13,-1,PX,PZ,-.38,.54,-.3],[3,4,1,CX,CZ,-.62,9,-.45],[6,7,-1,CX,CZ,-.62,9,-.45]]){v1.subVectors(X[b],X[a]);const l=v1.length()||1,dz=v1.dot(z)/l,dx=v1.dot(x)/l*sd;let m=0;if(dz<back){m=(back-dz)*l*.45;push(b,a,z.x*m,z.y*m,z.z*m)}if(dx>out){m=(out-dx)*l*.45*sd;push(b,a,x.x*m,x.y*m,x.z*m)}else if(dx<cross){m=(cross-dx)*l*.45*sd;push(b,a,x.x*m,x.y*m,x.z*m)}}
+      // the spine only turns so far: past that the shoulders bring the hips round with them
+      this.spine();
       // the waist: folds right over forwards, not far backwards, a bit to each side
-      {v1.subVectors(X[1],X[19]);const l=v1.length()||1,z=v1.dot(PZ)/l,x=v1.dot(PX)/l,y=v1.dot(PY)/l;let m;if(z<-.42){m=(-.42-z)*l*.4;push(1,19,PZ.x*m,PZ.y*m,PZ.z*m)}if(Math.abs(x)>.46){m=(Math.sign(x)*.46-x)*l*.4;push(1,19,PX.x*m,PX.y*m,PX.z*m)}if(y<.12){m=(.12-y)*l*.4;push(1,19,PY.x*m,PY.y*m,PY.z*m)}
+      {v1.subVectors(X[1],X[19]);const l=v1.length()||1,z=v1.dot(PZ)/l,x=v1.dot(PX)/l,y=v1.dot(PY)/l;let m;if(z<-.3){m=(-.3-z)*l*.4;push(1,19,PZ.x*m,PZ.y*m,PZ.z*m)}if(Math.abs(x)>.38){m=(Math.sign(x)*.38-x)*l*.4;push(1,19,PX.x*m,PX.y*m,PX.z*m)}if(y<.26){m=(.26-y)*l*.4;push(1,19,PY.x*m,PY.y*m,PY.z*m)}
         // a bit of spring in the spine: it wants to be nearly straight, more so if they're conscious
         m=(alive?.02:.006)*l;v2.copy(PY).addScaledVector(PZ,.12).normalize().multiplyScalar(l).sub(v1).multiplyScalar(m/l);push(1,19,v2.x,v2.y,v2.z)}
       // neck
-      {v1.subVectors(X[2],X[1]);const l=v1.length()||1,c=v1.dot(CY)/l;if(c<.6){v2.copy(CY).multiplyScalar(l*.8).addScaledVector(v1,.6/Math.max(.3,1)).normalize().multiplyScalar(l).sub(v1).multiplyScalar(.35);push(2,1,v2.x,v2.y,v2.z)}}
+      {v1.subVectors(X[2],X[1]);const l=v1.length()||1,c=v1.dot(CY)/l;if(c<.7){v2.copy(CY).multiplyScalar(l*.8).addScaledVector(v1,.6/Math.max(.3,1)).normalize().multiplyScalar(l).sub(v1).multiplyScalar(.35);push(2,1,v2.x,v2.y,v2.z)}}
       for(let i=0;i<NP;i++)this.land(i,n===4)}
     if(mv<.0024)this.still+=DT;else this.still=0;
     if(this.p.state==='dead'){if(this.twitch>0&&this.still>.25&&Math.random()<DT*2.2){this.twitch--;const i=any([5,8,11,14,2,4,7]);this.kick(i,R(-.7,.7),R(.5,1.3),R(-.7,.7));this.still=.05}else if(this.still>.7&&this.age>1.6)this.asleep=true}
     else if(!this.gath&&this.still>.2&&Math.random()<DT*1.6)this.kick(any([10,13,2,4,7]),R(-.25,.25),R(.12,.4),R(-.25,.25))} // still alive: squirm
+  // how far the shoulders have turned against the hips, about the line of the back. More than this and something would have to break
+  spine(lim=.42){const X=this.x,O=this.o,a=v4.subVectors(X[1],X[0]).normalize(),p=v1.subVectors(X[9],X[12]),c=v2.subVectors(X[3],X[6]);p.addScaledVector(a,-p.dot(a));c.addScaledVector(a,-c.dot(a));const lp=p.length(),lc=c.length();if(lp<.02||lc<.05)return;const t=Math.atan2(v3.crossVectors(p,c).dot(a),p.dot(c)),ex=Math.abs(t)-lim;
+    if(ex>0){const w=Math.sign(t)*Math.min(ex,.5)*.5;for(const[i,j,s]of[[9,12,.62],[3,6,-.38]]){const mx=(X[i].x+X[j].x)/2,my=(X[i].y+X[j].y)/2,mz=(X[i].z+X[j].z)/2,q=w*s;for(const k of[i,j]){const x=X[k],o=O[k],rx=x.x-mx,ry=x.y-my,rz=x.z-mz,dx=(a.y*rz-a.z*ry)*q,dy=(a.z*rx-a.x*rz)*q,dz=(a.x*ry-a.y*rx)*q;x.x+=dx;x.y+=dy;x.z+=dz;o.x+=dx*.35;o.y+=dy*.35;o.z+=dz*.35}}}
+    // and it doesn't spin freely up to there: muscle and rib bring it back towards square
+    const vp=(i,j)=>{let s=0;for(const[k,e]of[[i,1],[j,-1]]){const x=X[k],o=O[k];s+=e*((x.x-o.x)*v3.x+(x.y-o.y)*v3.y+(x.z-o.z)*v3.z)}return s};
+    v3.crossVectors(a,p).normalize();const rp=vp(9,12)/lp;v3.crossVectors(a,c).normalize();const rc=vp(3,6)/lc,dr=(rc-rp)*.05+t*.0006;for(const[i,j,r,s]of[[9,12,p,.6],[3,6,c,-.4]]){v3.crossVectors(a,r);for(const[k,e]of[[i,.5],[j,-.5]]){const o=O[k],m=dr*s*e;o.x-=v3.x*m;o.y-=v3.y*m;o.z-=v3.z*m}}}
   // ground, walls and props, with friction
   land(i,last){if(this.p.lost&&this.p.lost[i])return;const x=X3=this.x[i],o=this.o[i],r=RR[i],rp=rampAt(x.x,x.z),g0=groundY(x.x,x.z),g=(rp>g0&&x.y>rp-.6?rp:g0)+r;
     if(x.y<g){const dep=g-x.y,vy=x.y-o.y;x.y=g;if(vy<-.022&&last&&!this.thud){this.thud=true;Snd.play(vy<-.05?'fall':'soft',cl(-vy*16,.15,1)*Snd.far(this.p,40));setTimeout(()=>this.thud=false,220)}const tx=x.x-o.x,tz=x.z-o.z,t=Math.hypot(tx,tz);if(t>1e-6){const f=Math.min(1,(dep*.38+.0001)/t);x.x-=tx*f;x.z-=tz*f}if(last){o.y=x.y+vy*(vy<-.03?.1:.03);if(vy<-.034&&this.dust>0){this.dust--;for(let k=0;k<3;k++)puff(x.x,g,x.z,R(-1,1)+(x.x-o.x)*40,R(.2,.8),R(-1,1)+(x.z-o.z)*40,R(.08,.16),R(.35,.7),0xcfc6b8,.5)}}}

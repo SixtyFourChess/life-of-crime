@@ -1,12 +1,4 @@
 // Bodies you can read and a body you can build. What somebody can do comes from their sex, age and build; what you can do comes from work.
-Object.assign(Phys,{
-  words(q){const w=(v,a)=>a[v<36?0:v<60?1:2];return{spd:w(q.spd,['slow','average speed','fast']),str:w(q.str,['weak','average strength','strong']),sta:w(q.sta,['tires quickly','average stamina','never tires']),vit:w(q.vit,['frail','average health','tough as nails'])}},
-  build(p){const u=p.rig&&p.rig.mesh.material.u,b=u&&u.uBod2&&u.uBod2.value,M=b?b.y:0,F=b?b.z:0;return F>.42?'heavy':M>.5?'muscular':F>.18?'solid':F<-.04&&M<.15?'thin':M>.25?'fit':'average build'}});
-// ---------------------------------------------------------------- sizing somebody up: stand near them and look
-const Size={el:null,t:0,p:null,step(dt){if((this.t-=dt)>0)return;this.t=.2;if(!this.el){const e=this.el=document.createElement('div');e.id='sizeup';e.hidden=true;$('hud').append(e)}
-    let b=null;if(G.mode==='play'&&!G.car&&!G.fly&&!player.rag&&!G.gym){let m=4.2;for(const p of people){if(p.state==='dead'||p.removed||p.rag)continue;const d=dist(p,player);if(d<m&&Math.abs(p.y-player.y)<1.5&&Math.cos(angd(yaw,Math.atan2(p.x-player.x,p.z-player.z)))>.86){m=d;b=p}}}
-    if(!b){this.el.hidden=true;this.p=null;return}if(b!==this.p){this.p=b;const q=Phys.of(b),w=Phys.words(q),known=b.met||b.keep;this.el.replaceChildren();const h=document.createElement('b');h.textContent=`${known?nameOf(b)+', ':''}${b.fem?'woman':'man'}, about ${Math.round(q.age/5)*5}, ${Phys.build(b)}`;this.el.append(h);for(const[k,v]of[['Speed',q.spd],['Strength',q.str],['Stamina',q.sta],['Health',q.vit]]){const d=document.createElement('span'),x={Speed:w.spd,Strength:w.str,Stamina:w.sta,Health:w.vit}[k];d.textContent=x;d.className=v<36?'lo':v<60?'':'hi';this.el.append(d)}}this.el.hidden=false}};
-{const h0=hud;hud=function(dt){h0(dt);Size.step(dt)}}
 // ---------------------------------------------------------------- your health is something you build too
 {const h0=hurt;hurt=function(p,d,by,...a){if(p===player&&by!=='self')d*=100/Fit.hpMax();return h0(p,d,by,...a)}}
 // swimming works everything; long runs build the heart

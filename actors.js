@@ -53,7 +53,7 @@ class Person{
     if(this.rag){this.rag.kickAll(vx*.7,vy*.7,vz*.7);this.downT=Math.max(this.downT,secs);return}
     if(this.entering)quitRide(this,true);
     this.rig.Head.scale.setScalar(1);const s=this===player?[this.wx||0,this.wz||0]:[Math.sin(this.h)*this.sp,Math.cos(this.h)*this.sp];
-    if(this.pre)this.pre=false;else this.animate(0);this.rag=new Ragdoll(this,s[0]*.95+vx*.55,this.vy+vy*.75,s[1]*.95+vz*.55,style);for(const i of[1,2,3,6])this.rag.kick(i,vx*.6,vy*.4,vz*.6);
+    if(this.pre)this.pre=false;else this.animate(0);this.rag=new Ragdoll(this,s[0]*.95+vx*.6,this.vy+vy*.6,s[1]*.95+vz*.6,style);for(const i of[1,2,3,6])this.rag.kick(i,vx*.34,vy*.15,vz*.34);
     this.downT=this===player?secs:secs+(this.kind==='civ'?R(2,4):R(1.4,2.6));this.kx=this.kz=this.vy=0;this.sp=0;this.act=null;this.air=false;this.up=1}
   // getting up is a real move: which one depends on whether they ended up on their back or their face
   standUp(clip,h){
@@ -132,7 +132,9 @@ class Person{
       G.fill(0);sample(G,this.gname,this.gname==='crawl'?0:this.gt,1);norm(G);const k=this.gb*this.gb*(3-2*this.gb),o=cl((this.up-.72)/.28,0,1),e=o*o*(3-2*o),L=this.lyP;
       for(let i=0;i<20;i++){qb.copy(this.lying[i]).slerp(q3.set(G[i*4],G[i*4+1],G[i*4+2],G[i*4+3]),k);B[i].quaternion.copy(qb.slerp(B[i].quaternion,e))}
       hx=lerp(lerp(L[0],G[80],k),hx,e);hy=lerp(lerp(L[1],G[81],k),hy,e);hz=lerp(lerp(L[2],G[82],k),hz,e)}
-    g.Hips.position.set(g.rest[0][0]+hx,g.rest[0][1]+hy,g.rest[0][2]+hz);if(this.up<1)liftOff(this);if(this.act&&this.act.name==='fly')aimLeg(this,this.act);
+    g.Hips.position.set(g.rest[0][0]+hx,g.rest[0][1]+hy,g.rest[0][2]+hz);if(this.up<1){liftOff(this);
+      // sitting up off your back: both palms on the ground by your hips, taking the weight until you're over your feet
+      if(this.gname==='upBack'){const u=x=>{x=cl(x,0,1);return x*x*(3-2*x)},w=u(this.gb/.35)*(1-u((this.gt-.75)/.6));if(w>.01){const c=Math.cos(this.h),s=Math.sin(this.h);for(const e of[1,-1]){const x=g.Hips.position.x+e*.3,z=g.Hips.position.z-.2+e*this.sty*.3;hT.set(x,groundY(this.x+x*c+z*s,this.z+z*c-x*s)-this.y+.075,z);reach(this,e,hT,w*.92,e*.5,.1,-1)}}}}if(this.act&&this.act.name==='fly')aimLeg(this,this.act);
     if(!(this.airW>.6)&&this.sitW<.3&&this.swimW<.3&&!(this.crawl&&this.hurtW>.3)&&!(this.kneelW>.3)&&!this.pedal)plantFeet(this);if(this.wnd&&!this.crawl&&this.up===1&&w<.3&&!this.entering&&!this.gun)this.clutch(dt);
     // hands on whatever they're holding
     {const L=LONG[this.gun],big=FREE[this.gun],sc=g.rest[3][1]/1.323,lo=hy+(g.rest[0][1]-.897);if(w>.02&&this.gun&&!big){const cp=Math.cos(this.aimP),sp=Math.sin(this.aimP),kb=this.rc?this.rc[0]*.55:0,ku=this.rc?this.rc[2]*.16:0,br=Math.sin(this.idleT*1.7)*.004,bx=Math.sin(this.ph*6.283)*.008*this.loco;
@@ -176,12 +178,12 @@ class Car{
     this.paint=paintTo??D.paint??(type==='ambulance'?0xffffff:any(type==='sport'?SPORTY:PAINTS));const g=carMesh(D.m),mt=this.mt=carMats(D,this.paint);
     this.root=new T3.Group();this.tilt=new T3.Group();this.root.add(this.tilt);this.body=new T3.Mesh(g,mt.body);this.body.castShadow=true;this.body.receiveShadow=true;this.glass=new T3.Mesh(g,mt.glass);this.glass.renderOrder=3;this.tilt.add(this.body,this.glass);
     if(D.in){const q=D.in;this.inner=new T3.Mesh(carMesh('_inner'),innerMat(D.clip??-9,D.cut));this.inner.scale.set(q[0],q[1],q[2]);this.inner.position.set(q[3],q[4],q[5]);this.tilt.add(this.inner)}
-    if(D.m==='sport'){const m=this.rim=new T3.Mesh(rimGeo,rimMat);m.position.set(D.seat[0],D.seat[1]+.5,D.seat[2]+.62);m.rotation.set(-.3,0,0);this.tilt.add(m)}
-    const wh=CARS[D.m].w;this.wheels=[0,1,2,3].map(i=>{const w=wh[i>>1],side=i&1?-1:1,m=new T3.Mesh(wheelGeo(w[3],Math.min(.27,w[4]*.8),D.rr||.24,D.m==='sport'?'S':D.rim),wheelMat2),p=new T3.Group();p.position.set((w[0]-(D.m==='sport'?0:.015))*side,w[1],w[2]);if(side<0)m.rotation.y=Math.PI;const sp=new T3.Group();sp.add(m);p.add(sp);this.root.add(p);return{p,m:sp,mesh:m,f:i<2,r:w[3]}});
+    if((D.fam||D.m)==='sport'){const m=this.rim=new T3.Mesh(rimGeo,rimMat);m.position.set(D.seat[0],D.seat[1]+.5,D.seat[2]+.62);m.rotation.set(-.3,0,0);this.tilt.add(m)}
+    const wh=CARS[D.m].w;this.wheels=[0,1,2,3].map(i=>{const w=wh[i>>1],side=i&1?-1:1,m=new T3.Mesh(wheelGeo(w[3],Math.min(.27,w[4]*.8),D.rr||.24,(D.fam||D.m)==='sport'?'S':D.rim),wheelMat2),p=new T3.Group();p.position.set((w[0]-((D.fam||D.m)==='sport'?0:.015))*side,w[1],w[2]);if(side<0)m.rotation.y=Math.PI;const sp=new T3.Group();sp.add(m);p.add(sp);this.root.add(p);return{p,m:sp,mesh:m,f:i<2,r:w[3]}});
     if(cop)this.addLights([[-.33,0xff1a14],[.33,0x1a48ff]],D.top+.055,-.2,true);else if(type==='ambulance')this.addLights([[-.5,0xff1a14],[.5,0xff1a14]],D.top+.0,.3,false);
     if(type==='taxi'){const m=new T3.Mesh(taxiBox,taxiMats);m.position.set(0,D.top+.07,-.25);this.tilt.add(m)}
     this.lampZ=D.L;this.beam=new T3.Mesh(flatQuad,beamMat);this.beam.scale.set(6.5,1,11);this.beam.position.set(0,.05,D.L+4.6);this.beam.renderOrder=2;this.beam.visible=false;this.root.add(this.beam);
-    this.lift=0;scene.add(this.root);this.place()}
+    if(D.two)Moto.dress(this);if(D.wing)wingOn(this);this.lift=0;scene.add(this.root);this.place()}
   addLights(ls,y,z,bar){if(bar){const b=new T3.Mesh(barGeo,barMat);b.position.set(0,y-.03,z);this.tilt.add(b)}this.lights=ls.map(([x,c])=>{const m=new T3.Mesh(bar?lensGeo:lens2,new T3.MeshBasicMaterial({color:c}));m.material.color.multiplyScalar(2.6);m.position.set(x,y+.03,z);this.tilt.add(m);return m})}
   // who is sitting in it, seen through the glass. Only worked out close to the camera
   crew(near){const u=this.mt.u.uSt.value;if(this.near!==near){this.near=near;u.w=near?0:1;this.glass.visible=near;if(this.inner)this.inner.visible=near}const on=near&&!this.dead,k=this.ai?.crew?(this.ai.kind==='swat'?'swat':this.ai.kind==='hunter'?'hunter':COPS[0][0]):null,S=this.D.seat;
@@ -236,7 +238,7 @@ class Car{
     const p=this.own.attributes.position,A=p.array,B0=this.base,R0=1.15+k*.95,l=Math.hypot(X,Z)||1,nx=-X/l,nz=-Z/l;for(let i=0;i<A.length;i+=3){const d=Math.hypot(A[i]-X,(A[i+1]-.75)*.55,A[i+2]-Z);if(d>R0)continue;const f=(1-d/R0),h=Math.sin(B0[i]*91+B0[i+1]*47+B0[i+2]*63)*.5+.5,m=f*(.12+k)*(.5+.42*h);let x=A[i]+nx*m,y=A[i+1]-m*.16+m*.75*(h-.45),z=A[i+2]+nz*m;const ex=x-B0[i],ey=y-B0[i+1],ez=z-B0[i+2],e=Math.hypot(ex,ey,ez),q=e>.62?.62/e:1;A[i]=B0[i]+ex*q;A[i+1]=B0[i+1]+ey*q;A[i+2]=B0[i+2]+ez*q}
     p.needsUpdate=true;smoothNormals(this.own,this.D.m);if(this.cut){if(this.cutOwn){follow(this.cut,this.own);for(const h of this.doors)follow(h.b.geometry,this.own)}else{this.cut=null;this.split()}}this.crush+=k;if(k>.25&&Z>this.L*.7)this.dim=true}
   fix(){this.smashed=0;Glass.clean(this);if(this.cut)this.join();if(this.own){this.own.dispose();this.own=null;this.body.geometry=this.glass.geometry=carMesh(this.D.m)}this.crush=0;this.dim=false}
-  respray(c){if(this.D.liv)return;this.paint=c;this.mt.u.uPaint.value.set(c)}
+  respray(c){if(this.D.liv>0)return;this.paint=c;this.mt.u.uPaint.value.set(c)}
   gone(){this.scene.remove(this.root);this.removed=true;if(this.cut&&this.cutOwn){this.cut.dispose();for(const h of this.doors)h.b.geometry.dispose()}if(this.own)this.own.dispose();if(!keepMat.length)keepMat.push(this.mt);else{this.mt.body.dispose();this.mt.glass.dispose()}}
 }
 // box against box, with the hit applied where they touch, so a clip on the corner spins the car

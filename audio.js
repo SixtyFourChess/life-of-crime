@@ -35,7 +35,7 @@ const Snd={on:true,ctx:null,slow:false,last:{},live:0,yells:[],talk:0,
     n.s.playbackRate.setTargetAtTime(rate*dop*(this.slow?.5:1),t,.035);n.g.gain.setTargetAtTime(v*this.near(d,r),t,.05);n.f.frequency.setTargetAtTime(Math.max(500,15000*Math.exp(-Math.max(0,d-10)/(r*.38))*(1-.74*n.hk)),t,.08);if(n.p)n.p.pan.setTargetAtTime(cl((dx*E.rx+dz*E.rz)/(d||1),-1,1)*.85*cl(d/6,0,1),t,.05)},
   // plain level, for things that are all around you
   lv(k,v,rate=1,tc=.4,f=0){const A=this.A||(this.A={});let n=A[k];if(!n){if(v<.004)return;n=A[k]=this.mk(k);if(!n){delete A[k];return}if(n.p)n.p.pan.value=0}const t=this.ctx.currentTime;n.g.gain.setTargetAtTime(v,t,tc);n.s.playbackRate.setTargetAtTime(rate*(this.slow?.5:1),t,.06);if(f)n.f.frequency.setTargetAtTime(f,t,.1);n.q=v<.004?(n.q||0)+1:0;if(n.q>400){this.end(n);delete A[k]}},
-  ENG:c=>/sport|super|race/.test(c)?'sport':/bus|truck|amb|van|lorry|bank|bin/.test(c)?'diesel':/moto|tuk|scoot|trike|jeepney/.test(c)?'moto':/suv|pickup/.test(c)?'muscle':'drive',
+  ENG:c=>/sport|super|race/.test(c)?'sport':/muscle|lifted|trail/.test(c)?'muscle':/bus|truck|amb|\bvan|lorry|bank|bin/.test(c)?'diesel':/moto|tuk|scoot|trike|jeepney/.test(c)?'moto':/suv|pickup/.test(c)?'muscle':'drive',
   ear:{x:0,y:2,z:0,rx:1,rz:0},voices:new Map(),rpm:.2,
   tick(inCar,speed,thr,siren,skid,rain=0,heli=0,boost=0){const c=this.ctx;if(!c||typeof SND==='undefined')return;const now=performance.now(),dt=cl((now-(this.t0||now))/1000,.001,.1);this.t0=now;
     const m=cam.matrixWorld.elements,l=Math.hypot(m[0],m[2])||1,E=this.ear;E.x=cam.position.x;E.y=cam.position.y;E.z=cam.position.z;E.rx=m[0]/l;E.rz=m[2]/l;
