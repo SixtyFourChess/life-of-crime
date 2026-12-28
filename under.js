@@ -1,7 +1,7 @@
 // The back room, what's sold on corners, property, and people tied to chairs.
 const h01=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>13;h=Math.imul(h,1274126177);return((h^h>>>16)>>>0)/4294967296};
 const LK=Object.keys(LANDS),cityK=(i,l)=>[.7,.92,1.12,1.4][(LK.indexOf(l)*3+i+(LK.indexOf(l)>>2))%4],priceOf=(i,l=LANDID)=>Math.max(4,Math.round(PROD[i].b*cityK(i,l)*(.84+.32*h01(l+i+Math.floor(Date.now()/480000))))),load=()=>LF.prod.reduce((a,b)=>a+b,0),plural=(n,u)=>`${n} ${u}${n===1?'':'s'}`;
-const clean0=()=>!LF.k&&!LF.c&&!LF.gang,owns=k=>!!(LF.props[LANDID]&&LF.props[LANDID][k]),HPRICE={flat:2500,ware:9000,pent:42000,...HOUSEP};
+const clean0=()=>!LF.k&&!LF.c&&!LF.gang,owns=k=>!!(LF.props[LANDID]&&LF.props[LANDID][k]),HPRICE={flat:185000,ware:380000,pent:2600000,...HOUSEP};
 function owned(k){(LF.props[LANDID]=LF.props[LANDID]||{})[k]=1}
 // doors that don't open for everyone
 function shutOut(s){if(s.type==='guns'){const w=stars()?'Not with cops behind you.':G.duty?'We don\'t know you, officer.':null;if(w&&!(shutOut.t>G.time)){shutOut.t=G.time+4;toast(`Through the door: "${w}"`,'crime')}return !!w}return !owns(s.type)}
@@ -30,12 +30,12 @@ function priceApp(){const L=LK.map(k=>row(LANDS[k].name,LANDS[k].where,PROD.map(
 const customs=hold=>{const n=load();if(!n)return false;const p=cl((.12+n*.017)*(LF.papers?.3:1)*(hold?.55:1),0,.85);LF.papers=0;return Math.random()<p};
 function searched(){const n=load();LF.prod=PROD.map(()=>0);toast('Customs opened your bag','crime');crime('Drug smuggling',400+n*60,7);big('SEARCHED',`They found the lot. Run.`,'bad');save()}
 // ---------------------------------------------------------------- property
-function buyHome(k){const c=HPRICE[k],T={flat:'Somewhere to sleep, heal and stash your things, with a hatch in the floor and a basement nobody asks about.',ware:'Quiet, no neighbours. A big basement with chairs for six. Rents out storage while you\'re gone.',pent:'You made it. Same as a flat, but everyone hates you.'}[k]||homeSays(k);ask(()=>({n:ROOMN[k],t:T,list:[{n:`Buy the ${ROOMN[k].toLowerCase()}`,r:money(c),off:G.cash<c,f(){G.cash-=c;owned(k);Snd.cash();big('SOLD',`The ${ROOMN[k].toLowerCase()} in ${LAND.name} is yours.`,'good');save()}}],x:'Not today'}))}
+function buyHome(k){const c=HPRICE[k],T={flat:'Somewhere to sleep, heal and stash your things, with a hatch in the floor and a basement nobody asks about.',ware:'Quiet, no neighbours. A big basement with chairs for six. Rents out storage while you\'re gone.',pent:'You made it. Same as a flat, but everyone hates you.'}[k]||homeSays(k);ask(()=>({n:ROOMN[k],t:T,list:[0,1].map(l=>{const f=()=>{if(!Loan.pay('home',k,`the ${ROOMN[k].toLowerCase()} in ${LAND.name}`,c,l))return;owned(k);Snd.cash();big('SOLD',`The ${ROOMN[k].toLowerCase()} in ${LAND.name} is yours.`,'good');save()};return l?Loan.row('home',k,'',c,f):{n:`Buy the ${ROOMN[k].toLowerCase()}`,d:'Every penny, up front',r:money(c),off:G.cash<c,f}}),x:'Not today'}))}
 function sleepIt(){if(stars())return toast('You can\'t sleep with cops outside');if(G.job)return toast('Finish what you\'re doing first');fade(1,.5);G.mode='trip2';setTimeout(()=>{player.hp=100;player.heal();Fit.wash();Fit.bruise*=.3;Fit.d().food=Math.max(8,Fit.d().food-12);Kit.st=100;Kit.tired=false;Sky.hour=(Sky.hour+8)%24;fade(0,.9);G.mode='play';toast('You slept eight hours and had a shower','good');lock();save()},900)}
 const stashOf=()=>LF.stash[LANDID]||(LF.stash[LANDID]=PROD.map(()=>0));
 // businesses: buy the place, take a cut of the till
-const BIZ={store:[8000,11],food:[11000,15],med:[13000,18],clothes:[15000,21],parts:[19000,26]},bizOf=s=>s.jew?[48000,65]:BIZ[s.type],mineB=s=>!!(LF.biz[LANDID]&&LF.biz[LANDID][s.k]);
-let incomeOf=()=>{let n=0;for(const l in LF.biz)for(const k in LF.biz[l])n+=LF.biz[l][k]===65||LF.biz[l][k]<45?LF.biz[l][k]:LF.biz[l][k]*.25;for(const l in LF.props)if(LF.props[l].ware)n+=10;for(const l in LF.turf)for(const k in LF.turf[l])if(LF.turf[l][k]==='own')n+=14;return n};
+const bizPay=v=>(v===65||v<45?v:v/4)*3,BIZ={store:[160000,11],food:[220000,15],med:[320000,18],clothes:[240000,21],parts:[380000,26]},bizOf=s=>s.jew?[850000,65]:BIZ[s.type],mineB=s=>!!(LF.biz[LANDID]&&LF.biz[LANDID][s.k]);
+let incomeOf=()=>{let n=0;for(const l in LF.biz)for(const k in LF.biz[l])n+=bizPay(LF.biz[l][k]);for(const l in LF.props)if(LF.props[l].ware)n+=10;for(const l in LF.turf)for(const k in LF.turf[l])if(LF.turf[l][k]==='own')n+=14;return n};
 let sure=null;const twice=(k,f)=>{if(sure===k){sure=null;f()}else{sure=k;redo()}};
 // ---------------------------------------------------------------- kidnapping. Adults only, and it goes wrong a lot
 const seenBy=(r=17)=>people.some(p=>p.kind==='civ'&&!p.cap&&p.state!=='dead'&&!p.busy&&dist(p,player)<r&&dist(p,player)>.1&&!(p===seenBy.not)&&clear(p,player));

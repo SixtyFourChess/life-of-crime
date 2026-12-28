@@ -2,8 +2,8 @@
 Object.assign(SAY,{mad:['You picked the wrong one, motherfucker!','I\'ll kick your ass!','You\'re dead, asshole!','You picked the wrong one!','Come on then!','Big mistake, mate.','You want some?','I\'ll knock you out!','Right, that\'s it!'],draw:['I\'ve got a gun!','Back off! I\'m armed!','Don\'t make me shoot!','You messed with the wrong person!'],
   quit:['Okay! Okay! Enough!','I\'m done!','You\'re insane!','Leave me alone!'],hero:['Hey! Drop it!','Not on my street!','Get on the ground!'],dry:['I\'m out!','Shit, empty!'],down:['Stay down!','Had enough?','Get up! Come on!']});
 const armed=p=>!!p.wep&&!p.disarm,myGun=()=>!!(G.wi&&WEAPONS[G.wi].clip);
-// handed out to everyone who walks the streets
-function grit(){const gun=Math.random()<.14;return gun?{brave:Math.random()<.75,wep:'Pistol_1',mag:any([6,8,8,10])}:{brave:Math.random()<.42}}
+// handed out to everyone who walks the streets. No guns: those are for police, gangs and people paid to carry one
+function grit(){return{brave:Math.random()<.42}}
 // something just happened to them. Fight, or run? True means fight
 function provoke(p,k=1){if(p.kind!=='civ'||p.job||p.state==='dead'||p.crawl||p.legHurt&&!armed(p))return false;if(p.state==='fight')return true;const d=dist(p,player),gun=armed(p);
   let c=gun?p.brave?.92:.5:p.brave?myGun()?d<2.6?.5:.1:.95:myGun()?0:.1;if(p.hp<28)c*=.4;if(Math.random()>c*k)return false;

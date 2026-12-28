@@ -3,27 +3,27 @@ const HAND={home:'beach villa bunga box loft studio',us:'town loft mansion cabin
 const hK=Math.max(0,Object.keys(HAND).indexOf(LANDID)),hp=(...a)=>a[(hK*7+a.length*3)%a.length],WD=0x8a6238,DK2=0x2a2c30,WT=0xf4f1ea;
 // price, how many the basement holds, how much it impresses somebody you bring back (0 to 5)
 const HSTY={
-  box:{n:'Container House',price:3400,hold:2,wow:0,H:2.75,solo:1,t:'Two shipping containers and a mattress. It\'s cheap and nobody comes round.',
+  box:{n:'Container House',price:68000,hold:2,wow:0,H:2.75,solo:1,t:'Two shipping containers and a mattress. It\'s cheap and nobody comes round.',
     P:{out:hp(0xa8502c,0x2f6d7a,0xb7862f),oid:7,inn:0xc9ab7c,iid:4,fl:0x6b5a42,fid:4,trim:DK2,door:0x3a3f45,ceil:0xb8b2a4},win:[[-3.9,-1.7,1.1,2.1,2],[1.9,3.7,1.1,2.1,2]]},
-  cabin:{n:'Log Cabin',price:6800,hold:4,wow:2,H:2.95,solo:1,t:'Logs, a fireplace, and trees for neighbours. Nobody hears a thing out here.',quiet:1,
+  cabin:{n:'Log Cabin',price:165000,hold:4,wow:2,H:2.95,solo:1,t:'Logs, a fireplace, and trees for neighbours. Nobody hears a thing out here.',quiet:1,
     P:{out:hp(0x6b4326,0x7a4e2c,0x5a3a22),oid:4,inn:0x8f6840,iid:4,fl:0x6e4a2a,fid:4,trim:0x3a2616,door:0x4a2f1a,ceil:0x7a5836},win:[[-3.7,-2.1,1,2.1,2],[2.1,3.7,1,2.1,2]]},
-  bunga:{n:'Bungalow',price:8500,hold:3,wow:2,H:3,solo:1,t:'A normal little house with flower boxes. The last place anybody would look.',
+  bunga:{n:'Bungalow',price:240000,hold:3,wow:2,H:3,solo:1,t:'A normal little house with flower boxes. The last place anybody would look.',
     P:{out:hp(0xe9b98a,0xe8a0a0,0xb9d3b0,0xf0d890),oid:2,inn:hp(0xf2e4cc,0xe6ecd8,0xf0dcd4),iid:2,fl:0xb0704a,fid:5,trim:WT,door:hp(0x2f7a6a,0x2456a8,0xb3221e),ceil:WT},win:[[-4,-1.8,.95,2.2,2],[1.8,4,.95,2.2,2]]},
-  studio:{n:'Music Studio',price:12500,hold:3,wow:3,up:1,H:3.35,t:'Soundproof, which is good for the music. And for everything else.',quiet:1,
+  studio:{n:'Music Studio',price:310000,hold:3,wow:3,up:1,H:3.35,t:'Soundproof, which is good for the music. And for everything else.',quiet:1,
     P:{out:0x1c1d22,oid:2,inn:hp(0x3a2f4a,0x24384a,0x4a2a34),iid:6,fl:0x3a3030,fid:4,trim:0x0e0f12,door:0x17181b,ceil:0x2a2a30,neon:hp(0xff3fa0,0x40e0ff,0x9a5cff)},win:[[-4.2,-1.8,1.7,2.3,1],[1.8,4.2,1.7,2.3,1]]},
-  bunker:{n:'Safe House',price:15000,hold:6,wow:0,H:2.75,solo:1,t:'Concrete, a steel door and a wall of screens. The basement holds six.',safe:1,
+  bunker:{n:'Safe House',price:330000,hold:6,wow:0,H:2.75,solo:1,t:'Concrete, a steel door and a wall of screens. The basement holds six.',safe:1,
     P:{out:0x8a8c88,oid:3,inn:0x9a9c98,iid:3,fl:0x6e7072,fid:3,trim:0x3a3d41,door:0x4a5a4a,ceil:0x8a8c88},win:[[-3.6,-2,1.75,2.1,3],[2,3.6,1.75,2.1,3]]},
-  loft:{n:'Loft',price:19000,hold:4,wow:4,up:1,H:3.35,t:'Old factory floor. Brick, steel windows, a pool table and too much space.',
+  loft:{n:'Loft',price:520000,hold:4,wow:4,up:1,H:3.35,t:'Old factory floor. Brick, steel windows, a pool table and too much space.',
     P:{out:hp(0x8a4f3c,0x9a5a40,0x7a4a3a),oid:1,inn:hp(0xa0634a,0x96604c),iid:1,fl:0x8d8a84,fid:3,trim:0x1c1e21,door:0x1f2226,ceil:0x5a5d61},win:[[-4.65,-1.25,.6,2.95,5],[1.25,4.65,.6,2.95,5]]},
-  beach:{n:'Beach House',price:24000,hold:3,wow:4,H:3.1,solo:1,t:'A porch, a hammock, boards on the wall. You can nearly smell the sea.',
+  beach:{n:'Beach House',price:780000,hold:3,wow:4,H:3.1,solo:1,t:'A porch, a hammock, boards on the wall. You can nearly smell the sea.',
     P:{out:hp(0xf4efe2,0xa8dcd6,0xf6d9a8,0xbcd8ee),oid:4,inn:0xf2efe6,iid:4,fl:0xc9a878,fid:4,trim:WT,door:hp(0x2f9aa0,0xe07a5a,0x2f6fb0),ceil:0xf6f3ea,roof:hp(0x2f8f94,0x3d6f8f,0xb05a4a)},win:[[-4.3,-1.4,.7,2.45,3],[1.4,4.3,.7,2.45,3]]},
-  town:{n:'Town House',price:29000,hold:4,wow:3,up:1,H:3.35,t:'Books, a piano, a proper study. Very respectable. Nobody asks respectable people questions.',
+  town:{n:'Town House',price:690000,hold:4,wow:3,up:1,H:3.35,t:'Books, a piano, a proper study. Very respectable. Nobody asks respectable people questions.',
     P:{out:hp(0x8f3f2e,0x9a4a34,0x7a5442),oid:1,inn:hp(0x2f4a44,0x33405a,0x5a2f34),iid:2,fl:0x5a3a22,fid:4,trim:0xece4d0,door:hp(0x1d3a2c,0x101418,0x6e1f1c),ceil:WT},win:[[-4,-1.7,.85,2.65,2],[1.7,4,.85,2.65,2]]},
-  court:{n:'Garden House',price:33000,hold:3,wow:4,H:3,solo:1,t:'Paper screens, a tiled roof and a stone garden. You have to take your shoes off.',
+  court:{n:'Garden House',price:850000,hold:3,wow:4,H:3,solo:1,t:'Paper screens, a tiled roof and a stone garden. You have to take your shoes off.',
     P:{out:hp(0x7a4a2a,0x6a3a24,0x8a5a34),oid:4,inn:0xf0e6d0,iid:2,fl:hp(0xb9b878,0xc4b27a),fid:4,trim:0x3a2418,door:0x5a3420,ceil:0x9a7248,roof:hp(0x3a4650,0x5a6a5a,0x44484f)},win:[[-4.2,-1.5,.5,2.4,4],[1.5,4.2,.5,2.4,4]]},
-  villa:{n:'Modern Villa',price:68000,hold:4,wow:5,H:3.3,solo:1,t:'All glass and white walls, with a fish tank. Everybody can see in, so mind the curtains.',
+  villa:{n:'Modern Villa',price:1900000,hold:4,wow:5,H:3.3,solo:1,t:'All glass and white walls, with a fish tank. Everybody can see in, so mind the curtains.',
     P:{out:0xf2f2ee,oid:2,inn:0xf4f4f0,iid:2,fl:hp(0xd8d4cc,0xc4c8cc),fid:8,trim:0x1f2226,door:0x4a3020,ceil:0xffffff,clad:hp(WD,0x6a4a30,0x9a7a5a)},win:[[-4.65,-1.2,.12,2.95,2],[1.2,4.65,.12,2.95,2]]},
-  mansion:{n:'Mansion',price:155000,hold:5,wow:5,H:3.5,solo:1,t:'Columns, a chandelier, a grand piano nobody can play. You made it. People will want to know how.',
+  mansion:{n:'Mansion',price:4800000,hold:5,wow:5,H:3.5,solo:1,t:'Columns, a chandelier, a grand piano nobody can play. You made it. People will want to know how.',
     P:{out:hp(0xe6dcc4,0xd8cfc0,0xeae4d4),oid:8,inn:hp(0xe9dcc0,0xd8c4b0),iid:2,fl:0xe9e4da,fid:5,trim:0xf7f2e4,door:0x3a2010,ceil:0xfaf6ec,roof:0x4a5058},win:[[-4.1,-1.9,.6,2.9,2],[1.9,4.1,.6,2.9,2]]}};
 const HKIND=(k=>[...k,...Object.keys(HSTY).filter(q=>!k.includes(q)).slice(0,3)])((window.HALL||HAND[LANDID]).split(' ')),HOUSEP={},HOUSEH={};for(const k in HSTY){ROOMN[k]=HSTY[k].n;HOUSEP[k]=HSTY[k].price;HOUSEH[k]=HSTY[k].hold}
 // find them somewhere to stand: a free plot on a pavement, spread out round the map
