@@ -30,7 +30,7 @@ function stepRat(c,dt){const p=c.p,o=pos(),d=dist(p,o);if(G.mode==='down'||G.dut
   if(p.state==='dead')return hushed(c,'That call never got finished');if(p.rag||p.up<1||p.cap||p.crawl){c.fear+=dt;if(p.cap||p.ko||c.fear>.6)return hushed(c,'They dropped the phone');return false}if(p.state==='fight')return true;if(gangBiz())return true;
   // a gun in the face changes most minds
   const seen=d<24&&clear(p,o);if(myGun()&&aimT>.5&&!G.car&&seen&&Math.cos(angd(yaw,Math.atan2(p.x-player.x,p.z-player.z)))>(d<6?.94:.985)){c.fear+=dt;if(c.fear>.5){p.phone=0;p.prop=null;p.hold(null);p.state='hands';p.t=7;speak(p,'beg');return hushed(c,'They put the phone down')}}else c.fear=Math.max(0,c.fear-dt*.5);
-  if(c.st==='wait'){c.w+=dt;if(p.state==='hands'&&d<9)c.w=Math.min(c.w,1);if(c.w>.55&&(d>7||!seen&&d>4||p.clerk&&d>4.5||G.car)&&p.state!=='hands'||c.w>5&&d>4.5){tidy(p);c.st='call';p.state='call';p.sit=0;p.phone=1;p.prop='Phone';p.hold('Phone');p.t=60;if(!speak(p,'call'))Talk.say(p,any(SAYCALL))}return false}
+  if(c.st==='wait'){c.w+=dt;if(p.state==='hands'&&d<9)c.w=Math.min(c.w,1);if(c.w>.55&&(d>7||!seen&&d>4||p.clerk&&d>4.5||G.car)&&p.state!=='hands'||c.w>5&&d>4.5){tidy(p);c.st='call';p.state='call';p.sit=0;p.phone=1;p.prop='Phone';p.hold('Phone');p.t=60;if(!speak(p,'call'))Talk.say(p,any(SAYCALL.filter(t=>!/gun/.test(t)||Fear.gun()).concat(Fear.held()==='blade'&&Fear.sharp()?['He\'s got a knife. Just send someone!']:[])))}return false}
   if(p.state!=='call'){c.st='wait';c.w=0;p.phone=0;return false}
   c.t+=dt;if(d<4&&seen&&!p.clerk&&(!G.car||G.car.speed>3)){p.phone=0;p.prop=null;p.hold(null);p.state='flee';p.t=6;p.from={x:o.x,z:o.z};c.st='wait';c.w=0;speak(p,'run',.7);return false}
   if(c.t>=c.need){told(c);return true}return false}
