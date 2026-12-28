@@ -44,7 +44,7 @@ function shopRow(F,u0,u1,H,S,o={}){const p=F.p,r=p.rnd,n=o.n||Math.max(1,Math.ro
   for(let i=0;i<n;i++){const a=u0+i*w+.22,b=u0+(i+1)*w-.22;holes.push([a,b,.16,H1])}F.wall(u0,u1,0,H,holes,m);
   holes.forEach(h=>{const[a,b]=h,L=b-a,dp=.42,shut=r()<(S.shut??.22),fc=lin(pickR(r,S.sf||[DK,DK,0x5a5d62,0x3a2c22]));F.hole(h,dp,m,mt(0x9a968c,3));
     if(shut){F.q(a,b,.16,H1-.34,-dp+.06,mt(pickR(r,[0x8d9296,0x6f757a,0x9a9384,0x5f6f7a,0x7a5a4a]),35));F.bx(a,b,H1-.36,H1,-dp,-dp+.24,mt(0x5a5d62,11),5)}
-    else{const d=r()<.5?a:b-1.1,sm=Stock.front(F,a,b,H1+.08,H-.17,d+.55,o.out||0,r);F.gl(a+(d===a?1.1:0),b-(d===a?0:1.1),.62,H1,-dp,sm,fc,.01+r()*.6);F.q(a+(d===a?1.1:0),b-(d===a?0:1.1),.16,.62,-dp+.02,mt(pickR(r,[0x3a3d42,0x5a4636,0x7a2a26,0x2f4f3f,0x8a8276]),r()<.5?30:11));F.gl(d,d+1.1,.16,2.45,-dp-.1,27,fc,.02+r()*.9);F.gl(d,d+1.1,2.45,H1,-dp-.1,sm,fc,.5)}
+    else{const d=r()<.5?a:b-1.1,sm=Stock.front(F,a,b,H1+.08,H-.17,d+.55,o.out||0,r),lw=.01+r()*.6;if(Stock.now)Stock.now.s=lw;F.gl(a+(d===a?1.1:0),b-(d===a?0:1.1),.62,H1,-dp,sm,fc,lw);F.q(a+(d===a?1.1:0),b-(d===a?0:1.1),.16,.62,-dp+.02,mt(pickR(r,[0x3a3d42,0x5a4636,0x7a2a26,0x2f4f3f,0x8a8276]),r()<.5?30:11));F.gl(d,d+1.1,.16,2.45,-dp-.1,27,fc,.02+r()*.9);F.gl(d,d+1.1,2.45,H1,-dp-.1,sm,fc,.5)}
     // the board and, half the time, an awning
     const bc=pickR(r,S.board||[0x23262a,0x7c2a26,0x24466b,0x2f4f3f,0xe9e4d8,0x3a2c22,0xb8862f]);F.bx(a-.1,b+.1,H1+.02,H-.12,0,.1,mt(bc,11),31);
     if(r()<(S.awn??.45)&&!shut){const c=mt(pickR(r,S.awnc||AWN),2),A=F.at,q=[A(a,H1-.42,1.05),A(b,H1-.42,1.05),A(b,H1+.02,.08),A(a,H1+.02,.08)],nn=[F.N[0]*.4,.9,F.N[1]*.4];p.quad(q,nn,c,UVN,0);p.quad([q[1],q[0],q[3],q[2]],[-nn[0],-nn[1],-nn[2]],shade(c,.6),UVN,0);F.q(a,b,H1-.62,H1-.42,1.05,c)}})}

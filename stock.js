@@ -77,7 +77,9 @@ const Stock={W:1024,H:512,N:21,KEY:STY,
   q:{p:[],n:[],u:[],i:[]},doors:[],
   // called for every shopfront as the street goes up
   front(F,a,b,y0,y1,door,out,r){const ty=r()*STY.length|0,v=r()*4|0,k=STY[ty],Q=this.q,p=F.p,o=Q.p.length/3,wd=Math.min(b-a,(y1-y0)*8.2),m=(a+b)/2,W=(u,h,w)=>{const L=F.at(u,h,w);return[L[0]*p.c+L[2]*p.s+p.x,L[1]+p.y,L[2]*p.c-L[0]*p.s+p.z]};for(const[u,h]of[[m-wd/2,y0],[m+wd/2,y0],[m+wd/2,y1],[m-wd/2,y1]]){Q.p.push(...W(u,h,.112));const N=F.N;Q.n.push(N[0]*p.c+N[1]*p.s,0,N[1]*p.c-N[0]*p.s)}const n=ty*4+v,U=(n%4)/4,V0=1-((n>>2)+1)/16,e=.0006;Q.u.push(U+e,V0+e,U+.25-e,V0+e,U+.25-e,V0+1/16-e,U+e,V0+1/16-e);Q.i.push(o,o+1,o+2,o,o+2,o+3);
-    if(p.y<1&&door!==null){const[x,,z]=W(door,0,out+.75),[X,,Z]=W(door,0,out);this.doors.push({x,z,h:Math.atan2(X-x,Z-z),k,n:this.nice(this.NAMES[k][v])})}return 24.6+ty*.04},
+    if(p.y<1&&door!==null){const[x,,z]=W(door,0,out+.75),[X,,Z]=W(door,0,out);this.doors.push({x,z,h:Math.atan2(X-x,Z-z),k,n:this.nice(this.NAMES[k][v])});
+      // the pane beside the door, so somebody can stand behind it
+      const left=Math.abs(door-.55-a)<.02,u0=left?a+1.1:a,u1=left?b:b-1.1,c=W((u0+u1)/2,.62,-.42),e=W(u0,.62,-.42);this.now=this.doors[this.doors.length-1];this.now.w=[c[0],c[1],c[2],u1-u0,y0-.7,e[0],e[2],ty]}else this.now=null;return 24.6+ty*.04},
   nice:s=>s.toLowerCase().replace(/(^|[ (])\w/g,m=>m.toUpperCase()),
   hang(){const Q=this.q;if(!Q.i.length)return;const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(Q.p,3));g.setAttribute('normal',new T3.Float32BufferAttribute(Q.n,3));g.setAttribute('uv',new T3.Float32BufferAttribute(Q.u,2));g.setIndex(Q.i);const M=this.signs(),m=new T3.Mesh(g,M);m.matrixAutoUpdate=false;m.onBeforeRender=()=>{M.emissiveIntensity=.06+.75*ENV.uNight.value};scene.add(m);this.q=null},
   // ---- drawing on the things in a room: a box with the same picture on every side

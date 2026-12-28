@@ -33,9 +33,10 @@ const Keep={T:null,
   key:s=>s.key||LANDID+'k'+s.k,
   rec(s){const L=this.recs(),k=this.key(s);if(!L[k]){const K=Object.keys(L);if(K.length>70){K.sort((a,b)=>(L[a].at||0)-(L[b].at||0));for(const q of K.slice(0,20))if(!L[q].owe)delete L[q]}L[k]={v:0,f:0,s:0,gen:0,q:0}}return L[k]},
   // same face behind the counter every time you go in
-  look(s){const r=this.rec(s);if(r.lk&&LOOKS[r.lk]&&(['med','food','law','parts'].includes(s.type)||s.style||this.plain().includes(r.lk)))return r.lk;if(r.nm)r.nm=null;const u=Math.random()<.85&&typeof Folks!=='undefined'&&Folks.clerk(s);return r.lk=u||(s.type==='law'?clerkLook(s):any(this.plain()))},
+  look(s){const r=this.rec(s);if(r.lk&&LOOKS[r.lk]&&(['med','food','law','parts'].includes(s.type)||s.style||this.plain().includes(r.lk)))return r.lk;if(r.nm)r.nm=null;if(s.off)return r.lk=this.face(this.key(s),s.type,r.gen);const u=Math.random()<.85&&typeof Folks!=='undefined'&&Folks.clerk(s);return r.lk=u||(s.type==='law'?clerkLook(s):any(this.plain()))},
   // ordinary clothes only: a builder in a helmet shouldn't be selling dresses
   plain(){const U=typeof Folks!=='undefined'?Folks.uni:{},no=new Set(['build','garden','fire','army','sport','pilot','guard','doctor','nurse','medic','chef'].flatMap(k=>U[k]||[])).add('worker'),L=CIVS.filter(n=>!no.has(n));return L.length?L:CIVS},
+  face(key,type,gen=0){const h=h01(key+'f'+gen),U=typeof Folks!=='undefined'?Folks.uni:{};if(type==='food'&&U.chef&&U.chef.length&&h01(key+'c'+gen)<.4)return U.chef[Math.floor(h*U.chef.length)];const L=this.PL||(this.PL=this.plain());return L[Math.floor(h*997)%L.length]},
   meet(s,p){if(s.type==='law')return;const r=this.rec(s),h=h01(this.key(s)+r.gen),T=Object.keys(TEMPER);if(!r.nm){const L=(FOLKN[LANDID]||[]).slice(p.fem?4:0,p.fem?8:4).filter(n=>n!==r.was);r.nm=L.length?any(L):nameOf(p)}p.nm=r.nm;p.temper=T[Math.floor(h*97)%T.length];p.yrs=1+Math.floor(h01(this.key(s)+'y'+r.gen)*28);p.keep=s},
   name(c,s){if(!c.keep)this.meet(s,c);return c.nm},
   lost(s){const r=this.rec(s);Object.assign(r,{was:r.nm,lk:null,nm:null,gen:r.gen+1,f:0,owe:0,q:0,dead:(r.dead||0)+1})},
