@@ -1,0 +1,59 @@
+// The custom shop, in every garage. You see it on the car first and pay when you like it.
+// What's been done to a car is kept in c.mod, and saved with the car if it's yours.
+const Tune={
+  FIN:[['Gloss',0,'What it came with'],['Metallic',380,'A fleck that catches the sun'],['Matte',900,'No shine at all'],['Colour shift',1600,'Changes as you walk round it']],
+  STR:[['None',0],['Twin racing stripes',320],['One wide stripe',260],['Side stripes',220],['Two-tone, bottom half',540],['Painted roof',300],['Painted bonnet',280]],
+  TIN:[['Clear',0,0],['Smoked',180,.55],['Dark',260,.85],['Limo black',340,1]],
+  WHL:[['Factory',0],['Five spoke',780,'A'],['Multi spoke',860,'B'],['Mesh',980,'C'],['Split spoke',920,'D'],['Deep dish',1150,'E'],['Steel',340,'F']],
+  RIM:[['Bare metal',0,0xffffff],['Black',160,0x2a2b2e],['Gold',240,0xd9a83a],['Bronze',220,0x9a6a3c],['White',160,0xffffff,1],['Red',200,0xd0201c],['Blue',200,0x2a62d8],['Pink',200,0xe85aa8]],
+  GLO:[['Off',0],['White',420,0xdfe8ff],['Blue',420,0x2a6cff],['Purple',420,0x9a3cff],['Pink',420,0xff3c9e],['Red',420,0xff2a1c],['Green',420,0x2cff6a],['Orange',420,0xff8a1c],['Cycling',760,-1]],
+  SUS:[['Factory height',0,0],['Lowered',620,-.045],['Slammed',980,-.085],['Raised',760,.07],['Lifted',1300,.15]],
+  WNG:[['None',0],['Lip',280],['Ducktail',420],['Big wing',890]],
+  PAL:[['White',0xe9ebec],['Silver',0xa9adb1],['Grey',0x54585d],['Black',0x0c0d0f],['Navy',0x14264a],['Blue',0x1c5cae],['Sky blue',0x6db6e0],['Teal',0x0f6d70],['Racing green',0x1f3b2c],['Lime',0x7ec21e],['Yellow',0xe0b010],['Orange',0xd9601a],['Red',0xa01216],['Burgundy',0x4c0f1a],['Pink',0xe07aa8],['Purple',0x4a2468],['Brown',0x4e3524],['Sand',0x8c8270]],
+  NEW:()=>({f:0,s:0,s2:0xf0f0ea,t:0,w:0,r:0,g:0,h:0,x:0,p:''}),
+  can:c=>c&&!c.D.two&&!c.D.bus&&!(c.D.liv>0)&&!POLICE(c.type)&&c.type!=='ambulance',
+  // where the metal is, looking down on it or in from the back
+  ray:new T3.Raycaster(),hit(c,x,y,z,dx,dy,dz){c.root.updateMatrixWorld(true);const a=c.tilt.localToWorld(V(x,y,z)),b=c.tilt.localToWorld(V(x+dx,y+dy,z+dz)).sub(a).normalize();this.ray.set(a,b);this.ray.far=4;const h=this.ray.intersectObject(c.body,false)[0];return h?{p:c.tilt.worldToLocal(h.point.clone()),n:h.face.normal}:null},
+  rim(r){const q=this.RIM[r],k='rim'+r;return this[k]||(this[k]=carHook(new T3.MeshPhongMaterial({map:wheelTex,color:q[2],specular:0x111111,shininess:40}),q[3]?['','float l2=dot(diffuseColor.rgb,vec3(.333)),m2=smoothstep(.05,.2,l2);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8)*(.45+l2),m2);']:WHEEL_F,{},q[3]?'carwheelw':'carwheel'))},
+  glowTex(){if(this.gt)return this.gt;const c=document.createElement('canvas');c.width=128;c.height=256;const x=c.getContext('2d');x.filter='blur(14px)';x.fillStyle='#fff';x.beginPath();x.roundRect(30,34,68,188,18);x.fill();x.filter='none';return this.gt=new T3.CanvasTexture(c)},
+  plate(t){const c=document.createElement('canvas');c.width=256;c.height=LANDID==='us'||LANDID==='mx'||LANDID==='co'||LANDID==='ph'?128:60;const x=c.getContext('2d'),h=c.height;x.fillStyle='#f3f1e6';x.beginPath();x.roundRect(2,2,252,h-4,10);x.fill();x.strokeStyle='#222a3a';x.lineWidth=4;x.stroke();x.fillStyle='#14203a';x.textAlign='center';x.textBaseline='middle';if(h>100){x.font='700 18px Arial,sans-serif';x.fillText(LAND.name.toUpperCase().slice(0,22),128,22)}let f=h>100?66:50;do x.font=`800 ${f}px "Arial Narrow",Arial,sans-serif`;while((f-=2)>16&&x.measureText(t).width>236);x.fillText(t,128,h>100?78:h/2+3);const T=new T3.CanvasTexture(c);T.colorSpace=T3.SRGBColorSpace;T.anisotropy=4;return[T,h/256]},
+  // take off what I bolted on last time and do it again
+  strip(c){const Q=c.tk;if(!Q)return;for(const m of Q){m.removeFromParent();if(m.own){m.geometry.dispose();if(m.material.map&&m.own>1)m.material.map.dispose();m.material.dispose()}}c.tk=null},
+  put(c,M){if(!c||c.removed||c.dead||!this.can(c))return;M={...this.NEW(),...M};c.mod=M;this.strip(c);const K=c.tk=[],u=c.mt.u,D=c.D;if(M.c!==undefined&&M.c!==null)c.respray(M.c);u.uMo.value.set(M.s,M.f,this.TIN[M.t][2],0);u.uS2.value.set(M.s2);
+    const wh=CARS[D.m].w,st=this.WHL[M.w][2];c.wheels.forEach((q,i)=>{const w=wh[i>>1];q.mesh.geometry=st?wheelGeo(w[3],Math.min(.27,w[4]*.8),(D.rr||.24)+.02,st):wheelGeo(w[3],Math.min(.27,w[4]*.8),D.rr||.24,(D.fam||D.m)==='sport'?'S':D.rim);q.mesh.material=M.r?this.rim(M.r):wheelMat2});
+    c.tilt.position.y=this.SUS[M.h][2];
+    if(M.g){const m=new T3.Mesh(new T3.PlaneGeometry(D.W*2+2.1,D.L*2+1.9),new T3.MeshBasicMaterial({map:this.glowTex(),color:Math.max(0,this.GLO[M.g][2]),transparent:true,opacity:.5,depthWrite:false,blending:T3.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-3}));m.rotation.x=-Math.PI/2;m.position.y=.045;m.renderOrder=2;m.own=1;m.glow=M.g;c.root.add(m);K.push(m);this.lit.add(c)}
+    if(M.x){const h=this.hit(c,0,2.4,-D.L+.3,0,-1,0),y=h?h.p.y-this.SUS[M.h][2]*0:D.hood,z=-D.L+.26,add=(g,x,Y,Z,rx=0,rz=0)=>{const m=new T3.Mesh(g,M.x>2?this.blk():c.mt.body);m.position.set(x,Y,Z);m.rotation.set(rx,0,rz);m.castShadow=true;m.own=0;c.tilt.add(m);K.push(m)};const W=D.W*.86;
+      if(M.x<3){const m=this.blk(),H=M.x>1?.1:.045,g=new T3.BoxGeometry(W*1.8,H,M.x>1?.2:.13),p=g.attributes.position;for(let i=0;i<p.count;i++){if(p.getZ(i)>0&&p.getY(i)>0)p.setY(i,-H/2+.006);if(Math.abs(p.getX(i))>W*.8)p.setZ(i,p.getZ(i)+.05)}g.computeVertexNormals();const q=new T3.Mesh(g,this.col(c));q.position.set(0,y+H/2-.012,z);q.castShadow=true;q.own=1;c.tilt.add(q);K.push(q)}
+      else{add(new T3.BoxGeometry(W*1.95,.022,.27),0,y+.3,z+.02,.13);for(const s of[-1,1]){add(new T3.BoxGeometry(.018,.15,.31),s*W*.98,y+.3,z+.02);add(new T3.BoxGeometry(.028,.31,.11),s*.42,y+.145,z+.04,-.2)}add(new T3.BoxGeometry(W*1.9,.03,.012),0,y+.325,z-.12)}}
+    if(M.p){const[T,k]=this.plate(M.p),mt=new T3.MeshLambertMaterial({map:T,polygonOffset:true,polygonOffsetFactor:-2}),w=k>.4?.33:.5,g=new T3.PlaneGeometry(w,w*k);for(const s of[-1,1]){let b=null;for(const y of s<0?[.72,.8,.64,.88,.56,.48]:[.42,.5,.36,.58]){const h=this.hit(c,0,y,s*(D.L+1.2),0,0,-s);if(h&&(!b||Math.abs(h.p.z)>Math.abs(b.p.z)+.05||Math.abs(h.n.z)>Math.abs(b.n.z)+.12))b=h}if(!b)continue;const m=new T3.Mesh(s<0?g:g.clone(),mt);m.position.set(0,b.p.y,b.p.z+s*.018);m.rotation.y=s<0?Math.PI:0;m.own=s<0?2:1;c.tilt.add(m);K.push(m)}}},
+  blk(){return this.bm||(this.bm=new T3.MeshPhongMaterial({color:0x0e0f11,specular:0x666666,shininess:70}))},col:c=>new T3.MeshPhongMaterial({color:c.mt.u.uPaint.value.clone(),specular:0x555555,shininess:80}),
+  lit:new Set(),
+  show(){const o=!!(G.mode==='ask'&&Deal.v&&Deal.v.tune);if(o||this.on)for(const p of places)if(p.ring)p.ring.visible=!o;this.on=o},
+  step(){const n=.22+.7*ENV.uNight.value;for(const c of this.lit){const m=c.tk&&c.tk.find(q=>q.glow);if(c.removed||c.dead||!m){this.lit.delete(c);if(m)m.visible=false;continue}m.visible=!c.air;m.material.opacity=n;if(m.glow===8)m.material.color.setHSL(G.time*.12%1,1,.55)}},
+  // ------------------------------------------------------------ the menu
+  cost(a,b){const P=(L,k)=>a[k]===b[k]?0:L[b[k]][1];return(a.c!==b.c?250:0)+P(this.FIN,'f')+P(this.STR,'s')+(a.s===b.s&&b.s&&a.s2!==b.s2?90:0)+P(this.TIN,'t')+P(this.WHL,'w')+P(this.RIM,'r')+P(this.GLO,'g')+P(this.SUS,'h')+P(this.WNG,'x')+(a.p!==b.p&&b.p?90:0)},
+  open(c){if(!this.can(c))return toast('They only do cars and trucks here');if(stars())return toast('Not while they\'re looking for you','crime');const a=this.a={...this.NEW(),...(c.mod||{}),c:c.paint},b=this.b={...a};this.c=c;this.tab=0;c.vx=c.vz=0;Deal.v={car:c,x:c.x,y:c.y,z:c.z,h0:c.h+.6,tune:1};const set=(k,v)=>({keep:1,f:()=>{b[k]=v;this.put(c,b)}}),rows=(L,k)=>L.map((q,i)=>({n:q[0],d:typeof q[2]==='string'&&q[2].length>1?q[2]:k==='f'?q[2]:'',r:b[k]===i?'On the car':q[1]?money(q[1]):'',sw:k==='r'||k==='g'?q[2]:undefined,...set(k,i)}));
+    ask(()=>{const sum=this.cost(a,b),T=['Paint','Stripes','Glass','Wheels','Stance','Glow','Plate'];let L=[],pick=null;
+      if(this.tab===0){pick=['Any colour you like',b.c,v=>{b.c=v;this.put(c,b)}];L=[...rows(this.FIN,'f'),...this.PAL.map(([n,v])=>({n,sw:v,r:b.c===v?'On the car':money(250),...set('c',v)}))]}
+      else if(this.tab===1){if(b.s)pick=['Stripe colour',b.s2,v=>{b.s2=v;this.put(c,b)}];L=rows(this.STR,'s')}
+      else if(this.tab===2)L=rows(this.TIN.map(q=>[q[0],q[1]]),'t');
+      else if(this.tab===3)L=[...rows(this.WHL,'w'),...rows(this.RIM,'r').map(q=>({...q,n:`Rims: ${q.n.toLowerCase()}`}))];
+      else if(this.tab===4)L=[...rows(this.SUS.map(q=>[q[0],q[1]]),'h'),...rows(this.WNG,'x').map(q=>({...q,n:q.n==='None'?'No spoiler':q.n+' spoiler'}))];
+      else if(this.tab===5)L=rows(this.GLO,'g');
+      else L=[{n:'Back to normal plates',r:b.p?'':'On the car',...set('p','')}];
+      return{n:'Custom shop',t:sum?`${money(sum)} for what you've picked. Nothing's paid for yet.`:'Pick something. You\'ll see it on the car before you pay.',tabs:T.map((n,i)=>[n,this.tab===i,()=>{this.tab=i;this.top=1}]),tune:1,pick,plate:this.tab===6?[b.p,v=>{b.p=v;this.put(c,b)}]:null,
+        list:[...L,{n:sum?`Pay ${money(sum)}`:'Drive out',d:sum>G.cash?'You can\'t afford all of that':'',r:'',off:sum>G.cash,f:()=>{if(sum){G.cash-=sum;Snd.till();Snd.play('spray',.8);toast(`${carSay(c)[0].toUpperCase()+carSay(c).slice(1)}, just how you like it`,'good')}this.keep(c);save()}}],x:sum?'Put it back how it was':'Leave',leave:()=>{if(sum)this.put(c,a)}}})},
+  keep(c){if(c===Lot.mine&&LF.mycar){LF.mycar.paint=c.paint;LF.mycar.mod={...c.mod}}}};
+
+// the same menu, with swatches, a colour picker, a box for the plate, and it doesn't jump back to the top
+{const d0=drawAsk;drawAsk=function(){const L=$('askList'),y=L.scrollTop;d0();const o=Ask.o;if(!o||!o.tune)return;if(!Tune.top)L.scrollTop=y;Tune.top=0;[...L.children].forEach((b,i)=>{const q=Ask.L[i];if(q&&q.sw>=0){const s=mk('em','tsw');s.style.background=hex(q.sw);b.children[1].prepend(s)}});
+  if(o.pick){const r=mk('label','tpick',o.pick[0]),i=mk('input');i.type='color';i.value=hex(o.pick[1]);i.oninput=()=>o.pick[2](parseInt(i.value.slice(1),16));i.onchange=()=>drawAsk();r.append(i);L.prepend(r)}
+  if(o.plate){const r=mk('label','tpick','Your plate, 8 letters'),i=mk('input');i.maxLength=8;i.value=o.plate[0];i.placeholder='CRIME 1';i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')i.blur()};i.onchange=()=>{o.plate[1](i.value.toUpperCase().replace(/[^A-Z0-9 -]/g,'').trim());drawAsk()};r.append(i);L.prepend(r)}}}
+{const s=document.createElement('style');s.textContent='.tsw{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-2px;box-shadow:0 0 0 1px #fff4}.tpick{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;font-weight:600}.tpick input{width:130px;height:34px;border:0;border-radius:6px;padding:2px 8px;background:#3a3342;color:inherit;font:inherit;text-transform:uppercase}.tpick input[type=color]{padding:2px;cursor:pointer}';document.head.append(s)}
+{const g0=Lot.garage;Lot.garage=function(){const c=G.car;g0.call(this);if(G.mode!=='ask'||!c||!Tune.can(c))return;const m0=Ask.make;Ask.make=()=>{const o=m0();if(o.n==='The garage')o.list.splice(1,0,{n:'Custom shop',d:stars()?'Not while they\'re looking for you':'Paint, stripes, wheels, tint, glow, spoilers, plates',r:'',off:!!stars(),f:()=>Tune.open(c)});return o};drawAsk()};
+const p0=Lot.put;Lot.put=function(M,s,t){const c=p0.call(this,M,s,t);if(c&&M.mod)Tune.put(c,{...M.mod,c:M.paint});return c};
+const k0=Lot.keep;Lot.keep=function(c){const r=k0.call(this,c);if(c.mod&&LF.mycar)LF.mycar.mod={...c.mod};return r};
+const r0=respray;respray=function(){const c=G.car,p=c&&c.paint;r0();if(c&&c.paint!==p){if(c.mod){c.mod.c=c.paint;Tune.put(c,c.mod)}Tune.keep(c)}};
+const f0=Feed.step;Feed.step=function(dt){f0.call(this,dt);Tune.step()}}
+{const d0=draw;draw=function(dt){Tune.show();if(Tune.on)Tune.step();return d0(dt)}}
