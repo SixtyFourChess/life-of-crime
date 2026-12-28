@@ -12,9 +12,10 @@ const Apart={P:[...Array(20)].map(()=>new T3.Vector3()),Q:[...Array(20)].map(()=
         // half way down the forearm
         a.copy(E).lerp(b,.55);h=Math.max(h,this.out(a,P[0],P[2],.152,.76,m),this.out(a,P[2],chest,.156,.76,m));if(h<.012)break;hit=Math.max(hit,h);b.addScaledVector(m,.75)}
       if(hit>.012){const f=cl((hit-.012)/.02,0,1);a.copy(P[S]).lerp(W,.5);const px=E.x-a.x,py=E.y-a.y,pz=E.z-a.z,L=Math.hypot(px,py,pz)||1;reach(p,s,b,f,px/L+s*.35,py/L,pz/L-.1);done=true}}return done},
-  legs(p){const P=this.P,B=p.rig.b;let w=0;for(const[a,b,c,d,r]of[[15,16,18,19,.094],[14,15,17,18,.12]])for(const f of[.35,.7,1]){const x=this.a.copy(P[a]).lerp(P[b],f);this.d.set(0,0,0);w=Math.max(w,this.out(x,P[c],P[d],r,1,this.d));x.copy(P[c]).lerp(P[d],f);this.d.set(0,0,0);w=Math.max(w,this.out(x,P[a],P[b],r,1,this.d))}
-    if(w>.012){const k=Math.min(.2,w*1.25);B[14].quaternion.premultiply(this.rel(p,14,1,k));B[17].quaternion.premultiply(this.rel(p,17,-1,k));return true}},
-  // a turn about the person's own forward line, written in the hips' space
-  rel(p,i,s,a){const q=this.r||(this.r=new T3.Quaternion()),h=this.Q[0];qb.setFromAxisAngle(this.b.set(0,0,1),s*a);return q.copy(h).invert().multiply(qb).multiply(h)},
+  legs(p){const P=this.P,B=p.rig.b,n=this.n0||(this.n0=new T3.Vector3());let w=0;const see=(h,s)=>{if(h>w){w=h;n.copy(this.d).multiplyScalar(s)}};for(const[a,b,c,d,r]of[[15,16,18,19,.094],[14,15,17,18,.12],[15,16,17,18,.11],[14,15,18,19,.11]])for(const f of[.35,.7,1]){const x=this.a.copy(P[a]).lerp(P[b],f);this.d.set(0,0,0);see(this.out(x,P[c],P[d],r,1,this.d),1);x.copy(P[c]).lerp(P[d],f);this.d.set(0,0,0);see(this.out(x,P[a],P[b],r,1,this.d),-1)}
+    // stepping sideways one leg goes in front of the other, so they part whichever way they already lie
+    if(w>.012){n.y=0;const l=n.length()||1;n.x=n.x/l+.3;n.z/=l;n.normalize();const k=Math.min(.2,w*1.25);B[14].quaternion.premultiply(this.rel(p,n,k));B[17].quaternion.premultiply(this.rel(p,n,-k));return true}},
+  // swing a hanging leg toward n, written in the hips' space
+  rel(p,n,a){const q=this.r||(this.r=new T3.Quaternion()),h=this.Q[0];qb.setFromAxisAngle(this.b.set(-n.z,0,n.x),a);return q.copy(h).invert().multiply(qb).multiply(h)},
   fix(p){if(p.rag||p.state==='dead'||p.busy||p.swim||p.crawl)return;this.fk(p);const m=MEL[p.gun],two=m&&(p.act&&p.act.sw!==undefined||p.guardW>.3);if(!two&&!(p.up<1))this.arms(p);if(!(p.sitW>.3)&&!(p.up<1))for(let i=0;i<3&&this.legs(p);i++)this.fk(p)}};
 {const a0=Person.prototype.animate;Person.prototype.animate=function(dt){const r=a0.call(this,dt);if(this===player||!this.far&&Math.abs(this.x-cam.position.x)+Math.abs(this.z-cam.position.z)<26)Apart.fix(this);return r}}

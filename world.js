@@ -1,4 +1,12 @@
 // The city: a grid of blocks on an island. Builds the visuals and answers "what is solid here?"
+// put a mesh's big faces first and the slivers last, so that leaving some off from far away is only a matter of stopping early
+const SLIVER=[.05,.08,.12,.17,.24,.34,.5];
+function bigFirst(g){const P=g.attributes.position.array,st=g.attributes.position.itemSize,I=g.index&&g.index.array,n=(I?I.length:P.length/st)/3|0,h=new Float32Array(n),id=new Uint32Array(n);
+  for(let t=0;t<n;t++){const a=(I?I[t*3]:t*3)*st,b=(I?I[t*3+1]:t*3+1)*st,c=(I?I[t*3+2]:t*3+2)*st,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],wx=ux-vx,wy=uy-vy,wz=uz-vz,
+    A=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx),l=Math.sqrt(Math.max(ux*ux+uy*uy+uz*uz,vx*vx+vy*vy+vz*vz,wx*wx+wy*wy+wz*wz))||1,r=A/l;let k=0;while(k<7&&r>=SLIVER[k])k++;h[t]=k}
+  // eight bins, so no real sorting: count, then place
+  const N=new Uint32Array(9);for(let t=0;t<n;t++)N[7-h[t]+1]++;for(let k=1;k<9;k++)N[k]+=N[k-1];const cut=SLIVER.map((s,k)=>N[7-k]*3),at=N.slice(0,8);for(let t=0;t<n;t++)id[at[7-h[t]]++]=t;
+  const O=P.length/st>65535?new Uint32Array(n*3):new Uint16Array(n*3);for(let i=0;i<n;i++){const t=id[i]*3,o=i*3;O[o]=I?I[t]:t;O[o+1]=I?I[t+1]:t+1;O[o+2]=I?I[t+2]:t+2}g.setIndex(new T3.BufferAttribute(O,1));g.computeBoundingBox();g.cut=cut}
 const N=10, STEP=62, HALF=N*STEP/2, ROAD=7, SLAB=24, SHORE=HALF+42, LANE=2.7*SD, S=5; // S scales the city models to metres
 const lineAt=i=>i*STEP-HALF, blockAt=v=>Math.max(0,Math.min(N-1,Math.floor((v+HALF)/STEP)))|0;
 let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647},pick=a=>a[Math.floor(rnd()*a.length)];
@@ -29,7 +37,7 @@ class Batch{ // glues many small geometries into one mesh
     for(let i=0;i<ix.length;i+=3)if(!keep||keep(P[ix[i]*3+1],P[ix[i+1]*3+1],P[ix[i+2]*3+1]))this.i.push(b+ix[i],b+ix[i+1],b+ix[i+2]);
   }
   mesh(mat){const g=new T3.BufferGeometry(),n=this.p.length/3,big=n>3000;g.setAttribute('position',new T3.Float32BufferAttribute(this.p,3));if(big){const q=new Int8Array(n*4);for(let i=0;i<n;i++)for(let k=0;k<3;k++)q[i*4+k]=Math.round(this.n[i*3+k]*127);g.setAttribute('normal',new T3.BufferAttribute(q,4,true))}else g.setAttribute('normal',new T3.Float32BufferAttribute(this.n,3));
-    if(big&&this.kind==='uv'){g.setAttribute('uv',new T3.BufferAttribute(Uint16Array.from(this.e,v=>Math.round(cl2(v)*65535)),2,true));g.setAttribute('wall',halves(this.w,4))}else{g.setAttribute(this.kind,new T3.Float32BufferAttribute(this.e,this.kind==='uv'?2:3));if(this.kind==='uv')g.setAttribute('wall',new T3.Float32BufferAttribute(this.w,4))}if(this.kind==='uv')g.setAttribute('lit',new T3.Float32BufferAttribute(this.l,1));g.setIndex(this.i);if(big){g.computeBoundingSphere();const drop=function(){this.array=null};for(const k in g.attributes)g.attributes[k].onUpload(drop);g.index.onUpload(drop)}this.p=this.n=this.e=this.i=this.l=this.w=null;const m=new T3.Mesh(g,mat);m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;return m}
+    if(big&&this.kind==='uv'){g.setAttribute('uv',new T3.BufferAttribute(Uint16Array.from(this.e,v=>Math.round(cl2(v)*65535)),2,true));g.setAttribute('wall',halves(this.w,4))}else{g.setAttribute(this.kind,new T3.Float32BufferAttribute(this.e,this.kind==='uv'?2:3));if(this.kind==='uv')g.setAttribute('wall',new T3.Float32BufferAttribute(this.w,4))}if(this.kind==='uv')g.setAttribute('lit',new T3.Float32BufferAttribute(this.l,1));g.setIndex(this.i);if(big){g.computeBoundingSphere();bigFirst(g);const drop=function(){this.array=null};for(const k in g.attributes)g.attributes[k].onUpload(drop);g.index.onUpload(drop)}this.p=this.n=this.e=this.i=this.l=this.w=null;const m=new T3.Mesh(g,mat);m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;return m}
 }
 const tinted={};
 function box(w,h,d,color){const k=[w,h,d,color].join();if(tinted[k])return tinted[k];const g=new T3.BoxGeometry(w,h,d);return tinted[k]=dye(g,color)}
