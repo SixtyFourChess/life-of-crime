@@ -1,12 +1,12 @@
 // Everybody has a body of their own. Age, sex, build and how they live decide how fast they run, how long for, how hard they hit and how much they can take.
 const Phys={
   // you, on the same scale as everyone else: an untrained adult sits around forty
-  me(){const f=Fit.d();return{str:34+f.str*.5+f.box*.12,spd:38+f.spd*.6-Math.max(0,f.fat-35)*.3,sta:36+f.run*.62-Math.max(0,f.fat-35)*.3,tough:36+f.tough*.55+f.str*.08}},
+  me(){const f=Fit.d();return{str:34+f.str*.5+f.box*.12,spd:38+f.spd*.6-Math.max(0,f.fat-35)*.3,sta:36+f.run*.62-Math.max(0,f.fat-35)*.3,tough:36+f.tough*.55+f.str*.08,vit:40+f.vit*.55-Math.max(0,f.fat-35)*.3,age:27}},
   of(p){if(p===player)return this.me();if(p.phy)return p.phy;const L=p.lk&&p.lk[0]||p.look||'x',u=p.rig&&p.rig.mesh.material.u,M=u&&u.uBod2?u.uBod2.value.y:0,F=u&&u.uBod2?u.uBod2.value.z:0,U=Folks.uni,sport=U.sport.includes(L),hard=U.build.includes(L)||U.fire.includes(L)||U.army.includes(L)||U.guard.includes(L);
-    const age=cl(Math.round(sport?22+h01(L+'a')*10:U.biz.includes(L)?32+h01(L+'a')*24:19+Math.pow(h01(L+'a'),1.35)*50)+R(-3,3),18,74),old=Math.max(0,age-44),mid=Math.max(0,age-31),W=p.fem,g=()=>(Math.random()+Math.random()+Math.random()-1.5)*16;
-    const q={age,str:42+(W?-9:6)+M*32+F*7-old*.75+(sport?12:0)+(hard?20:0)+g(),spd:50+(W?-3:2)+M*7-F*27-mid*.62+(sport?26:0)+(hard?7:0)+g(),sta:48+M*6-F*24-old*.7+(sport?32:0)+(hard?12:0)+g(),tough:44+(W?-5:4)+M*20+F*10-old*.6+(sport?8:0)+(hard?16:0)+g()};
-    const k={cop:[62,60,60,60],swat:[82,66,74,85],hunter:[78,72,76,80],guard:[72,58,62,74]}[p.kind];if(k)[q.str,q.spd,q.sta,q.tough]=k.map(v=>v+g()*.6);if(p.team){q.str+=12;q.tough+=10}for(const n of['str','spd','sta','tough'])q[n]=cl(q[n],4,100);q.top=3.1+q.spd*.036;q.wind=q.w0=7+q.sta*.3;
-    p.phy=q;p.fl=q.top;p.quick=Math.max(3.4,q.top);if(p.kind==='civ'&&!p.job)p.hp=Math.min(p.hp,100)*(.66+q.tough*.0072);if(p.sp0&&old)p.sp0*=1-old*.011;return q},
+    const age=cl(Math.round(sport?22+h01(L+'a')*10:U.biz.includes(L)?32+h01(L+'a')*24:19+Math.pow(h01(L+'a'),1.35)*50)+R(-3,3),18,74),old=Math.max(0,age-44),mid=Math.max(0,age-31),W=p.fem,g=()=>(Math.random()+Math.random()+Math.random()-1.5)*8;
+    const q={age,str:43+(W?-10:7)+M*34+F*7-old*.8+(sport?12:0)+(hard?20:0)+g(),spd:53+(W?-5:4)+M*8-F*30-mid*.66+(sport?26:0)+(hard?7:0)+g(),sta:50+(W?1:0)+M*6-F*28-old*.75+(sport?32:0)+(hard?12:0)+g(),tough:44+(W?-5:4)+M*20+F*10-old*.6+(sport?8:0)+(hard?16:0)+g(),vit:52+(W?-2:2)+M*14-F*16-old*.85-(age>62?8:0)+(sport?16:0)+(hard?10:0)+g()};
+    const k={cop:[62,60,60,60],swat:[82,66,74,85],hunter:[78,72,76,80],guard:[72,58,62,74]}[p.kind];if(k){[q.str,q.spd,q.sta,q.tough]=k.map(v=>v+g()*.6);q.vit=Math.max(q.vit,k[3])}if(p.team){q.str+=12;q.tough+=10}for(const n of['str','spd','sta','tough','vit'])q[n]=cl(q[n],4,100);q.top=3.1+q.spd*.036;q.wind=q.w0=7+q.sta*.3;
+    p.phy=q;p.fl=q.top;p.quick=Math.max(3.4,q.top);if(p.kind==='civ'&&!p.job)p.hp=Math.min(p.hp,100)*(.62+q.vit*.0052+q.tough*.0026);if(p.sp0&&old)p.sp0*=1-old*.011;return q},
   word:q=>q.spd<34?'slow':q.spd<62?'average':'fast',
   // how fast they can go right now
   top(p){const q=this.of(p);return q.wind>0?q.top:q.top*.62},
