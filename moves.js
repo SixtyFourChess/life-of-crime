@@ -96,5 +96,7 @@ frisk=p=>Rob.floor(p);
 tieUp=p=>Rob.tie(p);
 // only somebody who's out cold
 tieable=function(){if(G.duty||G.mug)return null;let b=null,r=1.9;for(const p of people)if((p.kind==='civ'&&!p.cap&&!p.clerk||p.team==='crook'&&!p.cuffed)&&p.state!=='dead'&&p.rag&&outCold(p)){const X=p.rag.x[0],d=Math.hypot(X.x-player.x,X.z-player.z);if(d<r){r=d;b=p}}return b};
-{const u0=updatePerson;updatePerson=function(p,dt){const r=u0(p,dt);if(p.cap&&p.cap.lay)Rob.lies(p,dt);return r}}
+// lost a leg: nobody walks or crawls away from that. They lie where they fell, holding it, getting weaker, until it's over
+Rob.bleedOut=function(p,dt){if(!p.rag){if(p.entering||p.x!==p.x)return;p.drop(0,0,0,99,{tone:.35,support:0})}if(!p.rag)return;p.downT=99;p.sit=0;p.bleedT=(p.bleedT||0)+dt;const w=cl(1-p.bleedT/26,0,1),X=p.rag.x,O=p.rag.o,ls=p.lost||{};if(!p.rag.asleep){let a=0,b=1e-4;for(let i=1;i<X.length;i++)if(!ls[i]){const x=X[i].x-X[0].x,z=X[i].z-X[0].z;a+=z*(X[i].x-O[i].x-X[0].x+O[0].x)-x*(X[i].z-O[i].z-X[0].z+O[0].z);b+=x*x+z*z}const k=a/b*.4;for(let i=1;i<X.length;i++)if(!ls[i]){O[i].x+=k*(X[i].z-X[0].z);O[i].z-=k*(X[i].x-X[0].x)}}if((p.wrT=(p.wrT||.4)-dt)<0&&w>.05&&!(p.ko>G.time)){p.wrT=R(1.2,3)+(1-w)*3;if(Math.random()<.34)speak(p,w>.45?'pain':'beg',.9)}};
+{const u0=updatePerson;updatePerson=function(p,dt){const r=u0(p,dt);if(p.noLeg&&p!==player&&p.state!=='dead'&&!p.removed&&p!==G.held&&!(p.cap&&p.cap.seat))Rob.bleedOut(p,dt);if(p.cap&&p.cap.lay)Rob.lies(p,dt);return r}}
 {const t0=untie;untie=function(p){p.cap&&(p.cap.lay=0);if(p.rag){p.rag.bound=0;p.downT=.6}return t0(p)}}

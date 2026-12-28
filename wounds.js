@@ -23,7 +23,7 @@ function suffer(p,dt,d){if(!(p.pain>0)||p.state==='dead')return;p.pain-=dt*.35;c
     const F=W3.subVectors(X[3],X[6]).cross(v4.subVectors(X[1],X[0])).normalize(),up=W4.copy(v4).normalize();T.addScaledVector(F,.09);if(!p.wpins)p.wpins=[[5,V(),0,1],[8,V(),0,1],[10,V(),0,1],[13,V(),0,1]];const P0=r.pins=p.wpins,armL=b>5&&b<10,armR=b>9&&b<14,leg=b>13?b<17?0:1:-1,k=ease(.4,1.1,r.age),t=G.time*2.1+p.fid*2;r.still=Math.min(r.still,.15);
     P0[0][2]=armL?0:.05*k;P0[1][2]=armR?0:.05*k;P0[0][1].copy(T);P0[1][1].copy(T);
     // knees come up and work, the hurt one most of all
-    for(const n of[0,1]){const h=X[n?12:9],q=P0[2+n],c=leg===n?.3+.06*Math.sin(t*1.7):leg>=0?.02+.16*Math.sin(t+n*2.4):.2+.13*Math.sin(t*1.3+n*2.2);q[1].copy(h).addScaledVector(up,-.3+Math.abs(c)*.9).addScaledVector(F,.16+c*.8);q[2]=(leg===n?.04:.022)*k*(p.crawl&&p.legHurt===3?.5:1)}
+    for(const n of[0,1]){const h=X[n?12:9],q=P0[2+n],c=leg===n?.3+.06*Math.sin(t*1.7):leg>=0?.02+.16*Math.sin(t+n*2.4):.2+.13*Math.sin(t*1.3+n*2.2);q[1].copy(h).addScaledVector(up,-.3+Math.abs(c)*.9).addScaledVector(F,.16+c*.8);q[2]=p.lost&&p.lost[n?13:10]?0:(leg===n?.04:.022)*k*(p.crawl&&p.legHurt===3?.5:1)}
     // face down they roll over on to their back; after that it's side to side
     const lay=F.y;if(r.age>.6&&!p.crawl&&lay<-.1&&!(p.rolled>3)){p.rolled=(p.rolled||0)+dt;if(!p.rdir)p.rdir=W3.x*0+(X[3].y>X[6].y?-1:1);r.turn(-p.rdir*4.6,.22,.35)}else{if(lay>0)p.rolled=0,p.rdir=0;if(r.age>.8)r.turn(Math.sin(t*.9)*1.5,.07);p.wri=(p.wri||0)-dt;if(p.wri<0){p.wri=R(.5,1.4);r.kick(2,R(-1.6,1.6),R(.3,1.4),R(-1.6,1.6));r.kick(any([11,14]),R(-1.5,1.5),R(.2,1),R(-1.5,1.5))}}}}
 const W3=new T3.Vector3(),W4=new T3.Vector3();
