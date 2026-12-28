@@ -64,7 +64,7 @@ function downFor2(b,o,out){b.getWorldQuaternion(wQ).invert();out.set(0,-1,0).app
 // a hole or a cut. o: r how far it soaks, run how far it trickles, cut world direction of a slice and its half length, deep, flow how fast it leaks
 const WN=24;
 // their own copy of what they're wearing, so marks can go on it
-function ownSkin(p){let m=p.rig.mesh.material;if(!m.u){m=p.rig.mesh.material=tintMat(FOLK.man[p.look]?p.look:p.lk?p.lk[0]:'m1',{});if(!m.u)return null;setTint(m.u,{})}return m.u}
+function ownSkin(p){let m=p.rig.mesh.material;if(!m.u){m=p.rig.mesh.material=tintMat([p.look,p.lk&&p.lk[0]].find(n=>FOLK.man[n])||(/^w\d/.test(p.lk&&p.lk[0]||'')?'w1':'m1'),{});if(!m.u)return null;setTint(m.u,{})}return m.u}
 // nothing heals over: a new mark takes a free place, and only when all of them are used does it go over the one it's nearly on top of
 function slotFor(u,x,y,z){const n=u.uWn.value;if(n<WN){u.uWn.value=n+1;return n}let b=0,d=9;for(let i=0;i<WN;i++){const v=u.uWd.value[i],e=Math.hypot(v.x-x,v.y-y,v.z-z)+(u.uWa.value[i].w>1?9:0);if(e<d){d=e;b=i}}return b}
 // the mesh was made with the arms hanging lower than the bones' own rest, so go from the bone to where that skin really is on it

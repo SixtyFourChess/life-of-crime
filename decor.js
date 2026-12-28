@@ -18,7 +18,7 @@ function shopLights(c){const{B,g,W,f0,sh}=c,v=sh.v,H=3.35,cy=(a,b,h,col,id,x,y,z
   else{for(const z of[-3.2,-1,1.2,3.4])B(9.6,.18,.15,0x3f2e20,4,0,H-.1,z);for(const x of[-3.2,-1,1.2,3.4])for(const z of[-2.1,.3,2.6]){cy(.05,.06,.14,0x17181b,11,x,H-.08,z);cy(.045,.045,.02,v.tone,10,x,H-.16,z)}}}
 // the things that make a place somebody's own
 function shopTouch(c){const{B,g,W,f0,sh,wall}=c,v=sh.v,r=v.r,H=3.35,cy=(a,b,h,col,id,x,y,z)=>{const[X,Z]=W(x,z);g.geo(new T3.CylinderGeometry(a,b,h,14),col,id,X,f0+y,Z,0)};
-  B(1.7,.014,.9,[0x2a2c2e,0x4a3a2a,0x5a2222][Math.floor(r()*3)],2,0,.036,4.15);if(r()<.55){const w=1.9+r()*.8;B(w,.012,1.5,v.accent,2,-.2,.035,2.1);B(w-.24,.014,1.26,new T3.Color(v.accent).multiplyScalar(.6).getHex(),2,-.2,.0355,2.1);B(w-.4,.016,1.1,v.accent,2,-.2,.036,2.1)}
+  B(1.7,.014,.9,[0x2a2c2e,0x4a3a2a,0x5a2222][Math.floor(r()*3)],2,sh.fr?sh.fr.dx:0,.036,4.15);if(r()<.55){const w=1.9+r()*.8;B(w,.012,1.5,v.accent,2,-.2,.035,2.1);B(w-.24,.014,1.26,new T3.Color(v.accent).multiplyScalar(.6).getHex(),2,-.2,.0355,2.1);B(w-.4,.016,1.1,v.accent,2,-.2,.036,2.1)}
   const plant=(x,z,s)=>{cy(.17*s,.12*s,.34*s,[0xb5623c,0xe4e0d6,0x2c3034][Math.floor(r()*3)],8,x,.17*s,z);for(let i=0;i<11;i++){const a=i*2.4,q=new T3.ConeGeometry(.05*s,.72*s,5);q.translate(0,.36*s,0);q.scale(1.5,1,.35);q.rotateX(.25+(i%4)*.22);const[X,Z]=W(x,z);g.geo(q,[0x2f5a30,0x3f7038,0x4a7f3c][i%3],0,X,f0+.32*s,Z,a)}wall(x-.18,x+.18,z-.18,z+.18,.7)};
   if(r()<.6)plant(-4.45,4.4,1+r()*.5);if(r()<.45)plant(4.45,4.4,.9+r()*.5);
   const t=Math.floor(r()*5);

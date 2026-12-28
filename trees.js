@@ -23,7 +23,7 @@ const Trees=(()=>{let sd=11;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147
     s.fragmentShader='varying float vLeaf;\n'+s.fragmentShader.replace('#include <alphatest_fragment>',`{vec2 q=vMapUv*vec2(textureSize(map,0)),dx=dFdx(q),dy=dFdy(q);float m=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy))));diffuseColor.a*=1.+m*.2;}\n#include <alphatest_fragment>`).replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nif(vLeaf>.5)normal=normalize(vNormal);').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
     if(vLeaf>.5&&vColor.b>vColor.g*1.12){float l=clamp(sqrt(dot(diffuseColor.rgb/max(vColor.rgb,vec3(.05)),vec3(.33))*5.),0.,1.);diffuseColor.rgb=mix(vec3(.55,.2,.28),vec3(.98,.66,.74),l)*(.35+vColor.g*1.1);}
     if(vLeaf>.5){vec3 v=normalize(vWP-cameraPosition);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.1,1.15,.5)*uLc*pow(clamp(dot(v,uL)*.5+.5,0.,1.),5.)*.16*(1.-.8*uNight);}`)};
-  mat.customProgramCacheKey=()=>'gfxtree';
+  mat.customProgramCacheKey=()=>'gfxtree';makeWay(mat);
   const make=()=>({P:[],N:[],U:[],C:[],W:[],I:[],v(p,n,u,c,w){this.P.push(...p);this.N.push(...n);this.U.push(...u);this.C.push(...c);this.W.push(w);return this.P.length/3-1}});
   const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],nor=a=>{const l=Math.hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l]},cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
   const cell={palmBark:[770/S,514/S,1022/S,766/S],bark:[770/S,770/S,1022/S,1022/S],grass:[516/S,516/S,764/S,765/S],leaf:[516/S,4/S,1020/S,508/S],dirt:[600/S,860/S,601/S,861/S]};

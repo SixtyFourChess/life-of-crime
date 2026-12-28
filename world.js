@@ -173,10 +173,15 @@ const roam=[],fronts=[]; // blocks people can walk round, and building fronts th
 const groundY=(x,z)=>{if(x>1500)return x>2200?.19:0;if(z>RZ0&&z<RZ1){const c=Math.abs(x),o=c-SHORE;if(c<HALF+ROAD){const k=bridgeAt(x);if(k>=0)return deckY(z)+(Math.abs(x-lineAt(k))>ROAD?.12:0)}const d=Math.min(z-RZ0,RZ1-z),q=o>0?-.1-Math.min(34,o)*.16:c<HALF+ROAD+6?.15:-.1;return d<4?q:Math.max(Math.min(-3.2,q),q-(d-4)*.5)}
   for(const q of isles)if(q.r?Math.hypot(x-q.x,z-q.z)<q.r:x>q.x0&&x<q.x1&&z>q.z0&&z<q.z1)return q.y;
   if(inSlab(x,z)){const b=blocks[blockAt(x)][blockAt(z)];if(b.hill)return.17+hillY(x,z,b);return Math.abs(x-b.x)<20&&Math.abs(z-b.z)<20?(b.kind==='park'?.185:.17):.15}const o=Math.max(Math.abs(x),Math.abs(z));if(z<-HALF-13||o>SHORE){const e=outBy(x,z);return e>0?-.1-Math.min(34,e)*.16:z<-HALF-13?-.03:-.1}return o>HALF+ROAD+6?-.1:0};
+// shops that are open to the street right now, and which one somebody is standing in
+const ROOMS=[];
+function roomOf(o){let c=null;for(const R of ROOMS){const u=o.x-R.x,v=o.z-R.z;if(u>10||u<-10||v>10||v<-10)continue;const a=(u*R.C-v*R.Q)*R.M,b=u*R.Q+v*R.C,F=R.fr;
+    if(b>=4.7){if(b<F.face+.5&&a>F.u[0]-.02&&a<F.u[1]+.02){if(o.root)o.rm=R;return R}}else if(a<5&&a>-5&&b>-5&&(o.root?o.rm===R:!c||R===shopIn))c=R}
+  if(o.root&&o.rm&&!c)o.rm=null;return c}
 // push a circle out of walls and posts; returns the push normal if it touched
 function pushOut(o,r,posts=true,y=-9){
-  if(o.x>1500)return Cellar.push(o,r);let hit=null;const b=blocks[blockAt(o.x)][blockAt(o.z)];
-  if(Math.abs(o.x-b.x)<SLAB+r+1&&Math.abs(o.z-b.z)<SLAB+r+1){
+  if(o.x>1500)return Cellar.push(o,r);let hit=null;const rm=ROOMS.length&&r<.7&&y<3.3?roomOf(o):null,b=rm?rm.sp:blocks[blockAt(o.x)][blockAt(o.z)];
+  if(rm||Math.abs(o.x-b.x)<SLAB+r+1&&Math.abs(o.z-b.z)<SLAB+r+1){
     for(const q of b.boxes){if(y>q.h-.3||q.y0)continue;const nx=Math.max(q.x0,Math.min(q.x1,o.x)),nz=Math.max(q.z0,Math.min(q.z1,o.z));let dx=o.x-nx,dz=o.z-nz,d=Math.hypot(dx,dz);
       if(d===0){const l=o.x-q.x0,rr=q.x1-o.x,t=o.z-q.z0,bb=q.z1-o.z,m=Math.min(l,rr,t,bb);if(m===l){o.x=q.x0-r;hit={x:-1,z:0}}else if(m===rr){o.x=q.x1+r;hit={x:1,z:0}}else if(m===t){o.z=q.z0-r;hit={x:0,z:-1}}else{o.z=q.z1+r;hit={x:0,z:1}}}
       else if(d<r){dx/=d;dz/=d;o.x=nx+dx*r;o.z=nz+dz*r;hit={x:dx,z:dz}}}
@@ -189,15 +194,17 @@ function pushOut(o,r,posts=true,y=-9){
 }
 // same, but in 3D: small things can also come to rest on top of a bench, a bin or a low wall
 // top of whatever low thing (bench, bin, wall, fountain) is at a spot, or -9
-function propTop(x,z,pad=.12){if(x>1500)return -9;let t=-9;const b=blocks[blockAt(x)][blockAt(z)];for(const q of b.boxes)if(q.h<2.3&&x>q.x0-pad&&x<q.x1+pad&&z>q.z0-pad&&z<q.z1+pad)t=Math.max(t,q.h);for(const q of b.posts)if(q.h<2.3&&q.v>.2&&Math.hypot(x-q.x,z-q.z)<q.v+pad)t=Math.max(t,q.h);return t}
-function pushOut3(o,r){if(o.x>1500)return Cellar.push3(o,r);let hit=null;const b=blocks[blockAt(o.x)][blockAt(o.z)];
-  if(Math.abs(o.x-b.x)<SLAB+r+1&&Math.abs(o.z-b.z)<SLAB+r+1){for(const q of b.boxes){if(q.y0&&o.y<q.y0-r||o.y>=q.h+r||o.x<q.x0-r||o.x>q.x1+r||o.z<q.z0-r||o.z>q.z1+r)continue;if(q.y0&&o.y<q.y0+.3){o.y=q.y0-r;hit={x:0,y:-1,z:0};continue}const l=o.x-q.x0+r,e=q.x1+r-o.x,t=o.z-q.z0+r,u=q.z1+r-o.z,y=q.h+r-o.y,m=Math.min(l,e,t,u,y);if(m===y){o.y=q.h+r;hit={x:0,y:1,z:0}}else if(m===l){o.x=q.x0-r;hit={x:-1,y:0,z:0}}else if(m===e){o.x=q.x1+r;hit={x:1,y:0,z:0}}else if(m===t){o.z=q.z0-r;hit={x:0,y:0,z:-1}}else{o.z=q.z1+r;hit={x:0,y:0,z:1}}}
+function propTop(x,z,pad=.12){if(x>1500)return -9;let t=-9;const rm=ROOMS.length?roomOf({x,z}):null,b=rm?rm.sp:blocks[blockAt(x)][blockAt(z)];for(const q of b.boxes)if(q.h<2.3&&x>q.x0-pad&&x<q.x1+pad&&z>q.z0-pad&&z<q.z1+pad)t=Math.max(t,q.h);for(const q of b.posts)if(q.h<2.3&&q.v>.2&&Math.hypot(x-q.x,z-q.z)<q.v+pad)t=Math.max(t,q.h);return t}
+function pushOut3(o,r){if(o.x>1500)return Cellar.push3(o,r);let hit=null;const rm=ROOMS.length&&o.y<3.5?roomOf(o):null,b=rm?rm.sp:blocks[blockAt(o.x)][blockAt(o.z)];
+  if(rm||Math.abs(o.x-b.x)<SLAB+r+1&&Math.abs(o.z-b.z)<SLAB+r+1){for(const q of b.boxes){if(q.y0&&o.y<q.y0-r||o.y>=q.h+r||o.x<q.x0-r||o.x>q.x1+r||o.z<q.z0-r||o.z>q.z1+r)continue;if(q.y0&&o.y<q.y0+.3){o.y=q.y0-r;hit={x:0,y:-1,z:0};continue}const l=o.x-q.x0+r,e=q.x1+r-o.x,t=o.z-q.z0+r,u=q.z1+r-o.z,y=q.h+r-o.y,m=Math.min(l,e,t,u,y);if(m===y){o.y=q.h+r;hit={x:0,y:1,z:0}}else if(m===l){o.x=q.x0-r;hit={x:-1,y:0,z:0}}else if(m===e){o.x=q.x1+r;hit={x:1,y:0,z:0}}else if(m===t){o.z=q.z0-r;hit={x:0,y:0,z:-1}}else{o.z=q.z1+r;hit={x:0,y:0,z:1}}}
     for(const q of b.posts){if(o.y>q.h+r)continue;const dx=o.x-q.x,dz=o.z-q.z,m=q.v+r;if(dx>m||dx<-m||dz>m||dz<-m)continue;const d=Math.hypot(dx,dz)||.01;if(d<m){if(q.v>1&&o.y>q.h-.1){o.y=q.h+r;hit={x:0,y:1,z:0};continue}o.x=q.x+dx/d*m;o.z=q.z+dz/d*m;hit={x:dx/d,y:0,z:dz/d}}}}
   const L=SEA-r;if(Math.abs(o.x)>L){hit={x:-Math.sign(o.x),y:0,z:0};o.x=Math.sign(o.x)*L}if(o.z>L){hit={x:0,y:0,z:-1};o.z=L}else if(o.z<-L-AIR){hit={x:0,y:0,z:1};o.z=-L-AIR}return hit}
 function slab(ox,oy,oz,dx,dy,dz,x0,y0,z0,x1,y1,z1){let a=0,b=1e9;for(const[o,d,l,h]of[[ox,dx,x0,x1],[oy,dy,y0,y1],[oz,dz,z0,z1]]){if(Math.abs(d)<1e-7){if(o<l||o>h)return Infinity;continue}let p=(l-o)/d,q=(h-o)/d;if(p>q)[p,q]=[q,p];a=Math.max(a,p);b=Math.min(b,q);if(a>b)return Infinity}return a}
 // distance along a ray to the first wall or the ground
-function rayWorld(o,d,max=200,posts=false){if(o.x>1500)return Cellar.ray(o,d,max);let t=d.y<-1e-4?(.02-o.y)/d.y:Infinity;t=Math.min(t,max);const ex=o.x+d.x*t,ez=o.z+d.z*t,i0=blockAt(Math.min(o.x,ex)),i1=blockAt(Math.max(o.x,ex)),j0=blockAt(Math.min(o.z,ez)),j1=blockAt(Math.max(o.z,ez));
-  for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const b=blocks[i][j];if(slab(o.x,o.y,o.z,d.x,d.y,d.z,b.x-24,0,b.z-24,b.x+24,90,b.z+24)>t)continue;for(const q of b.boxes){if(q.g===2)continue;const k=slab(o.x,o.y,o.z,d.x,d.y,d.z,q.x0,q.y0||0,q.z0,q.x1,q.h,q.z1);if(k<t)t=k}if(posts)for(const q of b.posts){const x=o.x-q.x,z=o.z-q.z,A=d.x*d.x+d.z*d.z,B=x*d.x+z*d.z,D=B*B-A*(x*x+z*z-q.v*q.v);if(D<0||A<1e-9)continue;const k=(-B-Math.sqrt(D))/A;if(k>0&&k<t&&o.y+d.y*k<q.h)t=k}}
+function rayWorld(o,d,max=200,posts=false){if(o.x>1500)return Cellar.ray(o,d,max);let t=d.y<-1e-4?(.02-o.y)/d.y:Infinity;t=Math.min(t,max);const ex=o.x+d.x*t,ez=o.z+d.z*t,i0=blockAt(Math.min(o.x,ex)),i1=blockAt(Math.max(o.x,ex)),j0=blockAt(Math.min(o.z,ez)),j1=blockAt(Math.max(o.z,ez));let RT=null;
+  // a line that starts inside a shop, or goes in through its door or window, meets what's in there and not the building round it
+  for(const R of ROOMS)if(R.thru(o,d,t)){(RT=RT||[]).push(R);for(const q of R.sp.boxes){if(q.g===2)continue;const k=slab(o.x,o.y,o.z,d.x,d.y,d.z,q.x0,q.y0||0,q.z0,q.x1,q.h,q.z1);if(k<t)t=k}}
+  for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const b=blocks[i][j];if(slab(o.x,o.y,o.z,d.x,d.y,d.z,b.x-24,0,b.z-24,b.x+24,90,b.z+24)>t)continue;for(const q of b.boxes){if(q.g===2||RT&&RT.some(R=>R.hosts.has(q)))continue;const k=slab(o.x,o.y,o.z,d.x,d.y,d.z,q.x0,q.y0||0,q.z0,q.x1,q.h,q.z1);if(k<t)t=k}if(posts)for(const q of b.posts){const x=o.x-q.x,z=o.z-q.z,A=d.x*d.x+d.z*d.z,B=x*d.x+z*d.z,D=B*B-A*(x*x+z*z-q.v*q.v);if(D<0||A<1e-9)continue;const k=(-B-Math.sqrt(D))/A;if(k>0&&k<t&&o.y+d.y*k<q.h)t=k}}
   if(Math.min(o.z,ez)<-HALF||Math.max(o.z,ez)>SHORE)for(const q of outer){const k=slab(o.x,o.y,o.z,d.x,d.y,d.z,q.x0,q.y0||0,q.z0,q.x1,q.h,q.z1);if(k<t)t=k}
   return t}
 function clear(a,b,ya=1.4,yb=1.4){const dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz);if(l<.5)return true;const dy=yb-ya,m=Math.hypot(l,dy);return rayWorld({x:a.x,y:ya,z:a.z},{x:dx/m,y:dy/m,z:dz/m},m)>=m-.4}

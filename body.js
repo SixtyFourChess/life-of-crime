@@ -9,7 +9,7 @@ function norm(P){for(let i=0;i<80;i+=4){const l=Math.hypot(P[i],P[i+1],P[i+2],P[
 // lays a clip over the current pose with a strength of 0 to 1
 function overlay(P,name,t,w,mask){if(w<=.001)return;for(let i=0;i<20;i++){const k=1-w*(mask?mask[i]:1);for(let j=0;j<4;j++)P[i*4+j]*=k}if(!mask)for(let k=80;k<83;k++)P[k]*=1-w;sample(P,name,t,w,mask);norm(P)}
 
-// ---------------------------------------------------------------- ragdoll: 19 weighted points, sticks between them, and joint limits
+// ---------------------------------------------------------------- ragdoll: 20 weighted points, sticks between them, and joint limits
 // 0 pelvis 1 neck 2 head | 3-5 left arm 6-8 right arm | 9-11 left leg 12-14 right leg | 15,16 toes | 17,18 fingertips
 const NP=20,RB=[0,4,5,7,8,9,11,12,13,14,15,16,17,18,19,16,19,9,13,2],RR=[.138,.1,.118,.1,.058,.055,.1,.058,.055,.125,.078,.075,.125,.078,.075,.045,.045,.05,.05,.13];
 const OFF={2:[0,.115,.03],15:[0,-.06,.16],16:[0,-.06,.16],17:[.15,-.01,.02],18:[-.15,-.01,.02]};
@@ -19,13 +19,16 @@ const STICKS=[[0,19,1],[19,1,1],[0,9,1],[0,12,1],[9,12,1],[19,9,.9],[19,12,.9],[
 // closest and furthest two points may get: keeps limbs out of the body and joints from folding flat
 const RANGE=[[10,13,.15,9],[11,14,.12,9],[15,16,.09,9],[5,0,.19,9],[8,0,.19,9],[4,0,.24,9],[7,0,.24,9],[5,8,.1,9],[5,1,.2,9],[8,1,.2,9],[9,11,.34,9],[12,14,.34,9],[3,5,.22,9],[6,8,.22,9],[10,1,.36,9],[13,1,.36,9],[5,2,.19,9],[8,2,.19,9],[10,15,.4,.6],[13,16,.4,.6],[4,17,.3,9],[7,18,.3,9],[17,0,.17,9],[18,0,.17,9]];
 const LINK=[[1,3],[3,4],[4,5],[5,17],[1,6],[6,7],[7,8],[8,18],[0,9],[9,10],[10,11],[11,15],[0,12],[12,13],[13,14],[14,16],[1,2],[0,19],[19,1]],WAIST=[[3,9,.56,1.17],[6,12,.56,1.17],[3,12,.68,1.16],[6,9,.68,1.16],[0,1,.7,1.02]];
+// how thick each part is, so one can't pass through another: thighs, shins, feet, then forearms and hands, then the trunk
+const BONE=[[9,10,.078],[10,11,.06],[11,15,.045],[12,13,.078],[13,14,.06],[14,16,.045],[4,5,.042],[5,17,.034],[7,8,.042],[8,18,.034],[0,19,.125],[19,1,.12]],
+  LEGS=[[0,3],[0,4],[0,5],[1,3],[1,4],[1,5],[2,3],[2,4],[2,5]],ARMS=[6,7,8,9].flatMap(a=>[0,1,3,4,10,11].map(b=>[a,b])).concat([[6,8],[6,9],[7,8],[7,9]]);
 const v1=new T3.Vector3(),v2=new T3.Vector3(),v3=new T3.Vector3(),v4=new T3.Vector3(),v5=new T3.Vector3(),m4=new T3.Matrix4(),q1=new T3.Quaternion(),q2=new T3.Quaternion(),q3=new T3.Quaternion(),qa=new T3.Quaternion(),qb=new T3.Quaternion(),ea=new T3.Euler();
 const PX=new T3.Vector3(),PY=new T3.Vector3(),PZ=new T3.Vector3(),CX=new T3.Vector3(),CY=new T3.Vector3(),CZ=new T3.Vector3();
 function axes(l,r,lo,hi,X,Y,Z){Y.subVectors(hi,lo).normalize();X.subVectors(l,r);X.addScaledVector(Y,-X.dot(Y)).normalize();Z.crossVectors(X,Y)}
 const HZ=120,DT=1/HZ;
 class Ragdoll{
   // style: tone = how long the muscles hold on, support = how long the legs still carry weight, brace = throw the hands out
-  constructor(p,vx,vy,vz,style={}){const g=p.rig,b=g.rest;this.p=p;p.root.updateMatrixWorld(true);this.x=[];this.o=[];this.still=0;this.age=0;this.acc=0;this.dust=6;
+  constructor(p,vx,vy,vz,style={}){const g=p.rig,b=g.rest;this.p=p;this.near=null;p.root.updateMatrixWorld(true);this.x=[];this.o=[];this.still=0;this.age=0;this.acc=0;this.dust=6;
     const rp=i=>{const r=b[RB[i]],o=OFF[i];return o?[r[0]+o[0],r[1]+o[1],r[2]+o[2]]:r};
     for(let i=0;i<NP;i++){const o=OFF[i]||[0,0,0],w=g.b[RB[i]].localToWorld(new T3.Vector3(...o));this.x.push(w);this.o.push(w.clone().sub(v1.set(vx,vy,vz).multiplyScalar(DT)))}
     const far=(a,c)=>Math.hypot(...rp(a).map((v,k)=>v-rp(c)[k]));this.L=STICKS.map(([a,c])=>far(a,c));this.rg=[...RANGE,...WAIST.map(([a,c,lo,hi])=>[a,c,lo*far(a,c),hi*far(a,c)])];this.pv=this.x.map(q=>q.clone());this.vw=this.x.map(q=>q.clone());
@@ -56,7 +59,10 @@ class Ragdoll{
   turn(w,mix,up=0){const X=this.x,O=this.o,a=v1.subVectors(X[1],X[0]).normalize();for(let i=0;i<NP;i++){const x=X[i],o=O[i],rx=x.x-X[0].x,ry=x.y-X[0].y,rz=x.z-X[0].z,vx=(a.y*rz-a.z*ry)*w,vy=(a.z*rx-a.x*rz)*w+up,vz=(a.x*ry-a.y*rx)*w;o.x+=((x.x-vx*DT)-o.x)*mix;o.y+=((x.y-vy*DT)-o.y)*mix*(vy>0?1:.4);o.z+=((x.z-vz*DT)-o.z)*mix}this.wake()}
   wake(){this.still=0;this.asleep=this.set=false}
   nearest(pt){let b=0,d=9;for(let i=0;i<15;i++){const e=this.x[i].distanceTo(pt);if(e<d){d=e;b=i}}return b}
-  step(dt){if(this.asleep)return;this.age+=dt;this.acc=Math.min(this.acc+dt,.07);while(this.acc>=DT){this.acc-=DT;for(let i=0;i<NP;i++)this.pv[i].copy(this.x[i]);this.sub()}}
+  step(dt){if(this.asleep)return;this.age+=dt;
+    // somebody else lying right here? Then you land on them, not in them
+    this.near=null;const h=this.x[0];for(const q of people){const T=q.rag;if(!T||T===this||q.removed||!T.x)continue;const e=T.x[0];if(Math.abs(e.x-h.x)<1.9&&Math.abs(e.z-h.z)<1.9&&Math.abs(e.y-h.y)<1.5)(this.near=this.near||[]).push(T);if(this.near&&this.near.length>2)break}if(player.rag&&player.rag!==this){const e=player.rag.x[0];if(Math.hypot(e.x-h.x,e.z-h.z)<1.9)(this.near=this.near||[]).push(player.rag)}
+    this.acc=Math.min(this.acc+dt,.07);while(this.acc>=DT){this.acc-=DT;for(let i=0;i<NP;i++)this.pv[i].copy(this.x[i]);this.sub()}}
   shove(i,dx,dy,dz){const x=this.x[i],o=this.o[i];x.x+=dx;x.y+=dy;x.z+=dz;o.x+=dx*.8;o.y+=dy*.8;o.z+=dz*.8;this.asleep=this.set=false;this.still=Math.min(this.still,.3)}
   sub(){const X=this.x,O=this.o;let mv=0;
     this.tone=Math.max(0,this.tone-DT);this.sup=Math.max(0,this.sup-DT);const grounded=X[11].y-groundY(X[11].x,X[11].z)<.16||X[14].y-groundY(X[14].x,X[14].z)<.16,hold=grounded&&this.sup0?this.sup/this.sup0*.72:0;
@@ -90,10 +96,20 @@ class Ragdoll{
         m=(alive?.02:.006)*l;v2.copy(PY).addScaledVector(PZ,.12).normalize().multiplyScalar(l).sub(v1).multiplyScalar(m/l);push(1,19,v2.x,v2.y,v2.z)}
       // neck
       {v1.subVectors(X[2],X[1]);const l=v1.length()||1,c=v1.dot(CY)/l;if(c<.7){v2.copy(CY).multiplyScalar(l*.8).addScaledVector(v1,.6/Math.max(.3,1)).normalize().multiplyScalar(l).sub(v1).multiplyScalar(.35);push(2,1,v2.x,v2.y,v2.z)}}
+      // legs against legs every time, arms against everything once per step
+      for(const[a,b]of LEGS)this.part(BONE[a],BONE[b],1);if(n===3)for(const[a,b]of ARMS)this.part(BONE[a],BONE[b],.8);
+      if(n===3&&this.near)for(const T of this.near)for(const A of BONE)for(const B of BONE)this.part(A,B,.35,T);
       for(let i=0;i<NP;i++)this.land(i,n===4)}
     if(mv<.0024)this.still+=DT;else this.still=0;
     if(this.p.state==='dead'){if(this.twitch>0&&this.still>.25&&Math.random()<DT*2.2){this.twitch--;const i=any([5,8,11,14,2,4,7]);this.kick(i,R(-.7,.7),R(.5,1.3),R(-.7,.7));this.still=.05}else if(this.still>.7&&this.age>1.6)this.asleep=true}
     else if(!this.gath&&this.still>.2&&Math.random()<DT*1.6)this.kick(any([10,13,2,4,7]),R(-.25,.25),R(.12,.4),R(-.25,.25))} // still alive: squirm
+  // two limbs that are closer than they are thick get pushed apart where they touch
+  part(A,B,k,T=this){const X=this.x,O=this.o,ls=this.p.lost,lt=T.p.lost,a=A[0],b=A[1],c=B[0],d=B[1],R0=A[2]+B[2];if(ls&&(ls[a]||ls[b])||lt&&(lt[c]||lt[d]))return;const p=X[a],q=X[b],r=T.x[c],s=T.x[d];
+    const ux=q.x-p.x,uy=q.y-p.y,uz=q.z-p.z,vx=s.x-r.x,vy=s.y-r.y,vz=s.z-r.z,wx=p.x-r.x,wy=p.y-r.y,wz=p.z-r.z,uu=ux*ux+uy*uy+uz*uz+1e-9,vv=vx*vx+vy*vy+vz*vz+1e-9;
+    {const mx=wx+(ux-vx)*.5,my=wy+(uy-vy)*.5,mz=wz+(uz-vz)*.5,m=R0+(Math.sqrt(uu)+Math.sqrt(vv))*.5;if(mx*mx+my*my+mz*mz>m*m)return}
+    const uv=ux*vx+uy*vy+uz*vz,uw=ux*wx+uy*wy+uz*wz,vw=vx*wx+vy*wy+vz*wz,D=uu*vv-uv*uv;let t=D>1e-7?cl((uv*vw-vv*uw)/D,0,1):.5,e=(uv*t+vw)/vv;if(e<0){e=0;t=cl(-uw/uu,0,1)}else if(e>1){e=1;t=cl((uv-uw)/uu,0,1)}
+    let nx=wx+ux*t-vx*e,ny=wy+uy*t-vy*e,nz=wz+uz*t-vz*e,l=Math.hypot(nx,ny,nz);if(l>=R0)return;if(l<.004){nx=uy*vz-uz*vy;ny=uz*vx-ux*vz;nz=ux*vy-uy*vx;l=Math.hypot(nx,ny,nz);if(l<1e-5){nx=0;ny=l=1;nz=0}if(ny<0){nx=-nx;ny=-ny;nz=-nz}nx/=l;ny/=l;nz/=l;l=0}else{nx/=l;ny/=l;nz/=l}
+    const W=[IM[a]*(1-t),IM[b]*t,IM[c]*(1-e),IM[d]*e],S=W[0]*(1-t)+W[1]*t+W[2]*(1-e)+W[3]*e,m=(R0-l)*k/(S||1);if(T!==this&&R0-l>.012&&T.asleep){T.asleep=T.set=false;T.still=.4}let i=0;for(const j of[a,b,c,d]){const g=m*W[i]*(i<2?1:-1),x=(i<2?X:T.x)[j],o=(i<2?O:T.o)[j];i++;x.x+=nx*g;x.y+=ny*g;x.z+=nz*g;o.x+=nx*g*.75;o.y+=ny*g*.75;o.z+=nz*g*.75}}
   // how far the shoulders have turned against the hips, about the line of the back. More than this and something would have to break
   spine(lim=.42){const X=this.x,O=this.o,a=v4.subVectors(X[1],X[0]).normalize(),p=v1.subVectors(X[9],X[12]),c=v2.subVectors(X[3],X[6]);p.addScaledVector(a,-p.dot(a));c.addScaledVector(a,-c.dot(a));const lp=p.length(),lc=c.length();if(lp<.02||lc<.05)return;const t=Math.atan2(v3.crossVectors(p,c).dot(a),p.dot(c)),ex=Math.abs(t)-lim;
     if(ex>0){const w=Math.sign(t)*Math.min(ex,.5)*.5;for(const[i,j,s]of[[9,12,.62],[3,6,-.38]]){const mx=(X[i].x+X[j].x)/2,my=(X[i].y+X[j].y)/2,mz=(X[i].z+X[j].z)/2,q=w*s;for(const k of[i,j]){const x=X[k],o=O[k],rx=x.x-mx,ry=x.y-my,rz=x.z-mz,dx=(a.y*rz-a.z*ry)*q,dy=(a.z*rx-a.x*rz)*q,dz=(a.x*ry-a.y*rx)*q;x.x+=dx;x.y+=dy;x.z+=dz;o.x+=dx*.35;o.y+=dy*.35;o.z+=dz*.35}}}
