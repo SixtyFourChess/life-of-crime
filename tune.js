@@ -56,7 +56,7 @@ const p0=Lot.put;Lot.put=function(M,s,t){const c=p0.call(this,M,s,t);if(c&&M.mod
 const k0=Lot.keep;Lot.keep=function(c){const r=k0.call(this,c);if(c.mod&&LF.mycar)LF.mycar.mod={...c.mod};return r};
 const r0=respray;respray=function(){const c=G.car,p=c&&c.paint;r0();if(c&&c.paint!==p){if(c.mod){c.mod.c=c.paint;Tune.put(c,c.mod)}Tune.keep(c)}};
 const f0=Feed.step;Feed.step=function(dt){f0.call(this,dt);Tune.step()}}
-{const d0=draw;draw=function(dt){Tune.show();if(Tune.on)Tune.step();return d0(dt)}}
+{const d0=draw;draw=function(dt){Tune.show();Bikes.racks();if(Tune.on)Tune.step();return d0(dt)}}
 
 // The gunsmith at the back of the black market. A finish belongs to the weapon and stays on it: LF.skin['Rifle']=3
 const Skin={on:0,M:{},

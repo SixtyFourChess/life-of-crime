@@ -37,7 +37,7 @@ const Keep={T:null,
   // ordinary clothes only: a builder in a helmet shouldn't be selling dresses
   plain(){const U=typeof Folks!=='undefined'?Folks.uni:{},no=new Set(['build','garden','fire','army','sport','pilot','guard','doctor','nurse','medic','chef'].flatMap(k=>U[k]||[])).add('worker'),L=CIVS.filter(n=>!no.has(n));return L.length?L:CIVS},
   face(key,type,gen=0){const h=h01(key+'f'+gen),U=typeof Folks!=='undefined'?Folks.uni:{};if(type==='food'&&U.chef&&U.chef.length&&h01(key+'c'+gen)<.4)return U.chef[Math.floor(h*U.chef.length)];const L=this.PL||(this.PL=this.plain());return L[Math.floor(h*997)%L.length]},
-  meet(s,p){if(s.type==='law')return;const r=this.rec(s),h=h01(this.key(s)+r.gen),T=Object.keys(TEMPER);if(!r.nm){const L=(FOLKN[LANDID]||[]).slice(p.fem?4:0,p.fem?8:4).filter(n=>n!==r.was);r.nm=L.length?any(L):nameOf(p)}p.nm=r.nm;p.temper=T[Math.floor(h*97)%T.length];p.yrs=1+Math.floor(h01(this.key(s)+'y'+r.gen)*28);p.keep=s},
+  meet(s,p){if(s.type==='law')return;const r=this.rec(s),h=h01(this.key(s)+r.gen),T=Object.keys(TEMPER);if(!r.nm){r.nm=nameOf({fem:p.fem});if(r.nm===r.was)r.nm=nameOf({fem:p.fem})}p.nm=r.nm;p.temper=T[Math.floor(h*97)%T.length];p.yrs=1+Math.floor(h01(this.key(s)+'y'+r.gen)*28);p.keep=s},
   name(c,s){if(!c.keep)this.meet(s,c);return c.nm},
   lost(s){const r=this.rec(s);Object.assign(r,{was:r.nm,lk:null,nm:null,gen:r.gen+1,f:0,owe:0,q:0,dead:(r.dead||0)+1})},
   say(L){const k=L.filter(t=>G.swear||!RUDE.test(t));return any(k.length?k:L)},

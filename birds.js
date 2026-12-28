@@ -41,8 +41,8 @@ stepBirds=function(dt){const o=pos(),Q=Birds,{B,flocks,M}=Q,night=ENV.uNight.val
       const r=Math.random(),kind=shore(x,z)&&r<.6?'gull':park&&r<.3||r<.14?'sparrow':r>.9?'crow':'pigeon',n=kind==='crow'?2:kind==='gull'?3:6;f.x=x;f.z=z;f.on=true;f.k=kind;let c=0;for(const q of B)if(q.f===i){q.off=c++>=n;q.k=KINDS[kind]();paint(Q,q);q.x=x+R(-1.8,1.8);q.z=z+R(-1.8,1.8);q.y=groundY(q.x,q.z);q.fly=0;q.h=R(6.3);q.t=R(2);q.land=0}break}});
   flocks.forEach((f,i)=>{if(!f.on||f.up)return;const sp=G.car?G.car.speed:Math.abs(player.sp);let hit=dist(f,o)<(G.car?9:player.sneak?2:sp>5?6.5:f.k==='sparrow'?4.4:3.2);if(!hit&&G.time-(G.bang||-9)<.3&&dist(f,o)<45)hit=true;if(!hit)for(const c of cars)if(c.speed>3&&dist(c,f)<5){hit=true;break}
     if(hit){f.on=false;Snd.flutter(Snd.near(dist(f,o),40));const a=Math.atan2(f.x-o.x,f.z-o.z);for(const q of B)if(q.f===i&&!q.fly){q.fly=.001;q.wait=R(0,.22);const h=a+R(-.6,.6),v=R(5,8);q.vx=Math.sin(h)*v;q.vz=Math.cos(h)*v;q.vy=R(3.4,5.2);q.turn=R(-.5,.5);q.h=h}}});
-  const cx=cam.position.x,cz=cam.position.z;
-  for(let i=0;i<B.length;i++){const b=B[i],k=b.k;if(b.off||!flocks[b.f].on&&!b.fly||G.mode==='title'&&0){if(!b.hid){b.hid=1;for(const n in M)if(n!=='leg')M[n].setMatrixAt(i,bZ);M.leg.setMatrixAt(i*2,bZ);M.leg.setMatrixAt(i*2+1,bZ)}continue}b.hid=0;
+  const cx=cam.position.x,cz=cam.position.z;let aB=0,aN=0,aF=0,aG=0;
+  for(let i=0;i<B.length;i++){const b=B[i],k=b.k;if(b.off||!flocks[b.f].on&&!b.fly||G.mode==='title'&&0){if(!b.hid){b.hid=1;for(const n in M)if(n!=='leg')M[n].setMatrixAt(i,bZ);M.leg.setMatrixAt(i*2,bZ);M.leg.setMatrixAt(i*2+1,bZ)}continue}b.hid=0;aB=1;
     let peck=b.pk||0,flap=0,air=0,roll=0,lift=0,bob=0,stride=0;
     if(b.fly&&(b.wait||0)>0){b.wait-=dt;peck=0}
     else if(b.fly){b.fly+=dt;air=1;const e=b.fly;
@@ -61,9 +61,9 @@ stepBirds=function(dt){const o=pos(),Q=Birds,{B,flocks,M}=Q,night=ENV.uNight.val
     A.multiply(B1.makeTranslation(0,-.085,0));M.body.setMatrixAt(i,A);
     const look=air||b.go||peck>.1?0:Math.sin(G.time*.9+b.ph)*Math.sin(G.time*.37+b.ph*2)>.35?.8*Math.sign(Math.sin(b.ph*9)):0;b.lk=damp(b.lk||0,look,18,dt);
     // neck and head go down together when it pecks, and reach forward in the air
-    B1.multiplyMatrices(A,local(0,.15,.075,peck*1.05+b.air*.75,b.lk*.3,0));B1.multiply(C1.makeTranslation(0,-.15,-.075+bob*.6));M.neck.setMatrixAt(i,B1);B1.multiply(local(0,.192,.106,peck*.35-b.air*.7-pit*(air?1:0)*.5,b.lk,0));B1.multiply(C1.makeTranslation(0,-.192,-.106+bob*.5));M.head.setMatrixAt(i,B1);M.bill.setMatrixAt(i,near?B1:bZ);
+    B1.multiplyMatrices(A,local(0,.15,.075,peck*1.05+b.air*.75,b.lk*.3,0));B1.multiply(C1.makeTranslation(0,-.15,-.075+bob*.6));M.neck.setMatrixAt(i,B1);B1.multiply(local(0,.192,.106,peck*.35-b.air*.7-pit*(air?1:0)*.5,b.lk,0));B1.multiply(C1.makeTranslation(0,-.192,-.106+bob*.5));M.head.setMatrixAt(i,B1);M.bill.setMatrixAt(i,near?B1:bZ);if(near)aN=1;if(air)aF=1;else aG=1;
     if(air){M.fl.setMatrixAt(i,bZ);M.fr.setMatrixAt(i,bZ);const f2=lerp(Math.sin((b.fp||0)-.9)*.75-.12,-.06,b.gl||0);for(const s of[1,-1]){B1.multiplyMatrices(A,local(s*.035,.15,.02,0,0,s*flap));M[s>0?'al':'ar'].setMatrixAt(i,B1);B1.multiply(local(s*.14,-.006,0,0,s*.12,s*f2));M[s>0?'hl':'hr'].setMatrixAt(i,B1)}}
     else{for(const n of['al','ar','hl','hr'])M[n].setMatrixAt(i,bZ);M.fl.setMatrixAt(i,A);M.fr.setMatrixAt(i,A)}
     // legs hang straight down from the hips whatever the body is doing
     for(const s of[0,1]){if(!near){M.leg.setMatrixAt(i*2+s,bZ);continue}const w=s?1:-1,sw=stride*w;if(air){B1.multiplyMatrices(A,local(w*.02,.09,-.02,1.25,0,0))}else{q0.setFromEuler(E.set(-sw*.55,b.h,0,'YXZ'));B1.compose(p0.set(b.x+Math.cos(b.h)*w*.021*sc,b.y+.083*sc+lift+Math.max(0,b.go&&!k.hop?Math.cos(b.w*1.5708)*w:0)*.012*sc,b.z-Math.sin(b.h)*w*.021*sc),q0,s0.set(sc,sc,sc))}M.leg.setMatrixAt(i*2+s,B1)}}
-  for(const n in M)M[n].instanceMatrix.needsUpdate=true}}
+  for(const n in M){const v=!!(n==='bill'||n==='leg'?aN:n==='fl'||n==='fr'?aG:n==='al'||n==='ar'||n==='hl'||n==='hr'?aF:aB);if(v||M[n].visible)M[n].instanceMatrix.needsUpdate=true;M[n].visible=v}}}
