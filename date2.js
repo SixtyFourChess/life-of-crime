@@ -36,6 +36,7 @@ const PERS={warm:{h:9,f:6,w:10,x:-9},dry:{h:4,f:11,w:0,x:-3},blunt:{h:11,f:3,w:-
     if(!D.job1)L.push({n:'Ask what they do',keep:1,f:()=>{D.job1=1;D.n+=.5;D.int=cl(D.int+R(3,6),0,100);this.say(p,`I'm ${D.jb}. ${D.why}`,'talk2');D.after=this.next(D)}});
     else if(!D.lf1)L.push({n:'Ask about their life',keep:1,f:()=>{D.lf1=1;D.n+=.5;D.int=cl(D.int+R(4,8),0,100);this.say(p,D.lf[0],'talk2');D.after=this.next(D)}});
     else if(!D.lf2&&D.int>45)L.push({n:'"Tell me something real."',keep:1,f:()=>{D.lf2=1;D.n+=.5;D.int=cl(D.int+R(5,10),0,100);this.say(p,D.lf[1],'talk2');D.after=this.next(D)}});
+    else if(!D.bel&&D.n>2)L.push({n:'Ask what they believe',keep:1,f:()=>{D.bel=1;D.n+=.5;D.int=cl(D.int+R(2,6),0,100);this.say(p,Creed.say(p),'talk2');D.after=this.next(D)}});
     if(!D.nice)L.push({n:'Say something nice about how they look',keep:1,f:()=>{D.nice=1;const ok=Math.random()<.4+D.int*.006;D.int=cl(D.int+(ok?R(5,10):-R(3,7)),0,100);ok?this.say(p,any(['Oh! Thank you. You\'re not so bad yourself.','Stop it. No, go on.','This old thing? I spent an hour on this.']),'nod'):this.say(p,any(['Do you say that to everyone?','Um. Okay. Thanks.','My face is up here.']),'shrug')}});
     return[...L.slice(0,6),...extra]};
   D0.mood=D=>`${{warm:'Warm',dry:'Dry sense of humour',blunt:'Says what they think',shy:'A bit shy',loud:'Loud, friendly'}[D.per]}${D.jb&&D.job1?`, ${D.jb}`:''}`;
