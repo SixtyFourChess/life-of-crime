@@ -21,7 +21,7 @@ const Phys={
 // getting on and off things with two wheels
 {const u0=updatePlayer;updatePlayer=function(dt){if(G.bike&&(player.rag||player.up<1||player.swim||G.car||G.entering||player.state==='dead'||G.held||Cellar.in||G.fly))Bikes.off(!!player.rag||player.up<1);return u0(dt)};
 const l0=live;live=function(p,dt,d){const t=p.todo;if(t&&t.n==='cycle')return Bikes.cycle(p,dt,t);return l0(p,dt,d)};
-const s0=stepShops;stepShops=function(dt){s0(dt);Bikes.step(dt);if(G.bike){const q=Bikes.nr||(Bikes.nr=Near.add({r:9,on:()=>!!G.bike,say:'get off',use:()=>Bikes.off()}));q.x=player.x;q.z=player.z}}}
+const s0=stepShops;stepShops=function(dt){s0(dt);Bikes.step(dt);if(G.bike){const q=Bikes.nr||(Bikes.nr=Near.add({r:9,on:()=>!!G.bike,say:'get off',use:()=>Bikes.step2()}));q.x=player.x;q.z=player.z}}}
 // weaker than you, and nothing in their pocket to even it up: they run
 {const p0=provoke;provoke=function(p,k=1){if(p.kind==='civ'&&!p.job&&p.state!=='dead'&&p.state!=='fight'&&!armed(p)){if(!Phys.fancies(p))return false;p.brave=true;k=Math.max(k,.9)}return p0(p,k)}}
 {const q0=punched;punched=function(p,c,n){const k=.5+Phys.of(p).str*.0105,h0=hurt;hurt=function(q,d,...a){return h0(q,q===player?d*k:d,...a)};try{return q0(p,c,n)}finally{hurt=h0}}}
