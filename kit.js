@@ -19,7 +19,7 @@ function ledge(p,h){let t=-9;for(const d of[.55,.85,1.15]){const x=p.x+Math.sin(
 
 // ---------------------------------------------------------------- bandages
 const WRAP=2.5;
-function patch(){const p=player;if(G.mode!=='play'||Kit.wrap>0)return;if(!G.meds)return toast('No bandages. Shops sell them.');if(p.hp>=99&&!p.bleed&&!p.limp)return toast('You\'re not hurt');
+function patch(){const p=player;if(G.mode!=='play'||Kit.wrap>0)return;if(!G.meds)return toast('No bandages. Shops sell them.');if(p.hp>=99&&!p.bleed&&!p.limp&&!Inj.any())return toast('You\'re not hurt');
   if(G.car||p.busy||p.swim||p.air||G.held||G.lift||G.entering||G.rollT>0)return toast(G.car?'Get out of the car first':'Not right now');
   G.sneak=false;G.swing=null;p.act=null;p.loop=null;aimT=0;aimHeld=false;Kit.wrap=.001;Kit.wrapAt=G.time;p.hold('Bandage');Snd.play('rip',.9)}
 function unwrap(why){if(!(Kit.wrap>0))return;Kit.wrap=0;player.wrap=0;player.hold(G.wi?WEAPONS[G.wi].id:null);if(why)toast(why,'crime')}
@@ -28,7 +28,7 @@ function wrapping(dt){const p=player;if(!(Kit.wrap>0))return;if(p.rag||p.up<1||p
   if(!Kit.band){const m=Kit.band=new T3.Mesh(new T3.CylinderGeometry(.053,.061,.13,16,1,true),new T3.MeshLambertMaterial({color:0xf1ede2,side:T3.DoubleSide}));m.castShadow=true}
   const B=p.rig.b[8];if(Kit.band.parent!==B){const r=p.rig.rest;v1.set(r[9][0]-r[8][0],r[9][1]-r[8][1],r[9][2]-r[8][2]);Kit.band.position.copy(v1).multiplyScalar(.62);Kit.band.quaternion.setFromUnitVectors(new T3.Vector3(0,1,0),v1.normalize());B.add(Kit.band)}
   Kit.band.visible=true;Kit.band.scale.set(1,Math.max(.1,p.wrapK),1);
-  if(Kit.wrap>=WRAP){G.meds--;p.hp=Math.min(100,p.hp+55);p.heal();Kit.bandT=45;unwrap();toast(`Patched up. ${G.meds?G.meds+' left':'That was your last one'}`,'good');save()}}
+  if(Kit.wrap>=WRAP){G.meds--;p.hp=Math.min(100,p.hp+55);p.heal();Inj.wrap();Kit.bandT=45;unwrap();toast(`Patched up. ${G.meds?G.meds+' left':'That was your last one'}`,'good');save()}}
 
 // ---------------------------------------------------------------- hands that aren't part of a clip
 const kT=new T3.Vector3(),kE=new T3.Vector3();
