@@ -63,7 +63,7 @@ function trims(F,h,S,t){const W=S.win,[a,b,c,d]=h;if(W.sill!==0)F.bx(a-.1,b+.1,c
   if(W.sur){F.bx(a-.17,a,c,d+.17,0,.06,t,25);F.bx(b,b+.17,c,d+.17,0,.06,t,25);F.bx(a-.17,b+.17,d,d+.17,0,.06,t,7)}
   if(W.sh){const s=mt(W.sh,32),w=(b-a)*.48;F.bx(a-w-.02,a-.02,c,d,0,.05,s,25);F.bx(b+.02,b+w+.02,c,d,0,.05,s,25)}
   if(W.chaj)F.bx(a-.22,b+.22,d+.02,d+.12,0,W.chaj,t,31)}
-const acUnit=(F,u,v,w=0)=>{Props.ac(F,u,v,w);const m=mt(pickR(F.p.rnd,[0xd9d8d0,0xc9c6bc,0xb8b4a8]),2);F.bx(u-.42,u+.42,v,v+.56,w,w+.34,m,31);F.q(u-.3,u+.12,v+.07,v+.49,w+.345,mt(0x2b2d30,11));F.bx(u+.26,u+.31,v-1.6,v+.1,w,w+.04,mt(0xb0aca2,2),25)};
+const acUnit=(F,u,v,w=0)=>{Props.ac(F,u,v,w);const m=mt(pickR(F.p.rnd,[0xd9d8d0,0xc9c6bc,0xb8b4a8]),2);F.bx(u-.42,u+.42,v,v+.56,w,w+.34,m,31);F.q(u-.3,u+.12,v+.07,v+.49,w+.345,mt(0x2b2d30,11));F.bx(u+.26,u+.31,Math.min(v,Math.max(v-1.6,4.2)),v+.1,w,w+.04,mt(0xb0aca2,2),25)};
 // washing on a pole
 const wash=(F,u0,u1,v,w)=>{const r=F.p.rnd;F.bx(u0,u1,v,v+.03,w-.02,w+.02,mt(0x9aa0a4,11),7);for(let u=u0+.1;u<u1-.35;){const L=.3+r()*.3,h=.4+r()*.5,c=lin(pickR(r,[0xf0ece2,0x3f6fa0,0xb8433a,0xe0b04a,0x5a8a6a,0xd8d4cc,0x7a5a8a,0x2f3540]));F.rl(u,u+L,v-h,v,w,c,7);u+=L+.08}};
 // balconies. t: slab, solid, glass, cage, wood, deco

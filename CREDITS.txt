@@ -83,5 +83,11 @@ MODELS AND MOVEMENT
 SURFACES, STREET OBJECTS, LEAVES AND BARK
 Photographed and scanned materials and models from Poly Haven (polyhaven.com), CC0: walls, roofs, roads, paving, grass, sand, painted metal, leaves, bark, hydrants, bins, bags, benches, utility boxes, barriers, boxes, air conditioners, cameras, covered cars, tables, chalkboards, planters, crates and the Victorian street lamp. The remaining street objects were modelled for this game.
 
+INSIDE THE SHOPS (shopkit.js)
+  Furniture, food, plants, tills, tools, cameras and other scanned objects: Poly Haven (polyhaven.com), CC0
+  Trainers: "Materials Variants Shoe" by Shopify (Khronos glTF Sample Assets), CC BY 4.0 (creativecommons.org/licenses/by/4.0), simplified and recoloured
+  Glass vase with flowers: Eric Chadwick and Rico Cilliers, CC0. Toy car: Guido Odendahl and Eric Chadwick, CC0
+  Photographs on packets, posters, menus, book covers and clothes: Wikimedia Commons and rawpixel, all public domain or CC0, among them Evan-Amos, Daderot, Fumikas Sagisavas, Renee Comet, CDC/Debora Cartagena, George Chernilevsky, Mostafameraji, Library of Congress, NASA and STScI
+  Every brand name and label is made up for this game
 VOICES
 Conversations, customers and hustles (said_*.js): ElevenLabs eleven_v4, voices Susan, Jessica, Charlie and Roger, from lines written for this game.

@@ -9,7 +9,7 @@ for(const k in Moto.T){const t=Moto.T[k];FEEL[k]=t.f;EYE[k]=k==='moto'?[.5,-.12]
 function wingOn(c){const D=c.D,g=new T3.Group(),m=wingOn.m||(wingOn.m=new T3.MeshPhongMaterial({color:0x0e0f11,specular:0x666666,shininess:70})),b=(w,h,d,x,y,z,r=0)=>{const q=new T3.Mesh(new T3.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.rotation.x=r;q.castShadow=true;g.add(q)};b(D.W*1.7,.022,.26,0,1.14,-D.L+.42,.14);for(const s of[-1,1]){b(.02,.13,.3,s*D.W*.85,1.13,-D.L+.42);b(.025,.28,.12,s*.52,1.0,-D.L+.46,-.2)}c.tilt.add(g)}
 {Moto.hook(); // everything that used to assume a door
   const e0=enterCar;enterCar=function(c,now){if(c.show)return;if(!c.D.two||now)return e0(c,now);c.taken=null;Moto.mount(c)};
-  const s0=stepRide;stepRide=function(p,dt){if(p.entering&&p.entering.st==='moto')return Moto.step(p,dt);return s0(p,dt)};
+  const s0=stepRide;stepRide=function(p,dt){if(p.entering&&p.entering.st==='moto')return Moto.step(p,dt);if(p.entering&&p.entering.c&&!DOOR[p.entering.c.D.m])return quitRide(p);return s0(p,dt)};
   const g0=getOut;getOut=function(c,after,d,o){if(!c.D.two)return g0(c,after,d,o);const p=civAt(c);c.driver=null;c.crew(c.near);after&&after(p);return p};
   const t0=turnArms;turnArms=function(c){if(c.D.two)return;t0(c)};
   const l0=leaveCar;leaveCar=function(force){const c=G.car;l0(force);if(c&&c.D.two&&!G.car){const p=player,s=Math.sign((p.x-c.x)*Math.cos(c.h)-(p.z-c.z)*Math.sin(c.h))||1;p.x=c.x+Math.cos(c.h)*s*(c.W+.4);p.z=c.z-Math.sin(c.h)*s*(c.W+.4);pushOut(p,.36);p.animate(0)}};
