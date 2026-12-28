@@ -1,7 +1,7 @@
 // Ties the new life together: one step for everything above, and the X button that does whatever makes sense.
 function stepLive(dt){if(G.mode==='down'){return}stepTurf(dt);stepNerve(dt);stepDuty(dt);stepCrew(dt);stepCaps(dt);stepStash();stepBomb(dt);stepEvents(dt);stepGhost(dt);stepStory(dt);stepCalls(dt);stepFun(dt);Night.step(dt);Dates.step(dt);Mind.step(dt);Fit.step(dt);Chat.step(dt);Near.step();Lot.step(dt);Bank.step(dt);Storm.step(dt);Dogs.step(dt);Feed.step(dt);Ride.step(dt);Mask.step(dt);if((boxT-=dt)<0){boxT=1.3;boxed=Cellar.in||G.car||G.fly||G.chute||player.swim?null:wayOut()}
   if(Crew.ride.length&&!G.car&&!G.fly&&!G.entering&&!player.rag&&G.mode==='play')allOut();
-  if((stepLive.t=(stepLive.t||0)+dt)>10){stepLive.t=0;const n=incomeOf();if(n)LF.till=Math.min(LF.till+n/6,n*45)}}
+  if((stepLive.t=(stepLive.t||0)+dt)>10){stepLive.t=0;const n=incomeOf();if(n&&!(LF.till>=n*45))LF.till=Math.min((LF.till||0)+n/6,n*45)}}
 // ---------------------------------------------------------------- X: cuff, tie, lock up, sell, talk
 // dropped into a yard with no way out? You can climb over to the street
 const PQ=new Int32Array(3400),PS=new Set();let boxed=null,boxT=0;

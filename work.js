@@ -27,7 +27,7 @@ const Work={nr:null,
   Q:[],later(J,t,f){this.Q.push({J,t,f})},
   step(dt){for(const q of this.Q.slice())if((q.t-=dt)<=0){this.Q.splice(this.Q.indexOf(q),1);if(G.job===q.J)q.f()}const a=this.act;if(a){if(Math.hypot(player.x-a.x,player.z-a.z)>.5||G.car){this.act=null;player.loop=null}else{player.loop=a.loop;if((a.t-=dt)<=0){this.act=null;player.loop=null;a.f()}}}
     // partners get a cut
-    if((this.cut=(this.cut||0)+dt)>10){this.cut=0;let n=0;for(const k in WORK)if(this.rank(k)===4)n++;if(n)LF.till=Math.min((LF.till||0)+n*2,n*60)}}};
+  },cuts(){let n=0;for(const k in WORK)if(this.rank(k)===4)n+=12;return n}};
 Work.nr=Near.add({get x(){return Work.pt?Work.pt.x:1e9},get z(){return Work.pt?Work.pt.z:1e9},get r(){return Work.pt?Work.pt.r:0},on(){const p=Work.pt;if(!p||Work.act)return false;return true},say:K=>!Work.pt||Work.act?'':`${K}  ${Work.pt.say}`,use(){const p=Work.pt;p&&p.use()}});
 // a question with a few answers. steps: {t, list:[[words, score, what they say back]]}
 function talkThrough(name,who,steps,cb){let i=0,sc=0,back='';const next=()=>ask(()=>{const s=steps[i];return{n:name,t:(back?back+' ':'')+s.t,list:s.list.map(([w,v,r])=>({n:w,keep:1,f(){sc+=v;back=r||'';i++;if(i>=steps.length){shutAsk();cb(sc/steps.length,back)}}})),x:'Walk away',leave(){cb(sc/steps.length*.4,'')}}},who);next()}

@@ -35,7 +35,7 @@ function sleepIt(){if(stars())return toast('You can\'t sleep with cops outside')
 const stashOf=()=>LF.stash[LANDID]||(LF.stash[LANDID]=PROD.map(()=>0));
 // businesses: buy the place, take a cut of the till
 const BIZ={store:[8000,11],food:[11000,15],med:[13000,18],clothes:[15000,21],parts:[19000,26]},bizOf=s=>s.jew?[48000,65]:BIZ[s.type],mineB=s=>!!(LF.biz[LANDID]&&LF.biz[LANDID][s.k]);
-let incomeOf=()=>{let n=0;for(const l in LF.biz)for(const k in LF.biz[l])n+=Math.min(LF.biz[l][k],LF.biz[l][k]>=45?LF.biz[l][k]*.25:99);for(const l in LF.props)if(LF.props[l].ware)n+=10;for(const l in LF.turf)for(const k in LF.turf[l])if(LF.turf[l][k]==='own')n+=14;return n};
+let incomeOf=()=>{let n=0;for(const l in LF.biz)for(const k in LF.biz[l])n+=LF.biz[l][k]===65||LF.biz[l][k]<45?LF.biz[l][k]:LF.biz[l][k]*.25;for(const l in LF.props)if(LF.props[l].ware)n+=10;for(const l in LF.turf)for(const k in LF.turf[l])if(LF.turf[l][k]==='own')n+=14;return n};
 let sure=null;const twice=(k,f)=>{if(sure===k){sure=null;f()}else{sure=k;redo()}};
 // ---------------------------------------------------------------- kidnapping. Adults only, and it goes wrong a lot
 const seenBy=(r=17)=>people.some(p=>p.kind==='civ'&&!p.cap&&p.state!=='dead'&&!p.busy&&dist(p,player)<r&&dist(p,player)>.1&&!(p===seenBy.not)&&clear(p,player));
