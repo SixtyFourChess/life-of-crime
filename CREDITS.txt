@@ -94,3 +94,19 @@ Conversations, customers and hustles (said_*.js): ElevenLabs eleven_v4, voices S
 
 THE BUSH
 Red deer (deerd.js): skeletons, movement and base shapes from Ultimate Animated Animal Pack by Quaternius (quaternius.com), CC0. The coat, eyes, landscape, trees and grass were made for this game.
+Sounds (bushsnd.js), cut, cleaned and looped for this game:
+  Red deer stag: andrew_skotnicki, CC BY 4.0, inaturalist.org/observations/138361274
+  Red deer stag: Valentin Moser, CC BY 4.0, inaturalist.org/observations/403951659
+  Red deer stag: CC0, inaturalist.org/observations/330551719
+  Alarm call (sambar deer): Mikey Chanthaphoree, CC BY 4.0, inaturalist.org/observations/281285261
+  Alarm call (sambar deer): Selvaganesh K, CC BY 4.0, inaturalist.org/observations/288152389
+  Laughing kookaburra: graeme lunt, CC BY 4.0, inaturalist.org/observations/66284585
+  Australian magpie: CC0, inaturalist.org/observations/273379425
+  Australian magpie: CC0, inaturalist.org/observations/272869281
+  Sulphur-crested cockatoo: CC0, inaturalist.org/observations/261822181
+  Raven: Bronte-Maye, CC BY 4.0, inaturalist.org/observations/271396809
+  Boobook owl: Peter Crowcroft, CC BY 4.0, inaturalist.org/observations/94914381
+  Pied currawong: graeme lunt, CC BY 4.0, inaturalist.org/observations/84816657
+  Pied currawong: Rosie Steinberg, CC BY 4.0, inaturalist.org/observations/61523414
+  Crimson rosella: CC0, inaturalist.org/observations/262490767
+  Hooves, brush, leaves, twigs, snorts, grass and wings: USC Optical Sound Effects Library (Gold and Red), archive.org, CC0
