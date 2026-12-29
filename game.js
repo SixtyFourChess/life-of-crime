@@ -310,7 +310,7 @@ function hitPerson(c,p,sp){const s=Math.sin(c.h),k=Math.cos(c.h),loc=q=>{const x
 
 // how busy the pavements are. It starts sensible, fills up while the frame rate holds and thins out if it doesn't
 const Crowd={n:64,max:115,min:34,ms:0,lvl:1};try{const q=localStorage.getItem('bountybay-crowd');if(q!==null)Crowd.lvl=+q}catch(e){}
-const CROWDN=['Quiet','Busy','Packed'],setCrowd=n=>{Crowd.lvl=n;Crowd.max=[42,115,175][n];Crowd.n=[36,64,110][n];$('crowd').textContent='Streets: '+CROWDN[n]};
+const setCrowd=n=>{Crowd.lvl=n;Crowd.max=[42,115,175][n];Crowd.n=[36,64,110][n]};
 // ---------------------------------------------------------------- police turning up
 function director(dt){
   G.shotGap=(G.shotGap||0)-dt;
@@ -343,12 +343,12 @@ let lockFails=0;document.addEventListener('pointerlockerror',()=>{if(++lockFails
 addEventListener('wheel',e=>{if(G.mode==='play')Bag.scroll(Math.sign(e.deltaY))},{passive:true});
 function roll(){const p=player;if(G.car||p.busy||p.air||G.rollT>0||p.limp||p.swim||(p.act&&p.act.root))return;if(G.time<Kit.roll0||Kit.tired||Kit.st<12)return nope();if(Kit.wrap>0)unwrap('Bandaging stopped');tire(16);Kit.roll0=G.time+ROLLGAP;const k=ctl();if(Math.hypot(k.f,k.s)>.1)p.h=yaw+Math.atan2(-k.s,k.f);p.play('roll',1.15,.06);G.rollT=.62;G.swing=null;Snd.play('cloth',.9);Snd.play('soft',.7,{at:.12});Snd.play('stepin',.6,{at:.42})}
 G.cineOn=true;G.view=0;try{G.cineOn=localStorage.getItem('bountybay-cine')!=='0';G.view=+localStorage.getItem('bountybay-view')||0;G.zoom=cl(+localStorage.getItem('bountybay-zoom')||(G.view===1?ZOOM[1]:ZOOM[0]),ZMIN,ZMAX);if(G.view!==2)G.view=0}catch(e){}viewLabel();$('viewB').onclick=viewCycle;
-G.swear=true;try{G.swear=localStorage.getItem('bountybay-swear')!=='0'}catch(e){}function swearLabel(){$('swear').textContent='Swearing: '+(G.swear?'On':'Off')}swearLabel();$('swear').onclick=()=>{G.swear=!G.swear;swearLabel();try{localStorage.setItem('bountybay-swear',G.swear?1:0)}catch(e){}};// no police at all, for anyone who just wants to mess about
+G.swear=true;// no police at all, for anyone who just wants to mess about
 G.nocops=false;try{G.nocops=localStorage.getItem('bountybay-cops')==='0'}catch(e){}
 function copsLabel(){for(const k of['cops','cops0'])$(k).textContent='Police: '+(G.nocops?'Off':'On');$('starsBox').hidden=G.nocops;$('noCops').hidden=!G.nocops}
 function standDown(){G.heat=0;G.hidden=0;G.bust=0;G.giveUp=0;G.peak=0;G.copT=9;Heat.K={};Heat.z=null;Heat.pend.length=0;Heat.hot=0;for(const c of Call.L){const p=c.p;p.rat=null;if(p.state==='call'){p.phone=0;p.prop=null;p.hold(null);p.state='walk'}}Call.L.length=0;ratMarks();for(const p of[...people])if((p.kind==='cop'||p.kind==='swat')&&!p.team)p.gone();for(const c of[...cars])if(c.ai&&c.ai.mode==='chase'&&c.ai.kind!=='hunter'&&c!==G.car)c.gone();clean();Heli.on=false;Heli.t=8;const H=LF.hus;if(H){H.L=H.L.filter(q=>!NEEDCOPS[q.k]);hustles()}}
 function setCops(on){G.nocops=!on;copsLabel();try{localStorage.setItem('bountybay-cops',on?1:0)}catch(e){}if(!on)standDown()}
-bloodLabel();$('blood').onclick=()=>setBlood(!Blood.on);copsLabel();for(const k of['cops','cops0'])$(k).onclick=()=>setCops(G.nocops);function cineLabel(){$('cine').textContent='Slow-mo hits: '+(G.cineOn?'On':'Off')}cineLabel();$('cine').onclick=()=>{G.cineOn=!G.cineOn;cineLabel();try{localStorage.setItem('bountybay-cine',G.cineOn?1:0)}catch(e){}};
+bloodLabel();$('blood').onclick=()=>setBlood(!Blood.on);copsLabel();for(const k of['cops','cops0'])$(k).onclick=()=>setCops(G.nocops);
 function pause(){G.mode='pause';$('pause').hidden=false;if(document.pointerLockElement)document.exitPointerLock()}
 function resume(){$('pause').hidden=true;G.mode='play';lock()}
 function start(){Snd.start();G.mode='play';$('title').hidden=true;$('hud').hidden=false;document.body.classList.toggle('touch',touch);camD=4;pitch=-.05;{const H=homeDoor();Object.assign(player,{x:H.x,z:H.z,y:groundY(H.x,H.z),h:H.h});yaw=H.h}lock();toast(G.jobs||G.own[1]?'Back on the streets.':`You've got nothing but a phone. ${touch?'Tap Phone':'Press Tab'} to open it.`,'good');hello();if(LANDID!=='home')Sky.hour=LAND.hour}
@@ -479,7 +479,7 @@ function effects(dt){Storm.late();
   scene.getObjectByName('sky').position.copy(cam.position)}
 const post=new Post(renderer),GFX=['Low','Medium','High'];let gfx=touch?1:2;try{const q=localStorage.getItem('bountybay-gfx');if(q!==null)gfx=+q}catch(e){}
 function setGfx(n){gfx=n;quality=Math.min(devicePixelRatio,[.8,1.25,1.6][n]);renderer.setPixelRatio(quality);post.useAO=n===2;Sky.lamps.forEach((l,i)=>l.visible=n===2||(n===1&&i<2));Sky.search.visible=n>0;const sh=n>0;if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}sun.castShadow=sh;const m=n===2?3072:2048;if(sun.shadow.mapSize.x!==m){sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}$('gfx').textContent='Graphics: '+GFX[n];size()}
-function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);post.size(Math.floor(w*quality),Math.floor(h*quality));cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',size);$('gfx').onclick=()=>{const n=(gfx+2)%3;setGfx(n);G.gfxPicked=true;try{localStorage.setItem('bountybay-gfx',n)}catch(e){}};setGfx(gfx);setCrowd(Crowd.lvl);$('crowd').onclick=()=>{setCrowd((Crowd.lvl+1)%3);try{localStorage.setItem('bountybay-crowd',Crowd.lvl)}catch(e){}};
+function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);post.size(Math.floor(w*quality),Math.floor(h*quality));cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',size);$('gfx').onclick=()=>{const n=(gfx+2)%3;setGfx(n);G.gfxPicked=true;try{localStorage.setItem('bountybay-gfx',n)}catch(e){}};setGfx(gfx);setCrowd(Crowd.lvl);
 let last=performance.now(),frames=0,acc=0,autosave=0;
 function frame(now){if(!G.manual)requestAnimationFrame(frame);const real=(now-last)/1000;last=now;tick(Math.min(.05,Math.max(.001,real)));
   if(!document.hidden&&real<.5){acc+=real;if(++frames===90){const f=acc/90;frames=acc=0;if(G.mode==='play'){if(f>.0235||Crowd.ms>11)Crowd.n=Math.max(Crowd.min,Crowd.n-(f>.033?14:7));else if(f<.0185&&Crowd.ms<7)Crowd.n=Math.min(Crowd.max,Crowd.n+4)}if(f>.026&&!G.gfxPicked&&!(typeof Ease!=='undefined'&&Ease.X&&Ease.s>.62&&gfx)){if(quality>1)quality=Math.max(1,quality*.8),renderer.setPixelRatio(quality),size();else if(gfx>0)setGfx(gfx-1)}}}}
