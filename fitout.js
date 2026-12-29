@@ -6,7 +6,7 @@ const Depot={ok:0,t0:performance.now(),P:{},R:{},
     const n=K.c.length,S=matchMedia('(pointer:coarse)').matches?512:1024,D=new Uint8Array(S*S*4*n),cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d',{willReadFrequently:true});
     for(let k=0;k<n;k++){const m=new Image();m.src='data:image/jpeg;base64,'+K.c[k];await m.decode();x.drawImage(m,0,0,S,S);D.set(x.getImageData(0,0,S,S).data,k*S*S*4);K.c[k]=null;await new Promise(r=>setTimeout(r))}
     const t=new T3.DataArrayTexture(D,S,S,n);t.format=T3.RGBAFormat;t.colorSpace=T3.SRGBColorSpace;t.magFilter=T3.LinearFilter;t.minFilter=T3.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;t.onUpdate=()=>{t.image.data=null;t.onUpdate=null};
-    this.R=K.i.r;ENV.uSM.value=t;ENV.uSMl.value=this.R._small;ENV.uSMk.value=1;this.ok=1;for(const R of[...ROOMS])if(R!==player.rm&&!(G.rob&&shopIn===R))Store.clear(R)},
+    this.R=K.i.r;ENV.uSM.value=t;ENV.uSMl.value=this.R._small;ENV.uSMk.value=1;this.ok=1;for(const R of[...ROOMS,...Store.GH])if(R!==player.rm&&!(G.rob&&shopIn===R))Store.clear(R)},
   // nothing opens until the stock has been delivered. If it never turns up, open anyway
   ready(){return this.ok||window.KITX||performance.now()-this.t0>25000}};
 (function w8(){if(window.KITD&&document.readyState!=='loading')Depot.load().catch(e=>{window.KITX=1;ERR.push('shopkit '+e.message)});else if(!window.KITX)setTimeout(w8,150)})();
