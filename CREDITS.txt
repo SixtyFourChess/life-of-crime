@@ -91,3 +91,6 @@ INSIDE THE SHOPS (shopkit.js)
   Every brand name and label is made up for this game
 VOICES
 Conversations, customers and hustles (said_*.js): ElevenLabs eleven_v4, voices Susan, Jessica, Charlie and Roger, from lines written for this game.
+
+THE BUSH
+Red deer (deerd.js): skeletons, movement and base shapes from Ultimate Animated Animal Pack by Quaternius (quaternius.com), CC0. The coat, eyes, landscape, trees and grass were made for this game.

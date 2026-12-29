@@ -255,7 +255,7 @@ class Post{
     const B=this.b;this.mBr.uniforms.t.value=this.main.texture;this.mBr.uniforms.px.value.set(1.5/this.w,1.5/this.h);this.pass(this.mBr,B[0]);
     const blur=(a,b)=>{this.mBl.uniforms.t.value=a.texture;this.mBl.uniforms.d.value.set(1/a.width,0);this.pass(this.mBl,b);this.mBl.uniforms.t.value=b.texture;this.mBl.uniforms.d.value.set(0,1/a.height);this.pass(this.mBl,a)};
     blur(B[0],B[1]);this.mBl.uniforms.t.value=B[0].texture;this.mBl.uniforms.d.value.set(1/B[0].width,0);this.pass(this.mBl,B[2]);blur(B[2],B[3]);blur(B[2],B[3]);this.mOut.uniforms.b1.value=B[0].texture;this.mOut.uniforms.b2.value=B[2].texture;
-    O.iP.value.copy(cam.projectionMatrixInverse);O.W.value.copy(cam.matrixWorld);O.cp.value.copy(cam.position);O.hz.value=typeof Cellar!=='undefined'&&Cellar.in?0:.0013+.005*ENV.uCov.value;this.mOut.uniforms.useAO.value=this.useAO?1:0;this.pass(this.mOut,null);r.shadowMap.autoUpdate=sh}
+    O.iP.value.copy(cam.projectionMatrixInverse);O.W.value.copy(cam.matrixWorld);O.cp.value.copy(cam.position);O.hz.value=typeof Cellar!=='undefined'&&Cellar.in&&Cellar.in.k!=='bush'?0:.0013+.005*ENV.uCov.value;this.mOut.uniforms.useAO.value=this.useAO?1:0;this.pass(this.mOut,null);r.shadowMap.autoUpdate=sh}
 }
 
 // one broken pixel must never spread into a glow: anything that isn't a real colour is painted dark

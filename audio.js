@@ -39,7 +39,7 @@ const Snd={on:true,ctx:null,slow:false,last:{},live:0,yells:[],talk:0,
   ear:{x:0,y:2,z:0,rx:1,rz:0},voices:new Map(),rpm:.2,
   tick(inCar,speed,thr,siren,skid,rain=0,heli=0,boost=0){const c=this.ctx;if(!c||typeof SND==='undefined')return;const now=performance.now(),dt=cl((now-(this.t0||now))/1000,.001,.1);this.t0=now;
     const m=cam.matrixWorld.elements,l=Math.hypot(m[0],m[2])||1,E=this.ear;E.x=cam.position.x;E.y=cam.position.y;E.z=cam.position.z;E.rx=m[0]/l;E.rz=m[2]/l;
-    const t=c.currentTime,trip=G.mode==='trip',room=typeof shopIn!=='undefined'&&shopIn||typeof Cellar!=='undefined'&&Cellar.in,fp=inCar&&G.view===2,P=pos(),talking=now<this.talk;
+    const t=c.currentTime,trip=G.mode==='trip',room=typeof shopIn!=='undefined'&&shopIn||typeof Cellar!=='undefined'&&Cellar.in&&Cellar.in.k!=='bush',fp=inCar&&G.view===2,P=pos(),talking=now<this.talk;
     this.wf.frequency.setTargetAtTime(player.swim&&P.y<-1.4?600:Math.min(fp?2600:20000,Space.deafT>0?650+9000*Math.max(0,1-Space.deafT/1.4)**2:20000),t,.15);Space.step(dt);
     // your own engine: idle, pull and scream blended by revs, dropping back at each gear change
     {const k=inCar?this.ENG(G.car.type||''):'drive',s=Math.abs(speed),g=Math.min(4,Math.floor(s/8.5)),want=inCar?cl(.16+(s-g*8.5)/8.5*(.5+.05*g)+g*.09+(thr?.1:0),.1,1.05):0;this.rpm+=(want-this.rpm)*Math.min(1,dt*(want<this.rpm?9:5));const r=this.rpm,load=thr?1:.62;if(this.own&&this.own!==k){this.lv(this.own,0)}this.own=k;
