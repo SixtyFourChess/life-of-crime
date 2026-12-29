@@ -183,7 +183,7 @@ const groundY=(x,z)=>{if(x>1500)return x>4500?Bush.y(x,z):x>2200?.19:0;if(z>RZ0&
   if(inSlab(x,z)){const b=blocks[blockAt(x)][blockAt(z)];if(b.hill)return.17+hillY(x,z,b);return Math.abs(x-b.x)<20&&Math.abs(z-b.z)<20?(b.kind==='park'?.185:.17):.15}const o=Math.max(Math.abs(x),Math.abs(z));if(z<-HALF-13||o>SHORE){const e=outBy(x,z);return e>0?-.1-Math.min(34,e)*.16:z<-HALF-13?-.03:-.1}return o>HALF+ROAD+6?-.1:0};
 // shops that are open to the street right now, and which one somebody is standing in
 const ROOMS=[];
-function roomOf(o){let c=null;for(const R of ROOMS){const u=o.x-R.x,v=o.z-R.z;if(u>11||u<-11||v>11||v<-11)continue;const a=(u*R.C-v*R.Q)*R.M,b=u*R.Q+v*R.C,F=R.fr;
+function roomOf(o){let c=null;for(const R of ROOMS){const u=o.x-R.x,v=o.z-R.z;if(u>11||u<-11||v>11||v<-11)continue;const a=(u*R.C-v*R.Q)*R.M,b=u*R.Q+v*R.C,F=R.fr;if(R.wg){const[p,q]=R.wg.L(o.x,o.z),E=R.wg.fr;if(q>=4.7&&q<E.face+.5&&p>E.u[0]-.02&&p<E.u[1]+.02){if(o.root)o.rm=R;return R}}
     if(b>=4.7){if(b<F.face+.5&&a>F.u[0]-.02&&a<F.u[1]+.02){if(o.root)o.rm=R;return R}}else if(a<R.hw+.2&&a>-R.hw-.2&&b>R.zb-.2&&(o.root?o.rm===R:!c||R===shopIn))c=R}
   if(o.root&&o.rm&&!c)o.rm=null;return c}
 // push a circle out of walls and posts; returns the push normal if it touched
