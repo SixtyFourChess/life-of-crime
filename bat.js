@@ -39,7 +39,7 @@ const STN={
   Hammer:{lo:[-.29,.86,.07,.02,-.25,.97],up:[-.3,1.42,.06,-.06,.97,-.18],lh:[.15,1.22,.32],tw:-.45},
   Pipe:{lo:[-.24,1.18,.22,-.02,.42,-.9],up:[-.31,1.28,.06,-.36,.86,-.3],lh:[.17,1.18,.3],tw:-.42},
   Knife:{lo:[-.29,.86,.1,.0,-.32,.95],up:[-.17,1.16,.28,.14,.36,.92],lh:[.13,1.24,.36],tw:-.36}};
-const LOWK=STN.Knife.lo,UPK=STN.Knife.up;
+const gV=new T3.Vector3();const LOWK=STN.Knife.lo,UPK=STN.Knife.up;
 // arms and weapon for this frame. Runs after the body has been posed
 function batHands(p,dt){const A=p.act,M=MEL[p.gun]||MEL.Bat,N=STN[p.gun]||STN.Bat,sw=A&&A.sw!==undefined&&!!MEL[p.gun],g=p.rig,B=g.b,sc=g.rest[3][1]/1.323,lo=g.Hips.position.y-.897,fp=p.fpv>.4;let w=0,two=0,lw=0;
   if(sw){const s=swOf(A.sw);if(s.m){const ct=swT(s,A.t),r=ct-SWP;w=Math.min(1,A.t/.06+.2)*(A.back?cl(A.fade,0,1):cl((.9-A.t)/.16,0,1));const o=swKey(s.d,r,swO,4);
@@ -53,7 +53,9 @@ function batHands(p,dt){const A=p.act,M=MEL[p.gun]||MEL.Bat,N=STN[p.gun]||STN.Ba
         two=s.two?s.two>0?-.1:.1:0;lw=two?1:0}
       else{const o=swKey(s.k,A.t,swO,9),c=s.k[s.k.length-1][0];w=Math.min(1,A.t/.07+.35)*(A.back?cl(A.fade,0,1):cl((c-A.t)/.14,0,1));qa.setFromEuler(ea.set(o[8]*.34*w,o[7]*.33*w,0,'YXZ'));for(const i of[1,2,3])B[i].quaternion.multiply(qa);bH.set(o[1],(o[2]+(A.hi&&A.sw<3?.2*Math.sin(cl((A.t-.12)/.4,0,1)*Math.PI):0))*sc+lo*.6,o[3]);bD.set(o[4],o[5],o[6]).normalize()}
     // through your own eyes: same swing, squeezed so it crosses the screen instead of going round behind your head
-    if(fp){const cp=Math.cos(p.fpP),sp=Math.sin(p.fpP),e=kE.setFromMatrixPosition(g.Head.matrixWorld),ex=e.x-p.x,ez=e.z-p.z,sh=Math.sin(p.h),ch=Math.cos(p.h),x=bH.x*.8,y=s.m?-.2+cl(bH.y-A.y0,-.25,.5)*.5:-.2+(bH.y-1.2)*.6,z=(s.m?.34:.24)+Math.max(0,bH.z)*.4,dz=bD.z*.62+.5,dy=bD.y+.1;bH.set(ex*ch-ez*sh+x,e.y-p.y+.1+y*cp+z*sp,ex*sh+ez*ch+.1+z*cp-y*sp);bD.set(bD.x,dy*cp+dz*sp,dz*cp-dy*sp).normalize()}}
+    if(fp){const cp=Math.cos(p.fpP),sp=Math.sin(p.fpP),e=kE.setFromMatrixPosition(g.Head.matrixWorld),ex=e.x-p.x,ez=e.z-p.z,sh=Math.sin(p.h),ch=Math.cos(p.h),x=bH.x*.8,y=s.m?-.2+cl(bH.y-A.y0,-.25,.5)*.5:-.2+(bH.y-1.2)*.6,z=(s.m?.34:.24)+Math.max(0,bH.z)*.4,dz=bD.z*.62+.5,dy=bD.y+.1;bH.set(ex*ch-ez*sh+x,e.y-p.y+.1+y*cp+z*sp,ex*sh+ez*ch+.1+z*cp-y*sp);bD.set(bD.x,dy*cp+dz*sp,dz*cp-dy*sp).normalize()}
+    // something short and they're on the floor: get down there with it, haul back and bring it down
+    const D=p.tgt;if(D&&!D.removed&&D.rag&&M.len<.62&&!p.air){const x=D.rag.x[1],L=Mv.at(p,x.x,x.y,x.z,bL),far=Math.hypot(L.x,L.z);if(L.y<.7&&far<1.7&&L.z>-.2){const k=Mv.s(0,.17,A.t)*(1-Mv.s(.46,.78,A.t)),hit=Mv.s(.19,.3,A.t)*(1-Mv.s(.38,.5,A.t)),q=cl(1-M.len*.75,.5,.86);Mv.squat(p,k*q,1.35);bT.set(L.x*.25+.04,-.75,.6).normalize();bH.lerp(gV.set(L.x*.5-.22,1.02*sc,.34).lerp(L.addScaledVector(bT,-M.len*.9),hit),k);bD.lerp(bT,k).normalize();lw*=1-k}}}
   else if(MEL[p.gun]&&!(p.wrap>.01)&&!p.rag&&!fp){
     // easy when you're strolling, up when it's about to go off, pumping with the arm when you run
     const run=cl((Math.abs(p.sp)-3.6)/2,0,1),rd=p.batR=damp(p.batR||0,p.ready?1:0,9,dt),e=rd*rd*(3-2*rd),L=N.lo,U=N.up,q=i=>lerp(L[i],U[i],e),st=Math.sin(p.ph*12.566),t=G.time*2.1+p.fid;w=(1-run*(1-rd)*(N.lo2?.5:1))*(A?.15:1)*(1-cl(p.swimW||0,0,1));

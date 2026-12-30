@@ -112,17 +112,27 @@ const STAIN_GLSL=`
       diffuseColor.rgb=mix(diffuseColor.rgb,mix(wall,vec3(.009,.0006,.0009),core),op);wetAmt=mix(wetAmt+col*1.3,.55*(1.-core),op);wH+=(.0009+.0013*ex)*exp(-pow((rj-R*1.2)/(R*.34),2.))-(.0042+.002*ex)*smoothstep(R*1.04,R*.45,rj);
     }}}}`,
 // what's inside when something has come right off. vCut: where on the cut face in metres, which part of the body (10 and up), how near the edge
-STUMP_GLSL=`if(vCut.z>9.5){vec2 p=vCut.xy;float kd=floor(vCut.z-9.5),rr=clamp(vCut.w,0.,1.),m1=fbm(p*70.+kd*7.),m2=vn(p*420.),m3=vn(p*vec2(1300.,900.)),bh=0.;
+STUMP_GLSL=`if(vCut.z>9.5){vec2 p=vCut.xy;float kd=floor(vCut.z-9.5),rr=clamp(vCut.w,0.,1.);vec2 np=p;if(kd>5.5&&kd<6.5){float hh=(vCut.z-15.6)*.62;np+=vec2(hh*.8,-hh*.6);}float m1=fbm(np*70.+kd*7.),m2=vn(np*420.),m3=vn(np*vec2(1300.,900.)),bh=0.;
   // muscle in bundles, with the pale lines between them
-  float ln=smoothstep(.055,.0,abs(fbm(p*48.+3.+kd)-.5));vec3 c=mix(vec3(.23,.014,.013),vec3(.105,.004,.006),m1*.9+m2*.25);c*=.8+.4*m3;c=mix(c,vec3(.36,.13,.095),ln*.5);bh+=(m2-.5)*.0016+(m1-.5)*.004-ln*.001;
+  float ln=smoothstep(.055,.0,abs(fbm(np*48.+3.+kd)-.5));vec3 c=mix(vec3(.23,.014,.013),vec3(.105,.004,.006),m1*.9+m2*.25);c*=.8+.4*m3;c=mix(c,vec3(.36,.13,.095),ln*.5);bh+=(m2-.5)*.0016+(m1-.5)*.004-ln*.001;
   // fat under the skin, then the skin
   float ft=smoothstep(.8,.86,rr+(m1-.5)*.12)*(1.-smoothstep(.955,.975,rr));c=mix(c,mix(vec3(.5,.29,.09),vec3(.33,.09,.035),m2),ft*.8);c=mix(c,vec3(.12,.012,.011),smoothstep(.965,.985,rr));bh+=ft*.0012;
   // bone: hard pale ring, dark marrow in it
   vec3 B1=vec3(0.),B2=vec3(0.);if(kd<1.5)B1=vec3(0.,0.,.0125);else if(kd<2.5){B1=vec3(.0125,.004,.0078);B2=vec3(-.0135,-.002,.0072);}else if(kd<3.5)B1=vec3(0.,-.022,.0165);else if(kd<4.5)B1=vec3(0.,.004,.0165);else{B1=vec3(.004,.014,.0145);B2=vec3(-.018,-.012,.0062);}
+  // the trunk: spine, ribs, lungs and heart over a belly full of gut. The head: skull, and what's in it
+  if(kd>5.5&&kd<6.5){B1=vec3(0.,0.,.0185);B2=vec3(0.);float h=clamp((vCut.z-15.6)/.8,0.,1.),in1=smoothstep(.82,.77,rr),fr=smoothstep(.016,.032,p.y);vec2 q=vec2(p.x,p.y+h*.5)*46.;
+    float bl1=smoothstep(.1,.16,h)*(1.-smoothstep(.5,.54,h))*in1*max(fr,smoothstep(.03,.05,abs(p.x))),v=sin(q.y*1.25+1.9*sin(q.x*.85+vn(q*.35)*3.)),tb=sqrt(max(0.,1.-v*v));vec3 gc=mix(vec3(.13,.012,.012),mix(vec3(.43,.17,.12),vec3(.36,.1,.09),vn(q*.4)),tb);gc=mix(gc,vec3(.5,.32,.12),smoothstep(.72,.85,vn(q*.7+9.))*.6);c=mix(c,gc,bl1);bh+=bl1*tb*.004;
+    float ch=smoothstep(.55,.59,h)*(1.-smoothstep(.93,.97,h)),lu=smoothstep(1.05,.98,length((vec2(abs(p.x),p.y)-vec2(.07,.055))/vec2(.055,.078)))*ch*in1;c=mix(c,mix(vec3(.3,.07,.07),vec3(.44,.17,.15),vn(np*900.)*.6+m1*.4),lu);bh-=lu*vn(np*900.)*.0012;
+    float hd=length((vec2(p.x-.014,p.y-.085))/vec2(.04,.034)),he=smoothstep(1.04,.97,hd)*smoothstep(.6,.63,h)*(1.-smoothstep(.78,.81,h));c=mix(c,mix(vec3(.2,.008,.01),vec3(.03,.001,.002),smoothstep(.55,.45,hd)),he);
+    float rb=smoothstep(.79,.805,rr)*(1.-smoothstep(.865,.88,rr))*smoothstep(.5,.54,h)*smoothstep(.42,.5,abs(fract(h*8.+abs(atan(p.x,-p.y))*.8)-.5)*2.);c=mix(c,mix(vec3(.62,.5,.34),vec3(.4,.2,.12),m2*.6),rb);bh+=rb*.004;
+    float pv=smoothstep(1.06,.98,length(vec2(abs(p.x)-.078,p.y-.02)/vec2(.036,.022)))*(1.-smoothstep(.13,.17,h));c=mix(c,mix(vec3(.6,.47,.32),vec3(.36,.12,.09),m1),pv);bh+=pv*.003;}
+  if(kd>6.5){B1=vec3(0.);B2=vec3(0.);float sk=smoothstep(.79,.81,rr)*(1.-smoothstep(.885,.905,rr)),br=smoothstep(.79,.77,rr)*smoothstep(-.02,-.008,p.x);vec2 q=p*150.;float w=abs(sin(q.x+2.2*sin(q.y*.7+vn(q*.3)*4.)));vec3 bc=mix(vec3(.1,.012,.012),mix(vec3(.46,.25,.21),vec3(.4,.17,.15),m1),smoothstep(.08,.5,w));c=mix(c,bc,br);bh+=br*smoothstep(0.,.5,w)*.0028;
+    float ms=(1.-smoothstep(-.02,-.008,p.x)),nz=smoothstep(1.1,.9,length((p-vec2(-.035,.055))/vec2(.014,.03)))*ms,mt=smoothstep(1.1,.9,length((p-vec2(-.072,.05))/vec2(.008,.036)))*ms;c=mix(c,vec3(.03,.002,.003),max(nz,mt));float tt=smoothstep(1.1,.9,length((vec2(abs(p.x+.072)-.011,p.y-.082))/vec2(.006,.006)))*ms;c=mix(c,vec3(.68,.6,.45),tt);
+    c=mix(c,mix(vec3(.64,.53,.37),vec3(.42,.2,.13),m2*.6),sk*max(br,smoothstep(-.03,-.01,p.x)));bh+=sk*.003;}
   for(int k=0;k<2;k++){vec3 b=k==0?B1:B2;if(b.z<=0.)continue;float d=length(p-b.xy)*(1.+(vn(normalize(p-b.xy+1e-5)*2.3+kd*5.+float(k))-.5)*.32),s=smoothstep(b.z+.0009,b.z-.0009,d),mw=smoothstep(b.z*.6,b.z*.5,d);vec3 bc=mix(vec3(.62,.5,.34),vec3(.45,.27,.16),m2);bc=mix(bc,vec3(.15,.012,.012)*(.6+m3),mw);c=mix(c,vec3(.05,.003,.004),smoothstep(b.z+.005,b.z,d)*(1.-s)*.8);c=mix(c,bc,s);bh+=s*.004-mw*.0035;}
   if(kd>2.5&&kd<3.5){float d=length((p-vec2(0.,.03))*vec2(1.,1.15)),tr=smoothstep(.0118,.0108,d),io=smoothstep(.0088,.0078,d);c=mix(c,mix(vec3(.5,.36,.3),vec3(.008,.0006,.0008),io),tr);bh+=tr*.002-io*.008;for(int k=0;k<2;k++){float e=length(p-vec2(k==0?.03:-.03,.008));c=mix(c,vec3(.33,.1,.08),smoothstep(.0052,.0044,e));c=mix(c,vec3(.02,.0008,.001),smoothstep(.0031,.0025,e));}}
   // and blood over most of it
-  float bl=smoothstep(.36,.62,fbm(p*38.+21.+kd*3.));c=mix(c,vec3(.085,.0025,.0035),bl*.66);diffuseColor=vec4(c,1.);wetAmt=2.4+bl*2.2;wH=bh*(1.-bl*.4);}`,
+  float bl=smoothstep(.36,.62,fbm(np*38.+21.+kd*3.));c=mix(c,vec3(.085,.0025,.0035),bl*(kd>5.5?.42:.66));diffuseColor=vec4(c,1.);wetAmt=2.4+bl*2.2;wH=bh*(1.-bl*.4);}`,
 RELIEF_GLSL=`{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),R1=cross(sy,normal),R2=cross(normal,sx);float dt=dot(sx,R1),nr=clamp(1.5-length(vViewPosition)*.1,0.,1.);vec3 gr=sign(dt)*(dFdx(wH)*R1+dFdy(wH)*R2);float lg=length(gr),cap=abs(dt)*1.6;if(lg>cap)gr*=cap/lg;normal=normalize(abs(dt)*normal-gr*nr);}`;
 // what you hit them with doesn't stay clean either
 function bloody(p){if(!Blood.on)return;const M=MEL[p.gun],m=p.guns&&p.guns[p.gun];if(!M||!m||!m.geometry)return;p.goreT=G.time+150;if(m.userData.gore)return;const g=m.geometry.clone(),P=g.attributes.position,C=g.attributes.color;m.userData.gore=m.geometry;for(let i=0;i<P.count;i++){const z=P.getZ(i),k=cl((z/M.len-.52)*3+Math.sin(z*91+P.getY(i)*160)*.7,0,1)*.88;C.setXYZ(i,lerp(C.getX(i),.17,k),lerp(C.getY(i),.004,k),lerp(C.getZ(i),.007,k))}m.geometry=g}
