@@ -196,7 +196,7 @@ class Car{
   // arcade handling: grip pulls sideways speed away, handbrake lets it slide
   drive(dt,thr,st,hb,onHit,boost=0,tuned=0){
     const s=Math.sin(this.h),c=Math.cos(this.h);let vf=this.vx*s+this.vz*c,vl=-this.vx*c+this.vz*s;
-    const sand=!(this.z<-HALF-13)&&!inSlab(this.x,this.z)&&!(this.z>RZ0&&this.z<RZ1)&&Math.max(Math.abs(this.x),Math.abs(this.z))>HALF+ROAD+6,max=this.max*(sand?.55:1)*(1+boost*.55+tuned*.12),mine=this===G.car,wet=ENV.uWet.value;
+    const sand=this.x>1500?Bush.on&&Bush.rough(this.x,this.z):!(this.z<-HALF-13)&&!inSlab(this.x,this.z)&&!(this.z>RZ0&&this.z<RZ1)&&Math.max(Math.abs(this.x),Math.abs(this.z))>HALF+ROAD+6,max=this.max*(sand?.55:1)*(1+boost*.55+tuned*.12),mine=this===G.car,wet=ENV.uWet.value;
     if(this.hp<=0||this.sink)thr=0;
     if(this.air){thr=st=0;hb=false}
     if(mine&&!this.air&&!this.sink){vf=this.tyres(dt,thr,st,hb,boost,tuned,max,sand,wet)}else{this.wa=undefined;if(thr>0)vf+=(vf<0?26:this.acc*(this.ai?.mode==='race'?.82:1)*(1+boost*(.6+1.1*cl(vf/14,0,1))+tuned*.22)*(1-cl(vf/max,0,1)))*thr*dt;else if(thr<0)vf+=(vf>0?28:this.acc*.7*(1-cl(-vf/10,0,1)))*thr*dt;

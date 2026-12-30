@@ -72,7 +72,7 @@ function fitOut({sh,B,wall,g,W,f0,r2,V,F,H,dry,again,boxes}){
   // ---------------------------------------------------------------- the plan: counter across the back, somebody behind it, room to walk
   const cz=zb+1.55,cx1=hw-.02,cx0=Math.max(-hw+(F.back?1.45:.85),hw-(hw>4?4.2:3.4)),cw=cx1-cx0,cx=(cx0+cx1)/2,ct=.95,winD=D>=4.5?.42:.26,wz=4.55-winD/2,L0=cx0>-hw+1.6?zb+.42:cz+1.2,L1=F.side?L0:3.15,R0=cz+1.15,R1=F.flip?3.15:4.5-winD-.1,free=2*hw-.76,
     A={grocery:0xb9bec2,liquor:0x3a2418,cafe:0x4a3224,bakery:0xc8a070,barber:0x23262a,tech:0xe8eaec,books:0x4a2f1a,clothes:0xb08a5c,shoes:0xe8e2d6,florist:0x7a5836,laundry:0xdfe4e6,green:0x7a5836,toys:0x3f8fd0,diner:0x8a1c1c,med:0xdfe8e6,parts:0x2e3338,jewel:0x2a1c18,curio:0x5a3a22}[k],wood=['jewel','curio','liquor','cafe','bakery','books','clothes','florist','green'].includes(k);
-  sh.clerk=[cx,zb+.92];sh.till=[cx,cz+.75];sh.desk=[cx,cz+.9];sh.ch=0;
+  sh.reg=[cx1-.42,cz-.02,0,-1,ct];sh.clerk=[cx,zb+.92];sh.till=[cx,cz+.75];sh.desk=[cx,cz+.9];sh.ch=0;
   B(cw,ct-.05,.54,A,wood?4:k==='diner'||k==='toys'?11:0,cx,(ct-.05)/2,cz);B(cw+.04,.05,.64,k==='bakery'||k==='florist'||k==='shoes'?0xb4ada0:wood?0x2f2018:0x33363a,k==='bakery'||k==='florist'?8:11,cx,ct-.025,cz);B(cw,.09,.5,0x1c1d20,11,cx,.045,cz-.0);wall(cx0,cx1+.1,cz-.31,cz+.31,ct);
   for(let i=0,n=Math.max(2,Math.round(cw/.62));i<n;i++){const x=cx0+(i+.5)*cw/n;B(cw/n-.07,ct-.24,.02,new T3.Color(A).multiplyScalar(wood?1.25:.88).getHex(),wood?4:0,x,(ct+.02)/2,cz+.275)}
   mdl('register',cx1-.42,ct,cz-.02,Math.PI,.72);face('pay',.26,.104,cx1-.42,ct+.5,cz+.23,0);B(.27,.114,.01,0x2a1c12,4,cx1-.42,ct+.5,cz+.222);

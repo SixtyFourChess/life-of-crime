@@ -1,0 +1,75 @@
+// Holding up a shop. The clerk does the work and you watch them do it: hands up, over to the register, drawer out, notes into a bag a fistful at a time, bag across the counter.
+// They're frightened, so they're slow, and they drop things. Some of them have a button under the counter. One or two have something else under there.
+// Nobody behind the counter? Then it's your hands in the drawer.
+const Heist={
+  tray(){const b=new Batch('color');b.add(dye(new T3.BoxGeometry(.38,.012,.34),0x24262a),0,-.02,0);for(const s of[-1,1])b.add(dye(new T3.BoxGeometry(.012,.07,.34),0x2c2f34),s*.19,.005,0);b.add(dye(new T3.BoxGeometry(.4,.085,.014),0x34373d),0,.006,.172);b.add(dye(new T3.BoxGeometry(.09,.012,.01),0x9a9da2),0,.012,.183);for(let i=0;i<5;i++){const x=-.148+i*.074;if(i)b.add(dye(new T3.BoxGeometry(.004,.045,.19),0x3a3e44),x-.037,.002,-.05);b.add(dye(new T3.BoxGeometry(.062,.006,.06),0x4a4e55),x,-.01,.115);for(let k=0;k<5;k++)b.add(dye(new T3.CylinderGeometry(.011,.011,.004,10),[0xb9bcc0,0xa9773e,0xc9c9c4,0xc2a24a,0xb0b3b8][i]),x+(k%3-1)*.018,-.004+(k>2?.004:0),.1+(k%2)*.028)}
+    const g=new T3.Group(),t=b.mesh(new T3.MeshLambertMaterial({vertexColors:true}));g.add(t);g.notes=[];for(let i=0;i<5;i++){const q=new Batch('color');for(let k=0;k<7;k++)q.add(dye(new T3.BoxGeometry(.06,.0035,.15),[0x8fa386,0x7f9678,0x9aab8c,0xa8b39a,0x86987c][(i+k)%5]),-.148+i*.074+R(-.003,.003),-.01+k*.0045,-.052+R(-.004,.004),R(-.03,.03));const m=q.mesh(t.material);g.notes.push(m);g.add(m)}return g},
+  // a thin white carrier that stands up better the more there is in it
+  sack(){const g=new T3.BoxGeometry(.3,.3,.19,8,7,6),P=g.attributes.position,I=g.index.array,J=[];for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i)+.15,z=P.getZ(i),k=y/.3,c=Math.sin(x*41+y*23)*.007+Math.sin(z*37-y*31+x*13)*.007;P.setXYZ(i,x*(1.05-.24*k*k)+c,y+(k>.95?.018*Math.sin(x*30)+.012*Math.sin(z*41):0),z*(1.1-.5*k*k)+c)}for(let t=0;t<I.length;t+=3)if(!(P.getY(I[t])>.27&&P.getY(I[t+1])>.27&&P.getY(I[t+2])>.27))J.push(I[t],I[t+1],I[t+2]);g.setIndex(J);g.computeVertexNormals();const G=new T3.Group(),m=new T3.Mesh(g,this.sm||(this.sm=new T3.MeshStandardMaterial({color:0xe9e7e1,roughness:.42,side:T3.DoubleSide,transparent:true,opacity:.93})));m.castShadow=m.receiveShadow=true;G.add(m);const b=new Batch('color');for(let k=0;k<16;k++){const q=new T3.BoxGeometry(.066,.002,.15);q.rotateX(R(-.9,.9));q.rotateZ(R(-.8,.8));b.add(dye(q,[0x8fa386,0x7f9678,0xa8b39a][k%3]),R(-.08,.08),R(.12,.235),R(-.035,.035),R(0,6))}G.cash=b.mesh(new T3.MeshLambertMaterial({vertexColors:true}));G.cash.visible=false;G.add(G.cash);G.skin=m;return G},
+  can(s){return s&&s.shop&&s.shop.reg&&s.shop.W},
+  start(s){const sh=s.shop,c0=clerkOf(sh),c=c0&&!c0.rag&&(c0.state==='life'||c0.state==='hands'||G.wi&&/^(cower|call|walk)$/.test(c0.state)&&Math.hypot(sh.W(...sh.clerk)[0]-c0.x,sh.W(...sh.clerk)[1]-c0.z)<2.2)?c0:null,[rx,rz,nx,nz,ry]=sh.reg,W=(x,z)=>{const q=sh.W(x,z);return{x:q[0],z:q[1]}},A=W(rx,rz),B=W(rx+nx,rz+nz),N={x:B.x-A.x,z:B.z-A.z},y=(c||player).y+ry;
+    if(!c&&dist(A,player)>2.1){toast('Get to the register');return false}
+    const T={x:N.z,z:-N.x},C=c||player,sd=Math.sign((W(...sh.clerk).x-A.x)*T.x+(W(...sh.clerk).z-A.z)*T.z)||1,al=sd*cl(Math.abs((player.x-A.x)*T.x+(player.z-A.z)*T.z),.42,.8),r=G.rob={s,sh,c,A,N,T,y,t:0,pt:0,ph:c?'up':'self',fx:1,n:0,N0:4+(Math.random()*4|0),cash:0,cy:.95,open:0,slack:0,say:'',st:{x:A.x+N.x*.66,z:A.z+N.z*.66},bg:{x:A.x+T.x*al,y,z:A.z+T.z*al},push:0,tot:sh.jew?R(150,420):R(70,390)};
+    const g=r.g=this.tray();g.rotation.y=Math.atan2(N.x,N.z);scene.add(g);g.visible=false;
+    if(c){r.bag=this.sack();r.bag.rotation.y=g.rotation.y+R(-.2,.2);r.bag.visible=false;scene.add(r.bag);c.state='hands';c.t=20;tidy(c);c.sit=c.phone=0;c.loop=null;Chat.me('p_rob');setTimeout(()=>{if(!c.removed&&c.state==='hands')speak(c,'gun')},1300);r.fate=Math.random();r.btn=Math.random()<.34?R(3,8):0;
+      // everybody else in here has their own idea
+      for(const p of people)if(p!==c&&p.kind==='civ'&&!p.cap&&!p.rag&&p.state!=='dead'&&!p.team&&inShop(sh,p.x,p.z)){tidy(p);p.sit=p.phone=0;p.state=Math.random()<.6?'cower':'flee';p.t=R(9,16);p.from={x:player.x,z:player.z};speak(p,'gun',R(.2,1))}scare(player,12)}
+    s.ready=G.time+150;crime(G.wi?'Armed robbery':'Shop robbery',1500,c?1.7:2.4);return true},
+  ph(r,n){r.ph=n;r.pt=0},
+  end(r,why){if(G.rob===r)G.rob=null;for(const m of[r.g,r.bag])if(m){scene.remove(m);m.traverse(o=>o.geometry&&o.geometry.dispose())}const c=r.c;if(c&&!c.removed&&c.gun==='It_cash')c.hold(null);if(c&&c.mv)Mv.stop(c);if(player.mv&&/^(till|snatch|jimmy)$/.test(player.mv.n))Mv.stop(player);if(why)toast(why);if(r.paid)save()},
+  // word gets out, one way or the other
+  tell(r,say){if(r.told)return;r.told=1;if(say)toast(say,'crime');crime('Robbery reported',0,2.1,r.A)},
+  // the bag's there. Take it now, however much is in it
+  use(){const r=G.rob;if(!r||!r.bag||r.ph==='away')return;if(!r.n)return toast('There\'s nothing in it yet');if(Math.hypot(player.x-r.bg.x,player.z-r.bg.z)>1.9)return toast('You can\'t reach it from there');this.take(r)},
+  take(r){this.ph(r,'away');player.act=null;player.h=Math.atan2(r.bg.x-player.x,r.bg.z-player.z);Mv.go(player,'snatch',{r});Snd.play('cloth',.5)},
+  step(dt){const r=G.rob,p=player,c=r.c;r.t+=dt;r.pt+=dt;const D=dist(r.A,p);
+    if(r.ph!=='away'&&(G.car||p.rag||p.state==='dead'||D>4.8)){if(c&&c.state==='hands'){c.t=R(1,3);setTimeout(()=>{if(c.state!=='dead'&&!c.rag&&!c.removed)this.tell(r)},4000)}return this.end(r,p.state==='dead'?'':'You left before you had the money')}
+    r.open=damp(r.open,r.pull?1:0,r.pull?13:6,dt);r.g.visible=r.open>.02;r.g.position.set(r.A.x+r.N.x*(.02+.27*r.open),r.y+.045,r.A.z+r.N.z*(.02+.27*r.open));r.g.notes.forEach((m,i)=>{const k=cl(1-(r.n/(r.N0+.01))*1.25+((i*3)%5)*.09-.05,0,1);m.visible=k>.06;m.scale.y=Math.max(.05,k)});
+    if(r.bag&&r.ph!=='away'){const f=r.n/r.N0;r.bag.position.set(r.bg.x,r.bg.y,r.bg.z);r.bag.scale.set(1,lerp(.5,1,Math.min(1,f*1.6)),1);r.bag.cash.visible=r.n>1}
+    if(c&&r.ph!=='away'){
+      if(c.removed||c.state==='dead'||c.rag||c.state!=='hands'){if(c.state==='hunt'||c.state==='fight')return this.end(r);if(c.mv)Mv.stop(c);if(r.n){r.say='The bag\'s on the counter. Take it';if(Math.hypot(p.x-r.bg.x,p.z-r.bg.z)<1.5&&r.pt>.8)this.take(r);return}r.c=null;if(r.bag)r.bag.visible=false;this.ph(r,'self');return}
+      c.t=12;c.shaky=1;if(Fear.held()==='gun')aimT=Math.max(aimT,.6);
+      if(r.btn&&r.ph!=='up'&&(r.btn-=dt)<=0){r.btn=0;this.tell(r,'They\'ve hit the silent alarm')}
+      // take your eyes off them and they stop
+      const e=Math.abs(angd(yaw,Math.atan2(c.x-p.x,c.z-p.z)));r.slack=e>1.25?r.slack+dt:Math.max(0,r.slack-dt*3);if(r.slack>4){this.tell(r,'They ducked and hit the alarm');c.state='cower';c.t=14;c.from={x:p.x,z:p.z};r.slack=0;return}}
+    if(r.ph==='self')this.self(r,dt,D);
+    else if(r.ph==='push'){r.push=Mv.s(.1,.75,r.pt);r.bg.x=r.b0.x-r.N.x*.2*r.push;r.bg.z=r.b0.z-r.N.z*.2*r.push;if(r.pt>1)this.ph(r,'wait')}
+    else if(r.ph==='wait'){r.say='Take the bag';if(r.pt>.35&&Math.hypot(p.x-r.bg.x,p.z-r.bg.z)<1.55)this.take(r)}
+    else if(r.ph==='away')this.away(r,dt)},
+  away(r,dt){const p=player,b=r.bag;r.say='';if(r.pt<.46)return;if(!r.paid){r.paid=1;const f=r.n/r.N0,jw=r.sh.jew;haul(Math.round(r.cash),jw&&f>.6?pocket([['Diamond ring',R(500,1300)|0],['Gold chain',R(200,600)|0],['Good watch',R(300,900)|0]]):[],r.s.name);const c=r.c;if(c&&!c.removed&&c.state==='hands'){c.t=R(5,9);if(!r.told)setTimeout(()=>{if(!c.removed&&!c.rag&&c.state!=='dead')this.tell(r,'The clerk is on the phone to the police')},R(6000,11000))}}
+    if(p.rag||p.state==='dead')return this.end(r);p.root.updateMatrixWorld(true);const h=Mv.bone(p,'HandL',Mv.Z0||(Mv.Z0=new T3.Vector3()));b.position.set(h.x,h.y-.27*b.scale.y,h.z);b.rotation.y=p.h;b.rotation.z=.12*Math.sin(r.t*9)*Math.min(1,p.sp);if(r.pt>2.6||G.car)this.end(r)},
+  // on your own: jimmy it, then a fistful at a time into your jacket
+  self(r,dt,D){const p=player,k=ctl();if(r.pt>.3&&Math.hypot(k.f,k.s)>.3){const n=r.n;if(n&&!r.paid){r.paid=1;haul(Math.round(r.cash),[],r.s.name)}return this.end(r,n?'':'You walked away from the register')}
+    if(D>2.3)return this.end(r,'Get closer to the register');p.turn(Math.atan2(r.A.x-p.x,r.A.z-p.z),9,dt);if(D>.72&&r.pt<1.3)p.move((r.A.x-p.x)/D*1.5,(r.A.z-p.z)/D*1.5,dt);
+    if(!r.pull){r.say='Forcing the drawer';if(!r.jm){r.jm=1;p.act=null;Mv.go(p,'jimmy',{r,d:1.5});Snd.play('metal',.5)}if(r.pt>1.35){r.pull=1;r.c0=r.pt;Snd.till();G.shake=Math.max(G.shake||0,.12);Mv.go(p,'till',{r,own:1,d:99})}return}
+    if(r.c0==null){r.c0=r.pt;p.act=null;Mv.go(p,'till',{r,own:1,d:99})}const n=Math.max(0,Math.min(r.N0,(r.pt-r.c0-.25)/r.cy|0));r.say=`Emptying the register ${Math.min(99,Math.round((r.pt-r.c0)/(r.N0*r.cy+.3)*100))}%`;if(n>r.n){r.n=n;r.cash+=r.tot/r.N0*R(.75,1.25);Snd.play('notes',.45,{rate:R(.9,1.15)})}if(r.pt-r.c0>r.N0*r.cy+.3){r.paid=1;const jw=r.sh.jew;haul(Math.round(r.cash),jw?pocket([['Gold chain',R(200,600)|0],['Ring',R(120,460)|0]]):[],r.s.name);this.end(r)}},
+  // the clerk's side of it. Returns how high their hands are
+  clerk(c,dt){const r=G.rob,p=player,me=Math.atan2(p.x-c.x,p.z-c.z),face=h=>c.turn(h,7,dt),RG=Math.atan2(r.A.x+r.N.x*.1-c.x,r.A.z+r.N.z*.1-c.z),paused=r.slack>.8;c.sp=r.ph==='go'?c.sp:damp(c.sp,0,9,dt);c.loop=null;
+    if(r.ph==='up'){face(me);r.say='Keep the gun on them';if(r.pt>1.7){if(r.fate<.065&&r.sh.type!=='law'){this.ph(r,'under');Mv.go(c,'under',{r,d:1.5});return 0}this.ph(r,'go');speak(c,'beg')}return 1}
+    if(r.ph==='under'){r.say='They\'re reaching for something';face(RG);if(r.pt>1.15){this.end(r,'They had a shotgun under there');armClerk(c)}return 0}
+    if(r.ph==='go'){r.say='They\'re opening the register';const d=Math.hypot(r.st.x-c.x,r.st.z-c.z);r.jam=d>(r.ld??9)-.004?(r.jam||0)+dt:0;r.ld=d;if(d>.14&&r.pt<4&&r.jam<.3){walkTo(c,r.st.x,r.st.z,1.5,dt);return.55}c.sp=0;face(RG);if(Math.abs(angd(c.h,RG))<.3){this.ph(r,'open');Mv.go(c,'jimmy',{r,d:1.15,soft:1})}return.2}
+    if(r.ph==='open'){face(RG);if(r.pt>.75&&!r.pull){r.pull=1;Snd.till();r.bag.visible=true;Snd.play('cloth',.5)}if(r.pt>1.15){this.ph(r,'fill');r.ft=0;Mv.go(c,'till',{r,d:999})}return 0}
+    if(r.ph==='fill'){c.sp=0;face(RG+.35*angd(RG,Math.atan2(r.bg.x-c.x,r.bg.z-c.z)));r.say=paused?'Keep the gun on them':`Filling the bag ${Math.round(r.n/r.N0*100)}%`;if(paused||!c.mv)return paused?.4:(Mv.go(c,'till',{r,d:999}),0);if(r.drop>0){r.drop-=dt;return 0}
+      r.ft+=dt*(G.wi?1:.75);const n=r.ft/r.cy|0;if(n>r.n){r.n=n;r.cash+=r.tot/r.N0*R(.75,1.25);Snd.play('notes',.4*Snd.near(dist(c,p),14),{rate:R(.9,1.15)});if(Math.random()<.16&&n<r.N0){r.drop=.9;speak(c,'beg');for(let i=0;i<7;i++)puff(r.bg.x+R(-.1,.1),r.y+.2,r.bg.z+R(-.1,.1),R(-.6,.6),R(.3,1.1),R(-.6,.6),R(.025,.04),R(.7,1.3),0x8fa386,0,2.4)}}
+      if(r.n>=r.N0){this.ph(r,'push');r.b0={...r.bg};r.pull=0;Mv.go(c,'shove',{r});if(c.gun==='It_cash')c.hold(null);Snd.play('cloth',.7)}return 0}
+    if(r.ph==='push'){face(Math.atan2(r.bg.x-c.x,r.bg.z-c.z));r.say='Take the bag';return 0}
+    face(me);return 1}
+};
+{const s=Mv.s,W=(p,q,y,e,w,ox=.7,oy=-.5,oz=-.3)=>reach(p,e,Mv.at(p,q.x,y,q.z),w,e*ox,oy,oz);
+Object.assign(Mv.L,{
+  // one hand holds the bag open, the other goes back and forth to the drawer. Hands don't hold still when somebody's pointing a gun at them
+  till:{d:99,f(p,m,u,w){const r=m.r;if(G.rob!==r){m.d=m.t+.2;return}const own=m.own,gun=own&&!!G.wi,slow=r.slack>.8||r.drop>0,c=own?((m.t)%r.cy)/r.cy:(r.ft%r.cy)/r.cy,a=slow?0:s(0,.3,c)*(1-s(.46,.78,c)),j=own?0:Math.sin(m.t*37)*.008+Math.sin(m.t*23)*.006,i=(own?m.t/r.cy|0:r.n)*2%5,D={x:r.A.x+r.N.x*.24+r.T.x*(i-2)*.055,z:r.A.z+r.N.z*.24+r.T.z*(i-2)*.055},up=Math.sin(cl((c-.3)/.45,0,1)*Math.PI)*.13;Mv.rot(p,1,.12*w,0,0);Mv.rot(p,2,.13*w,0,0);Mv.rot(p,5,.28*w,j*2,0);
+    if(own){p.root.updateMatrixWorld(true);const h=Mv.bone(p,'Chest',v4),e=gun?1:-1,x=h.x+Math.sin(p.h)*.17,z=h.z+Math.cos(p.h)*.17;W(p,{x:lerp(x,D.x,a),z:lerp(z,D.z,a)},lerp(h.y+.02,r.y+.09,a)+up*.3,e,w);if(!gun)W(p,{x:r.A.x+r.N.x*.2-r.T.x*.2,z:r.A.z+r.N.z*.2-r.T.z*.2},r.y+.06,1,w*.9);return}
+    const q={x:lerp(r.bg.x,D.x,a)+j,z:lerp(r.bg.z,D.z,a)+j},y=lerp(r.y+.3,r.y+.075,a)+up;W(p,q,y,-1,w);const L=Mv.at(p,r.bg.x,0,r.bg.z);if(L.x>-.45)W(p,{x:r.bg.x+r.T.x*.1,z:r.bg.z+r.T.z*.1},r.y+.2+j,1,w*.95);const has=!slow&&c>.34&&c<.74;if(has!==!!m.has){m.has=has;p.hold(has?'It_cash':null)}}},
+  // keys, or the end of something flat
+  jimmy:{d:1.5,f(p,m,u,w){const r=m.r,k=s(0,.2,u)*(1-s(.88,1,u)),j=m.soft?Math.sin(m.t*33)*.012:Math.sin(m.t*21)*.03*s(.3,.5,u),pl=s(.6,.75,u)*.16;Mv.rot(p,1,.14*k*w,0,0);Mv.rot(p,2,.12*k*w,0,0);const e=!m.soft&&G.wi&&p===player?1:-1;W(p,{x:r.A.x+r.N.x*(.2+pl)+j,z:r.A.z+r.N.z*(.2+pl)+j},r.y+(m.soft&&u<.5?.24:.06),e,k*w);if(m.soft||!G.wi)W(p,{x:r.A.x+r.N.x*.2+r.T.x*.16*e,z:r.A.z+r.N.z*.2+r.T.z*.16*e},r.y+.1+j,-e,k*w*.9)}},
+  shove:{d:1.25,f(p,m,u,w){const r=m.r,k=s(0,.2,u)*(1-s(.78,1,u));Mv.rot(p,1,.2*k*w,0,0);Mv.rot(p,2,.16*k*w,0,0);for(const e of[-1,1])W(p,{x:r.bg.x+r.N.x*.1+r.T.x*.1*e,z:r.bg.z+r.N.z*.1+r.T.z*.1*e},r.y+.13,Mv.at(p,r.bg.x+r.T.x*.1*e,0,r.bg.z+r.T.z*.1*e).x>Mv.at(p,r.bg.x,0,r.bg.z).x?1:-1,k*w)}},
+  under:{d:1.5,f(p,m,u,w){const k=s(0,.4,u);Mv.squat(p,.45*k*w,1);for(const e of[-1,1])reach(p,e,Mv.T.set(-e*-.12,.55,.42),k*w,e*.6,-.3,-.4)}},
+  snatch:{d:1.1,f(p,m,u,w){const r=m.r,k=s(.02,.42,u)*(1-s(.62,1,u));Mv.rot(p,1,.16*k*w,0,0);Mv.rot(p,2,.14*k*w,0,0);if(r.pt<.46)W(p,r.bg,r.y+.26,1,k*w);else reach(p,1,Mv.T.set(.3,.98,.16),(1-s(.7,1,u))*w,.7,-.3,-.5)}},
+  // the second thing you ask for: off the wrist, or out of the other pocket
+  give2:{d:3,f(p,m,u,w){const j=Math.sin(m.t*31)*.008,b=s(.5,.64,u),a=s(0,.16,u)*(1-b);if(m.wrist){reach(p,1,Mv.T.set(.05,1.12+j,.27),a*w,.8,-.5,-.2);reach(p,-1,Mv.T.set(lerp(.0,-.06,b)+j,lerp(1.13,1.2,b),lerp(.31,.5,b)),Math.max(a,b)*w,-.8,-.4,-.4);Mv.rot(p,5,.3*a*w,0,0)}else reach(p,-1,Mv.T.set(lerp(-.2,-.06,b),lerp(.92,1.2,b)+j,lerp(-.06,.5,b)+j),Math.max(a,b)*w,-.8,-.4,-.5);if(b>.02&&!m.out){m.out=1;p.hold(m.prop)}}}
+})}
+// anyone with their hands up at the wrong end of a gun shakes
+{const a0=Person.prototype.animate;Person.prototype.animate=function(dt){const r=a0.call(this,dt);if(this.hands>.5&&this!==player&&!this.rag&&!(this.far&&this.fd)&&this.rig){const t=G.time*1.0+(this.cid||0),k=(this.hands-.5)*2*(this.shaky?1:.55);Mv.rot(this,1,.035*k*Math.sin(t*2.3),.02*k*Math.sin(t*1.7),0);Mv.rot(this,5,.03*k*Math.sin(t*19),.035*k*Math.sin(t*2.9),0);for(const i of[7,11])if(this.rig.b[i])Mv.rot(this,i,.022*k*Math.sin(t*41+i),0,.022*k*Math.sin(t*37+i*2))}return r}}
+{const f0=robPlace;robPlace=function(s){if(G.rob&&G.rob.fx)return Heist.use();if(!Heist.can(s))return f0(s);if(s.ready>G.time)return toast('Already cleaned out. Come back later.');const c=clerkOf(s.shop);if(c&&c.state==='life'&&!G.wi)return toast('Point a gun at the clerk, or hit them, if you want the till');Heist.start(s)}}
+{const u0=use;use=function(...a){return G.rob&&G.rob.fx&&!G.car?Heist.use():u0.apply(this,a)}}

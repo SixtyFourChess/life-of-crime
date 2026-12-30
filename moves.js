@@ -63,12 +63,14 @@ const Rob={
   bolt(q){if(q.removed||q.state==='dead'||q.rag)return;q.mv&&Mv.stop(q);if(q.gun==='It_wallet')q.hold(null);q.state='flee';q.t=14;q.hands=0;q.from={x:player.x,z:player.z}},
   // hands up, wallet out. They do it at their own speed, and everybody else is already running
   holdup(q,arm){tidy(q);q.sit=q.phone=0;q.state='hands';q.t=9;q.calm=0;Chat.me('p_rob');speak(q,arm==='gun'?'mug':'sawblade');crime('Mugging',250,.9,q);scare(player,15);
-    const nervy=Math.random()<(arm==='gun'?.07:.16);let sh=0;
-    this.go('hold',q,4.3,{say:'Robbing',r:arm==='gun'?4.2:2.5,tick:()=>{const m=G.mug;q.t=6;q.state='hands';q.turn(Math.atan2(player.x-q.x,player.z-q.z),7,1/60);q.sp=0;if(arm==='gun')aimT=Math.max(aimT,.6);
+    const nervy=Math.random()<(arm==='gun'?.07:.16),more=lootOf(q).length>0&&Math.random()<.7,big2=more&&lootOf(q).slice().sort((a,b)=>b[1]-a[1])[0][0],wr=more&&!/phone|tablet/i.test(big2);q.shaky=1;let sh=0;const drop=()=>{if(!q.removed&&/^(It_|Phone)/.test(q.gun||''))q.hold(null)};
+    this.go('hold',q,more?7.9:4.4,{say:'Robbing',r:arm==='gun'?4.2:2.5,tick:()=>{const m=G.mug;q.t=6;q.state='hands';q.turn(Math.atan2(player.x-q.x,player.z-q.z),7,1/60);q.sp=0;if(arm==='gun')aimT=Math.max(aimT,.6);
       if(nervy&&m.t>1.1){G.mug=null;Mv.stop(player);speak(q,'run');toast('They made a run for it','crime');this.bolt(q);return false}
       if(!sh&&m.t>.9){sh=1;Mv.go(q,'offer',{d:3.7});Snd.at=[q.x,q.z];Snd.play('cloth',.6)}
-      if(sh===1&&m.t>3){if(dist(q,player)>1.75){m.t=3;m.say='Step in and take it';m.wait=(m.wait||0)+1/60;if(q.mv)q.mv.t=Math.min(q.mv.t,2.6);return}m.say='Robbing';sh=2;Mv.go(player,'collect',{q})}},
-      quit:()=>this.bolt(q),done:()=>{q.robbed=true;const c=q.cash|0,L=lootOf(q);q.cash=0;haul(c,pocket(L,1+(Math.random()<.35?1:0)),'They hand over');speak(q,'mug',.5);this.bolt(q);save()}})},
+      if(sh===1&&m.t>3){if(dist(q,player)>1.75){m.t=3;m.say='Step in and take it';m.wait=(m.wait||0)+1/60;if(q.mv)q.mv.t=Math.min(q.mv.t,2.6);return}m.say='Robbing';sh=2;Mv.go(player,'collect',{q,f:drop})}
+      if(more&&sh===2&&m.t>4.2){sh=3;m.say=wr?'"And that. Take it off"':'"And the phone"';Mv.go(q,'give2',{prop:wr?'It_watch':'Phone',wrist:wr});Snd.at=[q.x,q.z];Snd.play('cloth',.5)}
+      if(sh===3&&m.t>6.5){if(dist(q,player)>1.75){m.t=6.5;m.say='Step in and take it';if(q.mv)q.mv.t=Math.min(q.mv.t,2.2);return}m.say='Robbing';sh=4;Mv.go(player,'collect',{q,f:drop})}},
+      quit:()=>this.bolt(q),done:()=>{q.robbed=true;const c=q.cash|0,L=lootOf(q);q.cash=0;haul(c,pocket(L,more?1:0),'They hand over');speak(q,'mug',.5);drop();if(Math.random()<.45){q.state='cower';q.t=R(8,14);q.from={x:player.x,z:player.z}}else{q.state='hands';q.t=R(.8,1.8)}save()}})},
   // no weapon: get hold of them and take it. Plenty of people won't have that
   grab(q){tidy(q);q.sit=q.phone=0;if(provoke(q,.85)){toast('They want a fight!');return crime('Mugging',250,.9,q)}
     Chat.me('p_rob');speak(q,'mug');crime('Mugging',250,.9,q);scare(player,9);q.state='hands';q.t=8;let sw=0;const str=Phys.of(q).str,me=Fit.d().str+Fit.d().box*.5,slip=cl(.24+(str-me)*.006,.05,.6);

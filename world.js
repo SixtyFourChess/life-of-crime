@@ -178,7 +178,8 @@ function buildWorld(scene){
 // ---- solid things
 const inSlab=(x,z)=>{if(Math.abs(x)>HALF||Math.abs(z)>HALF)return false;const b=blocks[blockAt(x)][blockAt(z)];return Math.abs(x-b.x)<SLAB&&Math.abs(z-b.z)<SLAB};
 const roam=[],fronts=[]; // blocks people can walk round, and building fronts that can carry a sign
-const groundY=(x,z)=>{if(x>1500)return x>4500?Bush.y(x,z):x>2200?.19:0;if(z>RZ0&&z<RZ1){const c=Math.abs(x),o=c-SHORE;if(c<HALF+ROAD){const k=bridgeAt(x);if(k>=0)return deckY(z)+(Math.abs(x-lineAt(k))>ROAD?.12:0)}const d=Math.min(z-RZ0,RZ1-z),q=o>0?-.1-Math.min(34,o)*.16:c<HALF+ROAD+6?.15:-.1;return d<4?q:Math.max(Math.min(-3.2,q),q-(d-4)*.5)}
+let TUN=null; // the tunnel out to the high country, once it's built
+const groundY=(x,z)=>{if(TUN&&z<-316&&z>TUN.z-38&&Math.abs(x-TUN.x)<5.2)return 0;if(x>1500)return x>4500?Bush.y(x,z):x>2200?.19:0;if(z>RZ0&&z<RZ1){const c=Math.abs(x),o=c-SHORE;if(c<HALF+ROAD){const k=bridgeAt(x);if(k>=0)return deckY(z)+(Math.abs(x-lineAt(k))>ROAD?.12:0)}const d=Math.min(z-RZ0,RZ1-z),q=o>0?-.1-Math.min(34,o)*.16:c<HALF+ROAD+6?.15:-.1;return d<4?q:Math.max(Math.min(-3.2,q),q-(d-4)*.5)}
   for(const q of isles)if(q.r?Math.hypot(x-q.x,z-q.z)<q.r:x>q.x0&&x<q.x1&&z>q.z0&&z<q.z1)return q.y;
   if(inSlab(x,z)){const b=blocks[blockAt(x)][blockAt(z)];if(b.hill)return.17+hillY(x,z,b);return Math.abs(x-b.x)<20&&Math.abs(z-b.z)<20?(b.kind==='park'?.185:.17):.15}const o=Math.max(Math.abs(x),Math.abs(z));if(z<-HALF-13||o>SHORE){const e=outBy(x,z);return e>0?-.1-Math.min(34,e)*.16:z<-HALF-13?-.03:-.1}return o>HALF+ROAD+6?-.1:0};
 // shops that are open to the street right now, and which one somebody is standing in

@@ -34,7 +34,7 @@ function buildShop(scene,b,sh,uv){if(HSTY[sh.type])return buildHome(scene,b,sh);
   const FOOD=med?[0xe9eeee,0xdfe8e4,0x2f8a6a,0xf4f4f0,0x3f78a8,0xe9eeee,0xc94f4a]:[0x8a3327,0xb88f3a,0x3d5f45,0x35536f,0xc9c4b6,0x7a5235,0xa85e30,0x4c3b52,0xb9b9b6,0x2c4a4a,0x6b6f3a],items=sh.items=sh.items||[],item=(k,mesh,x,y,z,sx,sz,ry=0,tilt=0)=>items.push({k,mesh,p:[x,y,z],s:[sx,sz],ry,tilt});
   if(F||sh.fk);else if(guns){
     // glass counter along the back, the clerk behind it
-    B(6.4,.9,.62,0x4b3524,4,-1,.45,-2.4);B(6.5,.05,.7,0x2a2320,11,-1,.93,-2.4);wall(-4.25,2.25,-2.75,-2.05,.95);sh.clerk=[-.9,-3.5];sh.till=[.95,-2.4];B(.42,.2,.36,0x1b1d20,11,1.5,1.05,-2.4);B(.34,.24,.03,0x8fd0ff,10,1.5,1.28,-2.5);
+    B(6.4,.9,.62,0x4b3524,4,-1,.45,-2.4);B(6.5,.05,.7,0x2a2320,11,-1,.93,-2.4);wall(-4.25,2.25,-2.75,-2.05,.95);sh.clerk=[-.9,-3.5];sh.till=[.95,-2.4];sh.reg=[1.5,-2.4,0,-1,.955];B(.42,.2,.36,0x1b1d20,11,1.5,1.05,-2.4);B(.34,.24,.03,0x8fd0ff,10,1.5,1.28,-2.5);
     // racks of long guns on the wall behind
     B(6.6,.05,.1,0x3a2a1c,4,-1,1.35,-4.74);B(6.6,.05,.1,0x3a2a1c,4,-1,2.35,-4.74);B(6.6,1.75,.03,0x5a4632,6,-1,1.95,-4.775);
     for(let i=0;i<20;i++){ln=0;LB(.34,.24,.26,2.65+(i%5)*.4,.14+(i/5|0)*.25,-4.55)}
@@ -49,7 +49,7 @@ function buildShop(scene,b,sh,uv){if(HSTY[sh.type])return buildHome(scene,b,sh);
   else if(V&&V.lay)FIT2[sh.type]({sh,B,wall,SH,g,W,f0,r2,goods,goodsZ,item,med},V.lay);
   else{
     // counter by the door
-    B(.7,.92,3,jew?0x2a2320:V?V.counter:0x9a8f7c,jew?4:0,2.35,.46,2.3);B(.8,.05,3.1,0x33302c,11,2.35,.95,2.3);wall(1.98,2.72,.75,3.85,.97);sh.clerk=[3.5,2.3];sh.till=[1.5,2.5];sh.desk=[1.35,2.4];B(.36,.14,.42,0x1b1d20,11,2.4,1.04,3.35);B(.03,.22,.32,0x1b1d20,11,2.44,1.24,3.35);B(.012,.18,.28,0x2a4a66,10,2.464,1.24,3.35);
+    B(.7,.92,3,jew?0x2a2320:V?V.counter:0x9a8f7c,jew?4:0,2.35,.46,2.3);B(.8,.05,3.1,0x33302c,11,2.35,.95,2.3);wall(1.98,2.72,.75,3.85,.97);sh.clerk=[3.5,2.3];sh.till=[1.5,2.5];sh.reg=[2.4,3.35,1,0,.975];sh.desk=[1.35,2.4];B(.36,.14,.42,0x1b1d20,11,2.4,1.04,3.35);B(.03,.22,.32,0x1b1d20,11,2.44,1.24,3.35);B(.012,.18,.28,0x2a4a66,10,2.464,1.24,3.35);
     B(.36,2,3,0x4a4d52,11,4.6,1,2.3);if(cloth)for(let y=.9;y<2;y+=.36)for(let i=0;i<8;i++)for(let q=0;q<3+(r2()*3|0);q++)B(.2,.05,.28,pickOf(r2,[0x2b4360,0x7c2a26,0x3d5a3f,0x23262a,0xc9c4b6,0x8a6a2c,0x5b3d5e,0x9a4b32]),2,4.4,y+.03+q*.052,1.08+i*.35);else if(jew)for(let y=.9;y<2;y+=.36)for(let i=0;i<7;i++){const z=1.1+i*.4;B(.2,.03,.3,0xb8a04a,11,4.4,y+.02,z);B(.06,.24,.28,0x1a1220,2,4.46,y+.15,z);const m=pickOf(r2,[0xe8c060,0xdfe6ee,0xe8c060]);for(let q=0;q<3;q++)B(.02,.05,.05,m,11,4.415,y+.08+q*.07,z-.08+q%2*.16);B(.02,.03,.03,pickOf(r2,[0xf4fbff,0xff5a78,0x4aa8ff,0x4ad890]),10,4.405,y+.2,z)}
     else if(food)for(let y=.9;y<1.7;y+=.36)for(let i=0;i<17;i++)B(.12,y>1.2?.09+r2()*.1:.05+(r2()*4|0)*.03,.12,y>1.2?pickOf(r2,[0xf2efe8,0xf2efe8,0xb3261e,0xd8a020]):0xe9e6df,0,4.42,y+.07,1+i*.165);
     else for(let y=.9;y<2;y+=.36)goodsZ(.95,3.65,4.42,y,.16,18,FOOD);

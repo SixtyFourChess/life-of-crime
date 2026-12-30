@@ -47,6 +47,8 @@ const IT={
   It_apple(b){S(b,.038,0xb3221e,0,.008,.045,1,.94,1);b.add(box(.004,.018,.004,0x5a3a1c),0,.05,.045);S(b,.01,0x4f8a34,.01,.05,.045,1.5,.3,.8)},
   It_banana(b){for(let i=0;i<8;i++){const a=(i/7-.5)*1.7;S(b,.0175*(1-Math.abs(i/7-.5)*.55),i===0||i===7?0x5a4520:0xe6c63a,0,Math.cos(a)*.075-.06,.05+Math.sin(a)*.09,1,1,1.2)}},
   It_rag(b){for(let i=0;i<9;i++)S(b,.028,i%2?0xdcd8cc:0xeae6da,Math.sin(i*2.4)*.03,Math.cos(i*1.7)*.014-.012,.03+Math.cos(i*2.4)*.03,1.1,.45,1.1)},
+  It_cash(b){for(let i=0;i<5;i++)b.add(box(.064,.0035,.15,[0x8fa386,0x7f9678,0xa8b39a][i%3]),(i%3-1)*.006,-.006+i*.004,.045+(i%2)*.008)},
+  It_watch(b){for(let i=0;i<12;i++){const a=i/12*6.283;b.add(box(.018,.005,.018,0xb9a25a),0,Math.cos(a)*.03,.04+Math.sin(a)*.03)}b.add(box(.03,.01,.03,0xe8e4d6),0,.032,.04)},
   It_wallet(b){b.add(box(.09,.02,.075,0x3a2416),0,0,.04);b.add(box(.084,.012,.074,0x86a878),.003,.003,.046)}};
 const e0=extraGeo;extraGeo=function(n){const k='x_'+n;if(!geoCache[k]&&IT[n]){const b=new Batch('color');IT[n](b);geoCache[k]=b.mesh(vcMat).geometry}return e0(n)};
 for(const n in IT)PROP[n]=FREE[n]=1;
