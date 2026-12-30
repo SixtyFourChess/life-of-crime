@@ -30,14 +30,14 @@ function swHand(p,s,t,out){const g=p.rig,rs=g.rest;tP.fill(0);sample(tP,s.m,t,1)
   out.set(rs[0][0]+tP[80],rs[0][1]+tP[81],rs[0][2]+tP[82]);tQ.copy(q(0));for(let i=1;i<4;i++){out.add(off(i,i-1));tQ.multiply(q(i))}tC.copy(tQ);let k=3;for(const i of[10,11,12,13]){out.add(off(i,k));tQ.multiply(q(i));k=i}return out}
 // how each thing is carried, and how you hold it when it's about to kick off. hand x,y,z, which way it points; lh: left hand there too (distance along the handle), or where it's held up
 const STN={
-  Bat:{lo:[-.27,1.22,.2,.06,.5,-.86],up:[-.2,1.27,.1,-.14,.9,-.38],two:-.1,tw:-.62},
+  Bat:{lo:[-.25,1.2,.2,.1,.86,-.5],up:[-.2,1.27,.1,-.14,.9,-.38],two:-.1,tw:-.62},
   Axe:{lo:[-.17,.98,.2,.72,.66,.18],up:[-.2,1.1,.16,-.12,.9,.1],two:.34,lo2:.34,tw:-.5},
-  Golf:{lo:[-.27,.9,.12,.02,-.8,.58],up:[-.16,1.2,.14,-.42,.62,-.66],two:-.09,tw:-.6},
-  Katana:{lo:[-.29,.88,.04,-.06,-.42,-.9],up:[-.04,1.06,.32,.04,.46,.88],two:-.1,tw:-.28},
+  Golf:{lo:[-.28,.9,.1,-.06,-.62,.78],up:[-.16,1.2,.14,-.42,.62,-.66],two:-.09,tw:-.6},
+  Katana:{lo:[-.29,.9,.08,-.1,-.5,.86],up:[-.04,1.06,.32,.04,.46,.88],two:-.1,tw:-.28},
   Machete:{lo:[-.29,.86,.08,.02,-.42,.9],up:[-.34,1.36,.02,-.14,.86,-.46],lh:[.15,1.24,.3],tw:-.42},
   Crowbar:{lo:[-.29,.86,.06,.0,-.72,.7],up:[-.29,1.22,.16,-.12,.92,.32],lh:[.17,1.2,.28],tw:-.38},
   Hammer:{lo:[-.29,.86,.07,.02,-.25,.97],up:[-.3,1.42,.06,-.06,.97,-.18],lh:[.15,1.22,.32],tw:-.45},
-  Pipe:{lo:[-.24,1.18,.22,-.02,.42,-.9],up:[-.31,1.28,.06,-.36,.86,-.3],lh:[.17,1.18,.3],tw:-.42},
+  Pipe:{lo:[-.29,.86,.06,-.04,-.6,.8],up:[-.31,1.28,.06,-.36,.86,-.3],lh:[.17,1.18,.3],tw:-.42},
   Knife:{lo:[-.29,.86,.1,.0,-.32,.95],up:[-.17,1.16,.28,.14,.36,.92],lh:[.13,1.24,.36],tw:-.36}};
 const gV=new T3.Vector3();const LOWK=STN.Knife.lo,UPK=STN.Knife.up;
 // arms and weapon for this frame. Runs after the body has been posed
@@ -63,7 +63,7 @@ function batHands(p,dt){const A=p.act,M=MEL[p.gun]||MEL.Bat,N=STN[p.gun]||STN.Ba
     if(N.two){two=N.two;lw=N.lo2?Math.max(e,1-run):e}
     // a bit side-on, weight down, chin in
     if(e>.02){const k=e*(1-run)*(1-.4*p.loco);qa.setFromEuler(ea.set(.05*k,N.tw*.5*k,0,'YXZ'));B[2].quaternion.multiply(qa);B[3].quaternion.multiply(qa);B[5].quaternion.premultiply(yq(gQ,-N.tw*.8*k));if(N.lh&&!A){bL.set(N.lh[0],(N.lh[1]+Math.sin(t+1)*.012)*sc+lo,N.lh[2]);reach(p,1,bL,k,.8,-.7,-.1)}}}
-  p.batW=damp(p.batW||0,w,sw?60:10,dt);const k=p.batW;p.grab2=0;if(k<.01)return;reach(p,-1,bH,k,-.85,-.5,-.25);if(lw>.01){bT.copy(bH).addScaledVector(bD,two);reach(p,1,bT,k*lw,.75,-.65,-.1)}p.grab2=lw>.4&&k>.4?1:0;
+  p.batW=damp(p.batW||0,w,sw?60:10,dt);const k=p.batW;p.grab2=0;p.hL=0;if(k<.01)return;(p.hD=p.hD||new T3.Vector3()).copy(bD);p.hTwo=two;p.hL=lw>.01?k*lw:0;reach(p,-1,bH,k,-.85,-.5,-.25);if(lw>.01){bT.copy(bH).addScaledVector(bD,two);reach(p,1,bT,k*lw,.75,-.65,-.1)}p.grab2=lw>.4&&k>.4?1:0;
   // the edge leads: work out which way the end is travelling and turn the blade into it
   const E=p.batE=p.batE||new T3.Vector3(0,-.3,1);let ek=9;if(sw){const s=swOf(A.sw),m=!!s.m,tt=m?swT(s,A.t)-SWP:A.t,K=s.d||s.k,n=m?4:9,j=m?1:4;let o=swKey(K,tt+.012,swO,n);bT.set(o[j],o[j+1],o[j+2]);o=swKey(K,tt-.012,swO,n);bT.x-=o[j];bT.y-=o[j+1];bT.z-=o[j+2];const v=bT.length();if(v>.02){bT.divideScalar(v);ek=8+v*70}else bT.copy(E)}else bT.set(...(N.e||[0,-.45,.9]));
   if(A&&A.stop>0)ek=0;E.lerp(bT,1-Math.exp(-ek*dt));
