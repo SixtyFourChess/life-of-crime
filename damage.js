@@ -101,7 +101,7 @@ Car.prototype.tyres=function(dt,thr,st,hb,boost,tuned,max,sand,wet){const H=FEEL
     dl=this.steer*Math.min(.6,wb*MU*.95/(vf*vf+1)+.15)+(this.pull||0)*.014;if(vf>4)dl=cl(dl+cl(Math.atan2(ve,vf)*.6,-.38,.38)*(hb?.35:1),-.65,.65);
     const tr=cl(aF*.007,-.09,.09),Lr=.5+tr,Lf=.5-tr;let Df=0,Dr=0;
     if(thr>0&&vf<-.4||thr<0&&vf>.4){Df=-sg*MU*.62*Math.abs(thr);Dr=-sg*MU*.36*Math.abs(thr)}
-    else if(thr){const A=thr>0?acc*(1-Math.pow(cl(vf/max,0,1),1.7))*thr*(vf>5?cl(1.35-Math.abs(ve-b*r)/vf*2.2,.4,1)*(1-.5*Math.abs(this.steer)*cl((V-6)/8,0,1)):1):acc*.6*(1-cl(-vf/10,0,1))*thr;Dr=A*H.rw;Df=A-Dr}
+    else if(thr){const A=thr>0?acc*(1-Math.pow(cl(vf/max,0,1),1.7))*thr*(vf>5?cl(1.35-Math.abs(ve-b*r)/vf*2.2,.4,1)*(1-.5*Math.abs(this.steer)*cl((V-6)/8,0,1)):1):acc*.6*(1-cl(-vf/10,0,1))*thr;Dr=A*(H.rw||0);Df=A-Dr}
     let gr=1,gf=1;const mr=MU*Lr*1.02,mf=MU*Lf*1.02;if(hb&&V>.4){Dr=-sg*mr*.72;gr=.4}else{const x=Math.min(1,Math.abs(Dr)/mr);Dr=cl(Dr,-mr,mr);gr=Math.max(.66,Math.sqrt(1-x*x*.7))}{const x=Math.min(1,Math.abs(Df)/mf);Df=cl(Df,-mf,mf);gf=Math.max(.55,Math.sqrt(1-x*x*.8))}
     const cd=Math.cos(dl),sd=Math.sin(dl),lf=ve+b*r,Yf=-MU*Lf*gf*tyreCurve(Math.atan2(lf*cd-vf*sd,Math.max(Math.abs(vf*cd+lf*sd),1.4))),Yr=-MU*Lr*gr*tyreCurve(Math.atan2(ve-b*r,Math.max(V,1.4)));
     const drag=vf*(.014+(thr===0?.13:0))+(thr===0&&V>.2?sg*.5:0);

@@ -3,7 +3,7 @@ Object.assign(TYPEN,{moto:'sports bike',motocruise:'motorbike',motodirt:'dirt bi
 Object.assign(WORTH,{moto:1300,motocruise:1200,motodirt:700,motoquad:800,scoot:250,van:900,lorry:1600,muscle:2400,limo:2800,lifted:1800,trail:2000,super:9000});
 // the new shapes drive and look from inside like the ones they came from, give or take
 for(const k in KIN){const m=KIN[k];EYE[k]=EYE[m];RIM[k]=RIM[m];FEEL[k]={...FEEL[m]};PANELS[k]=1;if(Cockpit.LOOK[m]&&k!=='limo')Cockpit.LOOK[k]=Cockpit.LOOK[m]}
-FEEL.super.mu=22.5;FEEL.super.t=1.4;FEEL.muscle.rw=1;FEEL.muscle.mu=15.4;FEEL.limo.t=2.9;FEEL.limo.mu=13.6;FEEL.lifted.s=1.7;FEEL.lifted.t=2.9;FEEL.trail.mu=14.6;FEEL.lorry={t:6,mu:10.5,s:1.4,rw:1};EYE.lorry=[.8,.08];RIM.lorry=RIM.van=RIM.amb;FEEL.van={t:3.1,mu:13,s:1.4};EYE.van=[.78,.08];
+FEEL.super.mu=22.5;FEEL.super.t=1.4;FEEL.muscle.rw=1;FEEL.muscle.mu=15.4;FEEL.limo.t=2.9;FEEL.limo.mu=13.6;FEEL.lifted.s=1.7;FEEL.lifted.t=2.9;FEEL.trail.mu=14.6;FEEL.lorry={t:6,mu:10.5,s:1.4,rw:1};EYE.lorry=[.8,.08];RIM.lorry=RIM.van=RIM.amb;FEEL.van={t:3.1,mu:13,s:1.4,rw:1};EYE.van=[.78,.08];
 for(const k in Moto.T){const t=Moto.T[k];FEEL[k]=t.f;EYE[k]=k==='moto'?[.5,-.12]:k==='motocruise'?[.66,-.3]:[.6,-.26]}
 // a wing on the back, for the ones that need holding down
 function wingOn(c){const D=c.D,g=new T3.Group(),m=wingOn.m||(wingOn.m=new T3.MeshPhongMaterial({color:0x0e0f11,specular:0x666666,shininess:70})),b=(w,h,d,x,y,z,r=0)=>{const q=new T3.Mesh(new T3.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.rotation.x=r;q.castShadow=true;g.add(q)};b(D.W*1.7,.022,.26,0,1.14,-D.L+.42,.14);for(const s of[-1,1]){b(.02,.13,.3,s*D.W*.85,1.13,-D.L+.42);b(.025,.28,.12,s*.52,1.0,-D.L+.46,-.2)}c.tilt.add(g)}

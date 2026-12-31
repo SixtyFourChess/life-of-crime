@@ -6,7 +6,7 @@ function bombMesh(){if(!Prop.bomb){const b=new Batch('color');b.add(box(.62,.3,.
 function caseMesh(){if(!Prop.bag){const b=new Batch('color');b.add(box(.62,.42,.16,0x1b1c20),0,.21,0);b.add(box(.64,.04,.18,0xb8a04a),0,.21,0);b.add(box(.2,.06,.04,0x4a4d53),0,.46,0);const m=b.mesh(vcMat);m.visible=false;scene.add(m);Prop.bag=m}return Prop.bag}
 const Bomb={on:false,x:0,z:0,t:0,hold:0};
 function setBomb(x,z,t,o={}){Object.assign(Bomb,{on:true,x,z,t,hold:0,beep:0,quiet:false,won:null,lost:null},o);const m=bombMesh();m.position.set(x,groundY(x,z),z);m.visible=!Bomb.quiet}
-function stepBomb(dt){if(!Bomb.on||G.mode!=='play')return;const B=Bomb,m=bombMesh(),d=dist(B,player);B.t-=dt;m.visible=!B.quiet||d<14;m.l.visible=(G.time*(B.t<20?6:2)%1)<.5;if((B.beep-=dt)<0){B.beep=B.t<20?.4:1;const v=Snd.near(d,40);if(v>.02)Snd.play('beep',v*2.4,{x:B.x,z:B.z,rate:1.3,still:1,i:2})}
+function stepBomb(dt){if(!Bomb.on)Bomb.near=false;if(!Bomb.on||G.mode!=='play')return;const B=Bomb,m=bombMesh(),d=dist(B,player);B.t-=dt;m.visible=!B.quiet||d<14;m.l.visible=(G.time*(B.t<20?6:2)%1)<.5;if((B.beep-=dt)<0){B.beep=B.t<20?.4:1;const v=Snd.near(d,40);if(v>.02)Snd.play('beep',v*2.4,{x:B.x,z:B.z,rate:1.3,still:1,i:2})}
   const near=d<1.7&&!G.car&&!player.busy;B.near=near;if(near&&(keys.KeyE||B.touch)){B.hold+=dt;if(!player.act)player.play('use',1,0,true);player.turn(Math.atan2(B.x-player.x,B.z-player.z),8,dt);if(B.hold>4.5){B.on=false;m.visible=false;B.near=false;Snd.win();toast('Defused','good');B.won&&B.won()}}else B.hold=Math.max(0,B.hold-dt*2);
   if(B.t<=0){B.on=false;m.visible=false;B.near=false;blast(B.x,groundY(B.x,B.z)+.4,B.z,'npc',1.5);B.lost&&B.lost()}}
 // ---------------------------------------------------------------- cuffs

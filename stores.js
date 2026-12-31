@@ -97,6 +97,6 @@ const Store={ready:{},shut:{},t:0,mine:null,navR:null,MAX:6,
 {const s0=Feed.step;Feed.step=function(dt){s0.call(this,dt);try{Store.step(dt)}catch(e){if(!Store.er){Store.er=1;ERR.push('stores '+e.message)}}};
   const h0=hideFar;hideFar=function(p,dt){h0(p,dt);Store.see()};
   // no rain in the shop you're in, or the one you're nearest
-  const r0=roofOver;roofOver=function(o){if(!Cellar.in&&ROOMS.length){let b=player.rm&&ROOMS.includes(player.rm)?player.rm:null,m=1e9;if(!b)for(const R of ROOMS){const d=Math.hypot(R.x-o.x,R.z-o.z);if(d<m){m=d;b=R}}if(b===player.rm||!SHOPS.some(s=>Math.hypot(s.x-o.x,s.z-o.z)<m))return ENV.uRoof.value.set(...b.box)}return r0(o)}}
+  const r0=roofOver;roofOver=function(o){if(!Cellar.in&&ROOMS.length){let b=player.rm&&ROOMS.includes(player.rm)?player.rm:null,m=1e9;if(!b)for(const R of ROOMS){const d=Math.hypot(R.x-o.x,R.z-o.z);if(d<m){m=d;b=R}}if(b&&(b===player.rm||!SHOPS.some(s=>Math.hypot(s.x-o.x,s.z-o.z)<m)))return ENV.uRoof.value.set(...b.box)}return r0(o)}}
 // clothes fitting takes over the screen: close whatever conversation was open first
 {const c0=closeTill;closeTill=function(){if(G.mode==='ask'&&Ask.keep){Ask.keep=0;shutAsk();return}return c0()}}

@@ -21,4 +21,5 @@ function newLife(b){if(!b.sure){b.sure=1;const t=b.textContent;b.textContent='Wi
 $('fresh').onclick=e=>newLife(e.currentTarget);$('fresh2').onclick=e=>newLife(e.currentTarget);$('fresh').hidden=!(G.best||G.jobs||G.cash||LF.k||LF.c);
 function hello(){if(!LF.hi){LF.hi=1;setTimeout(()=>{ping('Mum',`Did you land ok? Eat something. And find a proper job in ${LAND.name}, please. Love you.`,'Work')},2600);setTimeout(()=>{ping('City Police','We\'re recruiting. Clean record required. Apply at the front desk.','Work')},9000);setTimeout(()=>{ping('Unknown number','Guns, drugs, masks. A door with no sign on it. It\'s on your map.','Maps')},16000);save()}}
 // everything has arrived
-window.BOOT=true;$('load').hidden=true;$('play').hidden=false;$('restyle').hidden=!Me.known;$('cops0').hidden=$('god0').hidden=false;
+// (nothing may start until the last script has run: this one is only halfway down the list)
+addEventListener('DOMContentLoaded',()=>{window.BOOT=true;$('load').hidden=true;$('play').hidden=false;$('restyle').hidden=!Me.known;$('cops0').hidden=$('god0').hidden=false});
