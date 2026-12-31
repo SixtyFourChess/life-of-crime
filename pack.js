@@ -3,6 +3,14 @@ const NADE=5,room=()=>true,ammoMax=()=>Infinity,clampAmmo=()=>{};
 const carried=()=>G.own.map((v,i)=>v?i:-1).filter(i=>i>=0);
 function arm(i,clip=0,ammo=0){if(G.own[i])return false;G.own[i]=1;G.clip[i]=clip;G.ammo[i]=(G.ammo[i]||0)+ammo;return true}
 function wepDrop(i,x,z,ammo,wait=0){const m=new T3.Group(),q=gunMesh(WEAPONS[i].id);q.position.set(0,0,0);q.rotation.x=Math.PI/2;m.add(q);m.position.set(x,groundY(x,z)+.14,z);scene.add(m);drops.push({kind:'wep',x,z,n:i,ammo,m,t:150,wait:G.time+wait})}
+// somebody lets go of whatever is in their hand: it falls from there and lies on the ground until you walk over it
+const heldBy=p=>p.wep||p.gun||(p.was&&G.time-p.was.t<1.5?p.was.n:null);
+function letDrop(p){const n=heldBy(p),k=p.gun;p.was=null;p.wep=null;p.prop=null;p.phone=0;if(p===player)return p.hold(null);if(!n)return;let h=null;if(p.rig){p.root.updateMatrixWorld(true);h=p.rig.b[13].getWorldPosition(new T3.Vector3())}p.hold(null);p.was=null;
+  const x=h?h.x:p.x,z=h?h.z:p.z,i=WEAPONS.findIndex(w=>w.id===n),l=drops.length;
+  if(i>0){const w=WEAPONS[i];wepDrop(i,x,z,w.nade?1:w.clip?Math.max(1,Math.round(w.clip*R(.35,1))):0,.7)}
+  else{const it=n==='Phone'?{pk:['Phone',Math.round(R(60,170))]}:n==='Bottle'?{bag:'beer'}:/^It_/.test(n)?{bag:Object.keys(ITEMS).find(k=>ITEMS[k].m===n)}:null;if(!it||/^It_/.test(n)&&!it.bag)return;
+    const m=new T3.Group(),q=gunMesh(n);q.position.set(0,0,0);q.rotation.set(0,0,0);m.add(q);const B=new T3.Box3().setFromObject(m),s=B.getSize(new T3.Vector3());if(s.x<=s.y&&s.x<=s.z)q.rotation.z=Math.PI/2;else if(s.z<=s.y)q.rotation.x=Math.PI/2;m.updateMatrixWorld(true);B.setFromObject(m);q.position.set(-(B.min.x+B.max.x)/2,-B.min.y,-(B.min.z+B.max.z)/2);m.position.set(x,groundY(x,z)+.1,z);scene.add(m);drops.push({kind:'item',x,z,n,m,t:150,wait:G.time+.7,...it})}
+  const q=drops[l];if(q){q.hgt=Math.max(0,(h?h.y:p.y+1)-groundY(x,z));q.v=0;q.m.rotation.y=R(6.28)}}
 // ---------------------------------------------------------------- pockets. Most people have a phone, a card and about twenty in cash
 const LOOTS=[['Cracked phone',15,40,.3,'p'],['Phone',60,170,.52,'p'],['New phone',240,430,.12,'p'],['Bank card',15,60,.55],['Cheap watch',6,22,.2,'t'],['Good watch',110,360,.07,'t'],['Gold chain',80,300,.06],['Ring',50,420,.08],['Headphones',12,85,.2],['Sunglasses',4,55,.14],['Passport',50,130,.05],['Laptop',110,400,.06],['Handbag',15,240,.2,'f'],['Tablet',60,180,.05],['Cigarettes',4,8,.2],['Perfume',8,40,.06,'f'],['Driving licence',6,18,.3]];
 function lootOf(p){if(p.loot)return p.loot;const rich=p.look==='m10'||Math.random()<.07,L=[],had={};for(const[n,a,b,c,t]of LOOTS){if(t==='f'&&!p.fem||(t==='p'||t==='t')&&had[t])continue;if(Math.random()<c*(rich&&a>50?3:1)){L.push([n,Math.round(R(a,b))]);if(t)had[t]=1}}if(!had.p&&Math.random()<.85)L.push(['Phone',Math.round(R(60,170))]);if(rich)p.cash=Math.round(p.cash+R(60,260));return p.loot=L}

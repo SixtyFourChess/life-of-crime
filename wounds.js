@@ -10,7 +10,7 @@ function tally(a,p,hit,zone,dmg){const part=partOf(p,hit,zone),V0=vest(p)&&(part
 // what it does to them. Called from hurt() for bullets that hit anyone but you
 function wounded(p,o,by){const part=o.part;p.pain=Math.max(p.pain||0,part==='leg'?14:part==='arm'?10:22);if(o.hit){const b=p.rig.b[o.hit.bone];b.updateWorldMatrix(true,false);p.wnd={part,bone:o.hit.bone,at:b.worldToLocal(o.hit.point.clone())}}
   p.painT=0;p.sit=p.phone=0;const cop=p.kind!=='civ';
-  if(part==='arm'){p.armHurt=(p.armHurt||0)|(o.arm||2);if(p.prop){p.hold(null);p.prop=null}if(p.wep&&(p.armHurt&2)){drop('ammo',p.x+Math.sin(p.h)*.5,p.z+Math.cos(p.h)*.5,p.wep==='Shotgun_1'?2:1);p.wep=null;p.hold(null);p.disarm=true}}
+  if(part==='arm'){p.armHurt=(p.armHurt||0)|(o.arm||2);if(p.prop){p.hold(null);p.prop=null}if(p.wep&&(p.armHurt&2)){letDrop(p);p.disarm=true}}
   if(part==='leg'){p.legHurt=(p.legHurt||0)|(o.leg||1);if(p.legHurt===3){p.crawl=1;if(cop){p.disarm=true;p.wep=null;p.hold(null)}}}
   if(part==='gut'){p.gutHurt=1;p.bleedR=2.6;p.bleed=99}if(part==='chest'){p.gutHurt=1;p.bleedR=4.4;p.bleed=99;if(p.hp<45)p.crawl=1}
   if(!p.painSaid||p.painSaid<G.time){p.painSaid=G.time+3;speak(p,cop?'chit':part==='leg'?'leg':part==='arm'?'arm':'gut')}}

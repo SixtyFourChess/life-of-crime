@@ -73,7 +73,7 @@ const Gore={limbs:[],jets:[],MAX:44,
   frame(q,m){const X=q.X;v1.subVectors(X[1],X[0]).normalize();v2.subVectors(X[2],X[3]);v2.addScaledVector(v1,-v2.dot(v1)).normalize();v3.crossVectors(v2,v1);m.makeBasis(v2,v1,v3);m.elements[12]=X[0].x;m.elements[13]=X[0].y;m.elements[14]=X[0].z;return m},
   drop(q){const i=this.limbs.indexOf(q);if(i>=0)this.limbs.splice(i,1);scene.remove(q.root);q.rig.mesh.skeleton.dispose();q.rig.mesh.material.dispose();for(const g of q.geo)g.dispose();q.gone=1},
   // what losing it does to them
-  maim(p,key,bone,at,o){const L=LIMBS[key];p.bled=1;if(L.part==='arm'){p.armHurt=(p.armHurt||0)|L.side;if(L.side===2){p.hold(null);p.prop=null;p.wep=null;p.disarm=true}}
+  maim(p,key,bone,at,o){const L=LIMBS[key];p.bled=1;if(L.part==='arm'){p.armHurt=(p.armHurt||0)|L.side;if(L.side===2){if(p.state!=='dead')letDrop(p);p.hold(null);p.prop=null;p.wep=null;p.disarm=true}}
     if(L.part==='leg'){p.legHurt=(p.legHurt||0)|L.side;p.noLeg=1;p.crawl=1;if(p.kind!=='civ'){p.disarm=true;p.wep=null;p.hold(null)}}
     if(p.state==='dead'||o.quiet)return;p.phone=p.sit=0;if(key==='head')return;p.pain=30;p.painT=0;p.painN=undefined;p.brave=false;p.wnd={part:L.part,bone,at:at.clone()};p.bleed=99;p.bleedR=Math.max(p.bleedR||0,L.part==='leg'?4.6:3.2)},
   // did the edge go through something on its way to where it stopped? A hanging arm is in front of the ribs

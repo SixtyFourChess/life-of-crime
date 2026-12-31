@@ -14,7 +14,7 @@ function arrestable(){if(!G.duty||G.car)return null;let b=null,r=1.95;for(const 
 function cuff(p){player.play('use',1.2,.05,true);Snd.spark();p.cuffed=true;p.yield=0;p.bolt=0;p.foe=null;p.mad=0;p.wep=null;p.hold(null);p.job=false;p.crawl=0;p.bleed=0;p.disarm=false;if(p.rag)p.downT=0;speak(p,'quit',.6);toast('Suspect in custody','good');if(p.onCuff)p.onCuff(p);else if(!G.job||!(G.job.foes||[]).includes(p)){LF.law.p+=.5;G.cash+=35;toast(`Arrest bonus ${money(35)}`,'cash');save()}}
 // they give up if you hold a gun on them long enough, or once they're hurt
 function stepNerve(dt){if(!myGun()||aimT<.4||G.car)return;for(const p of people)if(p.wep&&(p.team==='crook'||G.duty&&(p.team==='a'||p.team==='b'||p.soft))&&!p.cuffed&&!(p.yield>0)&&p.state!=='dead'&&!p.busy){const d=dist(p,player);if(d<17&&Math.cos(angd(yaw,Math.atan2(p.x-player.x,p.z-player.z)))>.965&&clear(p,player)){p.nerve=(p.nerve||0)+dt*(p.hp<60?2.4:1);if(p.nerve>(p.grit||(p.grit=R(1.6,p.team==='crook'?4.5:8)))){giveUp(p)}}}}
-function giveUp(p,t=14){p.yield=t;p.foe=null;p.mad=0;if(p.wep){drop('ammo',p.x+.4,p.z,p.wep==='Shotgun_1'?2:1);p.wep=null}p.hold(null);speak(p,'yield')||speak(p,'quit')}
+function giveUp(p,t=14){p.yield=t;p.foe=null;p.mad=0;if(p.wep)letDrop(p);p.hold(null);speak(p,'yield')||speak(p,'quit')}
 function mobSoft(p){if(p.hp>0&&p.hp<44&&!p.boss&&p.team!=='me'&&p.team!=='own'&&!(p.yield>0)&&Math.random()<(p.team==='cell'?p.soft?.8:.12:p.team==='crook'?.6:.3))setTimeout(()=>{if(fit(p)&&!p.rag)giveUp(p)},900)}
 // ---------------------------------------------------------------- the badge
 const uniform=()=>lawRank()>=3?null:any(COPS)[0];

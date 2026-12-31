@@ -41,7 +41,7 @@ class Person{
     this.root=makePerson(...look);this.rig=this.root.rig;scene.add(this.root);this.scene=scene;
     this.guns={};this.hold(null)}
   get busy(){return !!this.rag||this.up<1||!!this.entering}
-  hold(n){if(this.gun===n)return;this.gun=n;for(const k in this.guns)this.guns[k].visible=k===n;if(n&&!this.guns[n]){this.guns[n]=gunMesh(n);this.rig.grip.add(this.guns[n])}}
+  hold(n){if(this.gun===n)return;if(!n&&this.gun&&this!==player)this.was={n:this.gun,t:G.time};this.gun=n;for(const k in this.guns)this.guns[k].visible=k===n;if(n&&!this.guns[n]){this.guns[n]=gunMesh(n);this.rig.grip.add(this.guns[n])}}
   move(dx,dz,dt,r=.34){this.x+=dx*dt;this.z+=dz*dt;return shoveOut(this,r)}
   turn(h,k,dt){this.h+=angd(this.h,h)*(1-Math.exp(-k*dt))}
   play(name,rate=1,from=0,upper=false){this.act={name,rate,t:from,upper,w:0}}
