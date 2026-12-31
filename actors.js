@@ -134,7 +134,9 @@ class Person{
       hx=lerp(lerp(L[0],G[80],k),hx,e);hy=lerp(lerp(L[1],G[81],k),hy,e);hz=lerp(lerp(L[2],G[82],k),hz,e)}
     g.Hips.position.set(g.rest[0][0]+hx,g.rest[0][1]+hy,g.rest[0][2]+hz);if(this.up<1){liftOff(this);
       // sitting up off your back: both palms on the ground by your hips, taking the weight until you're over your feet
-      if(this.gname==='upBack'){const u=x=>{x=cl(x,0,1);return x*x*(3-2*x)},w=u(this.gb/.35)*(1-u((this.gt-.75)/.6));if(w>.01){const c=Math.cos(this.h),s=Math.sin(this.h);for(const e of[1,-1]){const x=g.Hips.position.x+e*.3,z=g.Hips.position.z-.2+e*this.sty*.3;hT.set(x,groundY(this.x+x*c+z*s,this.z+z*c-x*s)-this.y+.075,z);reach(this,e,hT,w*.92,e*.5,.1,-1)}}}}if(this.act&&this.act.name==='fly')aimLeg(this,this.act);
+      if(this.gname==='upBack'){const u=x=>{x=cl(x,0,1);return x*x*(3-2*x)},w=u(this.gb/.35)*(1-u((this.gt-.75)/.6));if(w>.01){const c=Math.cos(this.h),s=Math.sin(this.h);for(const e of[1,-1]){const x=g.Hips.position.x+e*.3,z=g.Hips.position.z-.2+e*this.sty*.3;hT.set(x,groundY(this.x+x*c+z*s,this.z+z*c-x*s)-this.y+.075,z);reach(this,e,hT,w*.92,e*.5,.1,-1)}}
+        // then one hand pushes off the knee while the other leaves the ground
+        const k=u((this.gt-1.35)/.4)*(1-u((this.gt-2.55)/.5));if(k>.01){hT.copy(gp[15]);hT.x+=.02;hT.y+=.09;hT.z+=.03;reach(this,1,hT,k*.95,1,.1,-.4)}}}if(this.act&&this.act.name==='fly')aimLeg(this,this.act);
     if(!(this.airW>.6)&&this.sitW<.3&&this.swimW<.3&&!(this.crawl&&this.hurtW>.3)&&!(this.kneelW>.3)&&!this.pedal)plantFeet(this);if(this.wnd&&!this.crawl&&this.up===1&&w<.3&&!this.entering&&!this.gun)this.clutch(dt);
     // hands on whatever they're holding
     {const L=LONG[this.gun],big=FREE[this.gun],sc=g.rest[3][1]/1.323,lo=hy+(g.rest[0][1]-.897);if(w>.02&&this.gun&&!big){const cp=Math.cos(this.aimP),sp=Math.sin(this.aimP),kb=this.rc?this.rc[0]*.55:0,ku=this.rc?this.rc[2]*.16:0,br=Math.sin(this.idleT*1.7)*.004,bx=Math.sin(this.ph*6.283)*.008*this.loco;

@@ -197,7 +197,10 @@ function strikeStep(p,targets,onHit){const a=p.act,s=a&&STRIKE[a.name];if(!s||a.
   const was=first.q&&first.q.rag;onHit(first,at,a.name);if(first.pc||first.q&&(a.name==='slash'||first.q.rag&&!was)){a.done=true;a.stop=a.name==='slash'?.07:.05}else{a.back=true;a.fade=1.25;a.rate=-a.rate*.75}}
 // while someone is getting up, keep every part of them above the floor
 const LIFT=[[5,.1],[9,.05],[13,.05],[8,.055],[12,.055],[15,.065],[18,.065],[7,.085],[11,.085],[0,.115],[16,.075],[19,.075]],gp=[...Array(20)].map(()=>new T3.Vector3()),gq=[...Array(20)].map(()=>new T3.Quaternion());
-function liftOff(p){const g=p.rig,B=g.b,rs=g.rest;gq[0].copy(B[0].quaternion);gp[0].copy(g.Hips.position);for(let i=1;i<20;i++){const k=PARENT[i];gq[i].copy(gq[k]).multiply(B[i].quaternion);gp[i].set(rs[i][0]-rs[k][0],rs[i][1]-rs[k][1],rs[i][2]-rs[k][2]).applyQuaternion(gq[k]).add(gp[k])}let up=0;for(const[i,r]of LIFT)up=Math.max(up,r-gp[i].y);if(up>0)g.Hips.position.y+=up}
+function liftOff(p){const g=p.rig,B=g.b,rs=g.rest;gq[0].copy(B[0].quaternion);gp[0].copy(g.Hips.position);for(let i=1;i<20;i++){const k=PARENT[i];gq[i].copy(gq[k]).multiply(B[i].quaternion);gp[i].set(rs[i][0]-rs[k][0],rs[i][1]-rs[k][1],rs[i][2]-rs[k][2]).applyQuaternion(gq[k]).add(gp[k])}let up=-9;for(const[i,r]of LIFT)up=Math.max(up,r-gp[i].y);
+  // the recorded moves hover a hand's width up in the middle: let the weight down until a sole, a hand or the seat is really on the ground
+  if(up<0){if(p.gname!=='upBack'&&p.gname!=='upFront')return;for(const f of[16,19])for(const z of[-.06,.18])up=Math.max(up,-v1.set(0,-rs[f][1],z).applyQuaternion(gq[f]).add(gp[f]).y);if(up<0)up=Math.max(up,-.3)*cl(p.gb*2-.4,0,1)*(1-cl((p.up-.9)/.1,0,1));else up=0}
+  g.Hips.position.y+=up;for(const q of gp)q.y+=up}
 
 // a flying kick goes at the chest of whoever is in front, however high the jump is
 function aimLeg(p,a){const w=cl((a.t-.12)/.14,0,1)*(a.back?cl(a.fade-.2,0,1):cl((.74-a.t)/.12,0,1));if(w<.01)return;const g=p.rig,B=g.b,rs=g.rest,o=(i,j,q,v)=>v.set(rs[i][0]-rs[j][0],rs[i][1]-rs[j][1],rs[i][2]-rs[j][2]).applyQuaternion(q);
