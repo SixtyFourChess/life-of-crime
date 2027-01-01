@@ -60,7 +60,7 @@ const Hold={it:4,bk:0,ap:[-.8,-.65,-.25],cp:[-1,-.2,-.6],cb:[-.325,1.005,.064],c
       // butt in the shoulder, not through it. A tube goes over the top
       if(L&&!fp){armFK(p,-1);const kb=(p.rc?p.rc[0]*.2:0)-this.bk;m.set(-1,0,0).applyQuaternion(Qg);G.copy(rv[0]);if(D.p)G.y+=.125;else{G.addScaledVector(m,.095-kb);G.x+=.035;G.y+=.01}F.set(D.g[0]-D.b[0],D.g[1]-D.b[1],0).applyQuaternion(Qg);G.add(F)}
       // down the sights: the top of them just under the middle of your eye
-      if(fp&&p.ads>.02&&D.s){const e=kE.setFromMatrixPosition(p.rig.Head.matrixWorld),ex=e.x-p.x,ez=e.z-p.z,sh=Math.sin(p.h),ch=Math.cos(p.h),cp=Math.cos(p.fpP),sp=Math.sin(p.fpP),y=-.014-(D.s-D.g[1]),z=(L?.36:.47)-(p.rc?p.rc[0]*.4:0);F.set(ex*ch-ez*sh,e.y-p.y+.1+y*cp+z*sp,ex*sh+ez*ch+.1+z*cp-y*sp);G.lerp(F,p.ads)}
+      if(fp&&p.ads>.02&&D.s){const e=kE.setFromMatrixPosition(p.rig.Head.matrixWorld),ex=e.x-p.x,ez=e.z-p.z,sh=Math.sin(p.h),ch=Math.cos(p.h),cp=Math.cos(p.fpP),sp=Math.sin(p.fpP),y=-.014-(D.s-D.g[1]),z=(L?.36:.47)-(p.rc?p.rc[0]*.4:0);F.set(ex*ch-ez*sh+(p.adsX||0),e.y-p.y+.1+y*cp+z*sp+(p.adsY||0),ex*sh+ez*ch+.1+z*cp-y*sp);G.lerp(F,p.ads)}
       right(w);if(L)left(w);else{const q=this.V[13],X=this.V[14],Y=this.V[15],Z=this.V[16];m.set(-1,0,0).applyQuaternion(Qg);Z.set(-Math.sin(D.t),Math.cos(D.t),0).applyQuaternion(Qg);X.copy(m).addScaledVector(Z,-m.dot(Z)).normalize();
         // fingers over fingers: palm against the far side of the grip
         Y.crossVectors(Z,X);Qd.setFromRotationMatrix(this.M.makeBasis(X,Y,Z));q.copy(G).addScaledVector(Y,.022).addScaledVector(m,.022).addScaledVector(Z,-.018);this.hand(p,1,q,Qd,null,w,.7,-.8,-.1)}k=Math.max(k,w)}

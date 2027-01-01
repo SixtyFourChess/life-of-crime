@@ -169,6 +169,7 @@ float hh(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}float vn
   key(){const u=this.U,a=u.uSt.value,b=u.uSt2.value,o=u.uOn.value;return[a.x,a.y,a.z,a.w,b.x,b.y,b.z,o.x,o.y].join('_')},
   F1:`{vec3 pm=texture2D(uParts,vMapUv).rgb,P=vSB,c=diffuseColor.rgb;bool tp=pm.r>.5&&pm.g<.5&&pm.b<.5,bt=pm.g>.5&&pm.r<.5&&pm.b<.5,sk=pm.b>.5&&pm.r<.5&&pm.g<.5,hr=pm.r>(uSt2.z>1.5?.12:.5)&&pm.b>.5&&pm.g<.5;if(hr)sk=false;float ax=abs(P.x);bool arm=ax>uAx.x-.01&&P.y>uAy.x-.17;
    float e=clamp((ax-uAx.y)/(uAx.z-uAx.y),0.,1.5),u=clamp((ax-uAx.x)/(uAx.y-uAx.x),0.,1.);vec2 q=ax<uAx.y?vec2(mix(uAy.x,uAy.y,u),mix(uAz.x,uAz.y,u)):vec2(mix(uAy.y,uAy.z,e),mix(uAz.y,uAz.z,e));float ang=atan(P.z-q.y,P.y-q.x),raw=dot(texture2D(map,vMapUv).rgb,vec3(.25,.6,.15));
+   if(uSt.y>.5&&arm&&ax>uAx.z-.035&&(pm.b<.6||pm.r>.25||pm.g>.25||dot(c,vec3(.25,.6,.15))<dot(uSkn,vec3(.25,.6,.15))*.3)){sk=true;tp=false;bt=false;hr=false;c=uSkn*.62;pm=vec3(0.,0.,1.);}
    float LM=uSt.y<1.5?uAx.y+.05:uSt.y<2.5?mix(uAx.x,uAx.y,.6):uAx.x+.02;if(uSt.y>.5&&(arm?pm.b<.6||pm.r>.25||pm.g>.25:pm.b<.5&&!bt)&&(arm&&ax>(uSt.y>3.5?-1.:LM)||uSt.y>3.5&&P.y>uNk.w+.36&&P.y<uHc.y-.12)||uSt.y>3.5&&!arm&&P.y>uNk.w+.455&&P.y<uNk.x-.2)discard;
    if(tp){float l=clamp(raw/max(uRef[0].a,.018),0.,1.6);float lim=uSt.y<1.5?uAx.y+.05:uSt.y<2.5?mix(uAx.x,uAx.y,.6):uAx.x+.02;
      if(uSt.y>3.5||uSt.y>.5&&arm&&ax>lim)discard;

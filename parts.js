@@ -1,0 +1,78 @@
+// Parts for guns. The dealer behind the black market fits them: LF.att['Rifle']={m:'hush',o:'dot',g:'grip',l:'laser',c:'ext'}, and what you've paid for stays yours in LF.atO.
+// Everything here is in the gun's own space: +x out of the muzzle, +y up, +z out of its left side.
+const Att={
+  // m: end of the barrel (x, y, how thick a silencer), o: where a sight sits, l: where a light hangs, g: where a grip goes, c: bottom of the magazine (x, y, wide, lean)
+  G:{Pistol_1:{m:[.198,.077,.0155],o:[-.004,.09],l:[.118,.047,0],c:[-.021,-.054,.05,.17]},
+    Silenced:{o:[-.004,.09],l:[.108,.047,0],c:[-.021,-.054,.05,.17]},
+    Revolver:{o:[.03,.088],l:[.15,.036,0]},
+    SMG:{m:[.428,.062,.0175],o:[.06,.085],l:[.27,.058,.031],g:[.315,.032],c:[.168,-.152,.034,-.28],d:[.138,-.098],mag:[.09,.22,-.066]},
+    Rifle:{m:[.573,.055,.0185],o:[.025,.084],l:[.3,.052,.034],g:[.33,.034],c:[.118,-.168,.056,-.2],d:[.1,-.108],mag:[.05,.17,-.07],cut:[-.02,.07,.0845]},
+    Shotgun_1:{m:[.72,.064,.021],o:[.07,.077],l:[.47,.034,.024],t:[.625,.034]},
+    Sniper:{m:[.9,.104,.019],l:[.42,.088,.027],c:[.064,.012,.075,0]}},
+  L:{m:['Barrel',{hush:['Silencer',900,'Quiet. Nobody a street away will look up'],comp:['Muzzle brake',140,'Kicks about half as much']}],
+    o:['Sight',{dot:['Red dot sight',260,'Put the dot on them. Faster and truer'],scope:['4x scope',480,'Right click looks through it']}],
+    c:['Magazine',{ext:['Extended magazine',60,'Half as many again'],drum:['Drum magazine',220,'75 rounds. Slow to change']}],
+    l:['Rail',{laser:['Laser',170,'Straight from the hip, and they can see it too'],torch:['Torch',130,'L turns it on and off'] }],
+    g:['Underneath',{grip:['Hand stop',80,'Steadier when you hold the trigger down']}]},
+  can(id,k,v){const g=this.G[id];return!!g&&(k==='c'?v==='drum'?!!g.d:!!(g.c||g.t):!!g[k])},
+  of(id){return LF.att&&LF.att[id]||null},
+  has(id,k,v){const a=this.of(id);return!!a&&a[k]===v},
+  // ------------------------------------------------------------ the shapes
+  M(){return this.mt||(this.mt={b:new T3.MeshPhongMaterial({color:0x26282b,specular:0x6a6d72,shininess:34}),d:new T3.MeshPhongMaterial({color:0x050506,specular:0x111111,shininess:8}),p:new T3.MeshPhongMaterial({color:0x2c2e31,specular:0x26262a,shininess:14}),s:new T3.MeshPhongMaterial({color:0x8b8f94,specular:0xaaaaaa,shininess:70}),
+    g:new T3.MeshPhongMaterial({color:0x1b3a5c,specular:0xffffff,shininess:160,transparent:true,opacity:.55}),w:new T3.MeshPhongMaterial({color:0x7fb8a8,specular:0xffffff,shininess:120,transparent:true,opacity:.13,depthWrite:false,side:T3.DoubleSide}),
+    r:new T3.MeshBasicMaterial({color:0xff2a1a}),on:new T3.MeshBasicMaterial({color:0xfff6de})})},
+  cyl(q,r,r1,l,x,y,z,m,n=20){const g=new T3.CylinderGeometry(r1,r,l,n);g.rotateZ(-Math.PI/2);const o=new T3.Mesh(g,m);o.position.set(x,y,z);q.add(o);return o},
+  box(q,w,h,d,x,y,z,m,rz=0){const o=new T3.Mesh(new T3.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.z=rz;q.add(o);return o},
+  build(id,a){const P=this.G[id],M=this.M(),q=new T3.Group(),C=(...v)=>this.cyl(q,...v),B=(...v)=>this.box(q,...v);
+    if(a.m&&P.m){const[x,y,r]=P.m;if(a.m==='hush'){const l=this.long(id);C(r*.72,r,.02,x-.004,y,0,M.b);C(r,r,l,x+.006+l/2,y,0,M.b,24);for(let i=0;i<3;i++)C(r*1.045,r*1.045,.004,x+.022+i*.009,y,0,M.d,24);C(r*1.03,r*1.03,.01,x+l,y,0,M.b,24);C(.0055,.0055,.002,x+l+.0062,y,0,M.d,12)}
+      else{const z=r*.86;C(z,z,.052,x+.018,y,0,M.b,16);for(const i of[0,1])for(const s of[-1,1])B(.011,z*.9,.004,x+.01+i*.02,y+z*.15,s*z*.9,M.d);C(.006,.006,.002,x+.0445,y,0,M.d,12)}}
+    if(a.o&&P.o){const[x,y]=P.o;if(a.o==='dot'){B(.05,.011,.026,x,y+.0045,0,M.b);B(.012,.008,.03,x+.01,y+.004,.003,M.d);const s=new T3.Shape(),h=new T3.Path(),W=.0175,H=.034;s.moveTo(-W,0);s.lineTo(W,0);s.lineTo(W,H-.006);s.lineTo(W-.006,H);s.lineTo(-W+.006,H);s.lineTo(-W,H-.006);s.closePath();const w=W-.0026,t=H-.0026;h.moveTo(-w,.003);h.lineTo(-w,t-.005);h.lineTo(-w+.005,t);h.lineTo(w-.005,t);h.lineTo(w,t-.005);h.lineTo(w,.003);h.closePath();s.holes.push(h);
+        const g=new T3.ExtrudeGeometry(s,{depth:.018,bevelEnabled:false});g.rotateY(Math.PI/2);const f=new T3.Mesh(g,M.b);f.position.set(x-.002,y+.008,0);q.add(f);const gl=new T3.Mesh(new T3.PlaneGeometry(w*2,t-.003),M.w);gl.rotation.y=-Math.PI/2;gl.position.set(x+.008,y+.008+(t+.003)/2,0);q.add(gl);
+        const d=new T3.Mesh(new T3.CircleGeometry(.0009,12),M.r);d.rotation.y=-Math.PI/2;d.position.set(x+.007,y+.025,0);q.add(d);q.dot=d;q.lens=[x+.007,y+.025,w-.001,.0125]}
+      else{const Y=y+.031;B(.1,.008,.02,x,y+.003,0,M.b);for(const s of[-1,1]){B(.014,.02,.014,x+s*.03,y+.013,0,M.b);C(.0185,.0185,.012,x+s*.03,Y,0,M.b)}C(.0145,.0145,.15,x+.005,Y,0,M.b,24);C(.0145,.023,.03,x+.088,Y,0,M.b,24);C(.023,.023,.034,x+.118,Y,0,M.b,24);C(.0195,.0145,.016,x-.066,Y,0,M.b,24);C(.0195,.0195,.032,x-.088,Y,0,M.b,24);C(.0195,.0195,.001,x+.1355,Y,0,M.g,24);C(.0165,.0165,.001,x-.1045,Y,0,M.g,24);
+        const k=new T3.Mesh(new T3.CylinderGeometry(.0085,.0085,.016,16),M.b);k.position.set(x+.004,Y+.019,0);q.add(k);const j=k.clone();j.rotation.x=Math.PI/2;j.position.set(x+.004,Y,.019);q.add(j)}}
+    if(a.c){if(P.t){const[x,y]=P.t;C(.0125,.0125,.085,x+.03,y,0,M.b);C(.0138,.0138,.012,x+.07,y,0,M.b);B(.016,.034,.03,x+.05,y+.013,0,M.b)}
+      else if(P.c){const[x,y,w,l]=P.c;if(a.c==='drum'&&P.d){for(const s of[-1,1]){const[X,Y]=P.d,g=new T3.CylinderGeometry(.044,.044,.05,26);g.rotateX(Math.PI/2);const o=new T3.Mesh(g,M.p);o.position.set(X+s*.036,Y,0);q.add(o);for(const z of[-1,1]){const h=new T3.CylinderGeometry(.03,.03,.003,20);h.rotateX(Math.PI/2);const e=new T3.Mesh(h,M.b);e.position.set(X+s*.036,Y,z*.0265);q.add(e)}}B(w*.98,.07,.0225,P.d[0]-.005,P.d[1]+.045,0,M.p,-l*.7)}
+        else{const h=P.d?.075:.042,sx=-Math.sin(-l),z=P.d?.022:id==='Sniper'?.024:.021;B(w*.96,h,z,x+Math.sin(-l)*h*.45,y-h*.45,0,M.p,-l);for(let i=0;i<(P.d?4:2);i++)B(w*.8,.0025,z+.0025,x+Math.sin(-l)*h*(.15+i*.2),y-h*(.15+i*.2),0,M.d,-l);B(w*1.12,.008,z+.005,x+Math.sin(-l)*h*.96,y-h*.96,0,M.b,-l)}}}
+    if(a.l&&P.l){const[x,y,z]=P.l,T=a.l==='torch';if(z)B(.03,.014,.012,x,y,z-.011,M.b);else B(.03,.012,.016,x,y+.012,0,M.b);if(T){C(.0085,.0085,.042,x-.004,y,z,M.b);C(.0085,.0125,.012,x+.022,y,z,M.b);C(.0125,.0125,.014,x+.035,y,z,M.b);q.bulb=C(.0108,.0108,.001,x+.0426,y,z,M.g)}else{B(.046,.016,.019,x,y,z,M.b);B(.02,.003,.012,x-.008,y+.0085,z,M.d);C(.0035,.0035,.002,x+.0235,y,z,M.r,10)}
+      q.at=[x+.044,y,z];
+      if(!T){const g=new T3.CylinderGeometry(.0011,.0011,1,5,1,true);g.rotateZ(-Math.PI/2);g.translate(.5,0,0);q.beam=new T3.Mesh(g,new T3.MeshBasicMaterial({color:0xff1a10,transparent:true,opacity:.2,depthWrite:false,blending:T3.AdditiveBlending}));q.beam.position.set(x+.024,y,z);q.beam.frustumCulled=false;q.add(q.beam);q.spot=new T3.Sprite(new T3.SpriteMaterial({map:this.glow(),color:0xff3020,transparent:true,depthWrite:false,blending:T3.AdditiveBlending,fog:false}));q.spot.visible=false;q.add(q.spot)}}
+    if(a.g&&P.g){const[x,y]=P.g;B(.046,.01,.024,x,y-.003,0,M.b);B(.02,.05,.021,x+.006,y-.03,0,M.p,-.35);B(.026,.007,.023,x-.003,y-.054,0,M.b,-.35)}
+    q.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=true});return q},
+  long(id){return id==='Pistol_1'?.15:id==='Shotgun_1'?.21:.19},
+  glow(){if(this.gt)return this.gt;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.16,'#fff');g.addColorStop(.3,'#ffffff60');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(0,0,64,64);return this.gt=new T3.CanvasTexture(c)},
+  // the rifle comes with a sight of its own: take that off before another goes on
+  bare(id,o1,d1){if(!o1&&!d1)return Arms.get(id).g;const k='cut'+id+(o1?1:0)+(d1?1:0);if(this[k])return this[k];const g=Arms.get(id).g,C=this.G[id].cut,D=this.G[id].mag,p=g.attributes.position,I=g.index.array,o=[];for(let i=0;i<I.length;i+=3){let x=0,y=0;for(let j=0;j<3;j++){x+=p.getX(I[i+j])/3;y+=p.getY(I[i+j])/3}if(o1&&x>C[0]&&x<C[1]&&y>C[2]||d1&&x>D[0]&&x<D[1]&&y<D[2])continue;o.push(I[i],I[i+1],I[i+2])}const n=new T3.BufferGeometry();for(const a in g.attributes)n.setAttribute(a,g.attributes[a]);n.setIndex(o);n.boundingSphere=g.boundingSphere;n.part=1;return this[k]=n},
+  // put the right bits on this mesh, and only when they've changed
+  fit(m,id,a){if(!m||!Arms.ok||!Arms.D[id])return null;const u=m.userData,k=a&&this.G[id]?id+JSON.stringify(a):'';if(u.atK!==k){if(u.at){m.remove(u.at);u.at.traverse(o=>{if(o.geometry&&!o.isSprite)o.geometry.dispose()})}u.at=null;u.atK=k;if(k){u.at=this.build(id,a);m.add(u.at)}}
+    if(this.G[id]&&this.G[id].mag){const g=this.bare(id,!!(a&&a.o&&this.G[id].cut),!!a&&a.c==='drum');if(m.geometry!==g&&(m.geometry===Arms.get(id).g||m.geometry.part))m.geometry=g}return u.at},
+  // ------------------------------------------------------------ what they do
+  B:{},S:{},
+  apply(){const A=LF.att||{},key=JSON.stringify(A);if(key===this.key)return;this.key=key;for(let i=1;i<WEAPONS.length;i++){const w=WEAPONS[i],id=w.id,P=this.G[id];if(!P)continue;const F=['clip','dmg','spread','kick','rl','snd','hush','mz','scope','zoom','hip'],b=this.B[id]||(this.B[id]=Object.fromEntries(F.map(f=>[f,w[f]]))),a=A[id]||{},H=HGUN[id];for(const f of F)if(b[f]===undefined)delete w[f];else w[f]=b[f];
+      let k=b.kick||.018;if(a.m==='hush'&&P.m){w.hush=true;w.snd='hush';w.mz=(b.mz||.3)+this.long(id);w.dmg*=.95;w.spread*=.92;k*=.85}if(a.m==='comp'&&P.m){k*=.55;w.spread*=.94;w.mz=(b.mz||.3)+.04}
+      if(a.g&&P.g){k*=.66;w.spread*=.84}if(a.o==='dot'&&P.o)w.spread*=.78;if(a.l==='laser')w.hip=w.spread*1.1;if(a.o==='scope'&&P.o){w.scope=4;w.zoom=19;w.hip=w.hip||w.spread*2;w.spread*=.35}
+      if(a.c){const h=a.c==='drum'&&P.d;w.clip=h?75:Math.round(b.clip*1.5);w.rl=(b.rl||1.2)*(h?1.6:1.1)}w.kick=k;
+      if(H){const s=this.S[id]||(this.S[id]=[H.s,H.m]);H.s=a.o==='dot'&&P.o?P.o[1]+.031:s[0];H.m=s[1]+(a.m==='hush'&&P.m?this.long(id):0)}
+      const n=(G.clip[i]||0)-w.clip;if(n>0&&G.own[i]){G.clip[i]-=n;G.ammo[i]=(G.ammo[i]||0)+n}}},
+  // ------------------------------------------------------------ every frame: the dot, the beam, the torch
+  // the line from your eye to where the shot goes should run through the sight. Nudge the gun until it does
+  line(m,n,q){const p=player,P=this.G[n];if(this.ln!==n){this.ln=n;p.adsX=p.adsY=0}if(!P||!(p.ads>.9)||!(p.fpv>.9)||p.kickT>0)return;const o=q&&q.lens,lx=o?o[0]:P.m?P.m[0]-.02:.15,e=m.worldToLocal(_eyeA.copy(cam.position)),d=cam.getWorldDirection(_eyeB).transformDirection(_mInv.copy(m.matrixWorld).invert());if(d.x<.5)return;const t=(lx-e.x)/d.x,v=_eyeC.set(0,o?e.y+d.y*t-o[1]:0,e.z+d.z*t).transformDirection(m.matrixWorld),l=Math.hypot(o?e.y+d.y*t-o[1]:0,e.z+d.z*t),s=Math.sin(p.h),c=Math.cos(p.h),g=l*.12;p.adsX=cl((p.adsX||0)+(v.x*c-v.z*s)*g,-.06,.06);p.adsY=cl((p.adsY||0)+v.y*g,-.05,.05)},
+  step(){this.apply();const n=player.gun,m=n&&player.guns&&player.guns[n],a=n&&this.of(n),q=m?this.fit(m,n,a):null,on=q&&m.visible&&player.root.visible&&!G.car&&player.state!=='dead'&&!player.swim;if(m&&HGUN[n])this.line(m,n,q);if(!q){this.dark();return}
+    if(q.dot){const L=q.lens,e=m.worldToLocal(_eyeA.copy(cam.position)),d=cam.getWorldDirection(_eyeB).transformDirection(_mInv.copy(m.matrixWorld).invert()),t=(L[0]-e.x)/(d.x||1),y=e.y+d.y*t-L[1],z=e.z+d.z*t,near=player.fpv>.5;q.dot.visible=near?t>0&&d.x>.5&&Math.abs(y)<L[3]&&Math.abs(z)<L[2]:false;if(q.dot.visible)q.dot.position.set(L[0],y+L[1],z)}
+    if(q.beam){q.beam.visible=q.spot.visible=!!on;if(on){const o=q.localToWorld(_eyeA.set(...q.at)),d=_eyeB.set(1,0,0).transformDirection(m.matrixWorld);let t=rayWorld(o,d,70,true);for(const p of people){const x=p.x-o.x,z=p.z-o.z,r=Math.hypot(x,z);if(r>40||r>t+1||(x*d.x+z*d.z)<r*.9)continue;const h=rayPerson(o,d,p);if(h&&h.t<t)t=h.t}for(const c of cars){const r=dist(c,o);if(r>40||r>t+4)continue;const h=rayCarMesh(o,d,c);if(h<t)t=h}
+        const dk=ENV.uNight.value;q.beam.scale.x=t;q.beam.material.opacity=.1+.3*dk;const s=q.spot,w=cam.position.distanceTo(_eyeC.copy(o).addScaledVector(d,t));s.visible=t<69;s.position.set(q.at[0]+t-.03,q.at[1],q.at[2]);s.scale.setScalar(.045+w*.007)}}
+    if(q.bulb){const lit=on&&LF.lit!==0;q.bulb.material=lit?this.mt.on:this.mt.g;if(lit){const l=Sky.head,o=q.localToWorld(_eyeA.set(...q.at)),d=_eyeB.set(1,0,0).transformDirection(m.matrixWorld);if(player.fpv>.5||aimT>.3)cam.getWorldDirection(d);l.position.copy(o);l.target.position.copy(o).addScaledVector(d,20);l.target.updateMatrixWorld();l.angle=.3;l.distance=45;l.intensity=130*cl(ENV.uNight.value*1.2+(shopIn||Cellar.in?.25:0),.02,1);this.head=1;return}}this.dark()},
+  dark(){if(this.head){this.head=0;if(Sky.head){Sky.head.angle=.52;Sky.head.distance=46;if(!G.car)Sky.head.intensity=0}}},
+  torch(){const a=this.of(WEAPONS[G.wi].id);if(!a||a.l!=='torch')return;LF.lit=LF.lit===0?1:0;Snd.click()},
+  // ------------------------------------------------------------ the counter
+  open(){if(!Arms.ok)return toast('Come back in a minute');const O=WEAPONS.map((w,i)=>i).filter(i=>i&&G.own[i]&&this.G[WEAPONS[i].id]&&Arms.D[WEAPONS[i].id]);if(!O.length)return toast('Bring a gun and I\'ll fit something to it');const A=LF.att||(LF.att={}),W=LF.atO||(LF.atO={});if(!O.includes(G.wi)){swap(O[0]);player.hold(WEAPONS[O[0]].id)}Skin.on=1;Skin.cp=null;
+    ask(()=>{const w=WEAPONS[G.wi],id=w.id,a=A[id]||{},own=W[id]||{},R=[];for(const k in this.L){const[s,T]=this.L[k];for(const v in T){if(!this.can(id,k,v))continue;const[n,p,d]=T[v],on=a[k]===v,h=own[v];R.push({n,d:`${s}. ${v==='torch'||v==='laser'||v!=='drum'||!on?d:d}`,r:on?'Fitted':h?'Yours':money(p),off:!h&&p>G.cash,keep:1,f:()=>{if(!h){G.cash-=p;own[v]=1;W[id]=own;Snd.till()}if(on)delete a[k];else a[k]=v;if(Object.keys(a).length)A[id]=a;else delete A[id];Snd.click();this.apply();save()}})}}
+      return{n:'Gun parts',t:`${w.name}: ${w.clip} rounds${w.hush?', quiet':''}${w.scope?', '+(w.zoom?'4x':'long')+' scope':''}. Click a part to fit it, and again to take it off.`,tune:1,tabs:O.map(i=>[WEAPONS[i].name,G.wi===i,()=>{swap(i);player.hold(WEAPONS[i].id)}]),list:R,x:'Done',leave:()=>Skin.shut()}})}
+};
+const _eyeA=new T3.Vector3(),_eyeB=new T3.Vector3(),_eyeC=new T3.Vector3(),_mInv=new T3.Matrix4();
+{const d0=draw;draw=function(dt){try{Att.step();const lit=Skin.on?1:0;if(Att.mt&&Att.lit!==lit){Att.lit=lit;Att.mt.b.emissive.set(lit?0x101113:0);Att.mt.p.emissive.set(lit?0x0d0e0f:0)}if(Skin.m&&Skin.m.visible&&Skin.on){const n=player.gun,A=Att.of(n),q=Att.fit(Skin.m,n,A);if(A&&A.m==='hush')Skin.m.scale.multiplyScalar(.86);if(q&&q.beam){q.beam.visible=q.spot.visible=false}if(q&&q.dot)q.dot.visible=false}}catch(e){if(!Att.err){Att.err=1;ERR.push('parts '+e.message)}}return d0(dt)};
+const o0=openMarket;openMarket=function(c){o0(c);if(G.mode!=='ask')return;const m0=Ask.make,n0=Ask.o&&Ask.o.n;Ask.make=()=>{const o=m0();if(o.n===n0&&!o.list.some(q=>q.n==='Gun parts'))o.list.push({n:'Gun parts',d:'Silencers, sights, lasers, bigger magazines',r:'',f:()=>Att.open()});return o};drawAsk()};
+addEventListener('keydown',e=>{if(e.code==='KeyL'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&G.mode==='play'&&e.target.tagName!=='INPUT')Att.torch()})}
+
+// If the graphics card drops the page, the screen goes one flat colour and nothing brings it back. Save and start the page again, but not over and over
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();try{save()}catch(q){}let t=0;try{t=+sessionStorage.glLost||0;sessionStorage.glLost=Date.now()}catch(q){}if(Date.now()-t>9e4)setTimeout(()=>location.reload(),400);else toast('The graphics card stopped. Close some other tabs and reload the page','crime')});
