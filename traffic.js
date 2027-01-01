@@ -16,7 +16,7 @@ const Lights={list:[],init(scene){for(let i=0;i<=N;i++)for(let j=0;j<=N;j++)for(
   step(dt=.025){stepSignals(dt);const C=[[3.2,.12,.08],[2.8,1.3,.1],[.12,2.6,.7]],O=[[.16,.02,.02],[.14,.08,.02],[.015,.11,.05]];let ch=false,k=0;for(const l of this.list){const g=signal(l.i,l.j),s=g.go===l.ax?2:g.was===l.ax&&g.left>.8?1:0;if(s!==l.s){l.s=s;ch=true;for(let h=0;h<2;h++)for(let c=0;c<3;c++){const v=c===s?C[c]:O[c];this.m.instanceColor.setXYZ(k+h*3+c,v[0],v[1],v[2])}}k+=6}if(ch)this.m.instanceColor.needsUpdate=true}};
 
 const turnOf=(d,nd)=>SD>0?(nd-d+4)%4:(d-nd+4)%4; // 0 straight on, 1 right (across the oncoming lane), 3 left
-function planRoute(a){const ni=a.i+DIR[a.d][0],nj=a.j+DIR[a.d][1],opts=[0,1,3].map(k=>(a.d+k)%4).filter(k=>open(ni,nj,k));if(!opts.length)opts.push((a.d+2)%4);let nd=opts.includes(a.d)&&(a.fwd-->0||Math.random()<.55)?a.d:any(opts);
+function planRoute(a){const ni=a.i+DIR[a.d][0],nj=a.j+DIR[a.d][1],opts=[0,1,3].map(k=>(a.d+k)%4).filter(k=>open(ni,nj,k));if(!opts.length)opts.push((a.d+2)%4);let nd=opts.includes(a.d)&&(a.fwd-->0||Math.random()<.55)?a.d:any(opts);if(a.goal)nd=opts.reduce((m,k)=>{const f=q=>{const p=lanePt(ni,nj,q,STEP/2);return Math.hypot(p.x-a.goal.x,p.z-a.goal.z)};return f(k)<f(m)?k:m});
   const e=lanePt(ni,nj,a.d,-10.7),x=lanePt(ni,nj,nd,10.7),m=nd===a.d?{x:(e.x+x.x)/2,z:(e.z+x.z)/2}:DIR[a.d][0]?{x:x.x,z:e.z}:{x:e.x,z:x.z};a.path=[{...e,line:true}];
   for(let t=1;t<=8;t++){const q=t/8,r=1-q;a.path.push({x:r*r*e.x+2*r*q*m.x+q*q*x.x,z:r*r*e.z+2*r*q*m.z+q*q*x.z})}const y=lanePt(ni,nj,nd,24);a.path.push(y);a.next=[ni,nj,nd];a.turn=turnOf(a.d,nd);a.node=[ni,nj]}
 // pick up the nearest lane after being knocked off the road
