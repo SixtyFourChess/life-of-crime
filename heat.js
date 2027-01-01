@@ -3,7 +3,7 @@
 const KN=['face','mask','fit','car','gun','cctv'],maskOn=()=>G.mask>G.time||Mask.hid();
 const hueName=(c,car)=>{const r=(c>>16&255)/255,g=(c>>8&255)/255,b=(c&255)/255,M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,s=M===m?0:(M-m)/(1-Math.abs(2*l-1));if(l<.14)return'black';if(s<.16||l>.93)return l>.78?'white':l>.5?(car?'silver':'light grey'):'dark grey';let h=M===r?((g-b)/(M-m)+6)%6:M===g?(b-r)/(M-m)+2:(r-g)/(M-m)+4;h*=60;return h<16||h>342?(l<.28?'maroon':'red'):h<42?(l<.42?'brown':'orange'):h<68?(l<.35?'olive':'yellow'):h<165?'green':h<200?'teal':h<256?(l<.27?'navy':'blue'):h<292?'purple':'pink'};
 const TYPEN={hatch:'hatchback',sedan:'saloon',suv:'SUV',pickup:'pickup',sport:'sports car',taxi:'taxi',ambulance:'ambulance',police:'police car',bus:'bus',hybrid:'hatchback'},carName=k=>{const n=TYPEN[k]||'car';return n[0].toUpperCase()+n.slice(1)},carSay=c=>`${c.type==='police'||c.type==='taxi'||c.type==='ambulance'?'':hueName(typeof c.paint==='number'?c.paint:0x808080,1)+' '}${TYPEN[c.type]||'car'}`;
-const fitSig=()=>[Me.who,Me.t.top??'',Me.t.bot??''].join('|'),carSig=c=>(c.id0||(c.id0='c'+(++carSig.n)))+'|'+c.paint;carSig.n=0;
+let fitSig=()=>[Me.who,Me.t.top??'',Me.t.bot??''].join('|');const carSig=c=>(c.id0||(c.id0='c'+(++carSig.n)))+'|'+c.paint;carSig.n=0;
 const wearing=i=>{const k=PART[i],v=Me.t[k];if(v!==null&&v!==undefined)return hueName(v);const r=LOOKS[Me.who]&&LOOKS[Me.who].r[i];if(!r)return'dark';const f=v=>Math.round(Math.pow(cl(v,0,1),1/2.2)*255);return hueName(f(r[0])<<16|f(r[1])<<8|f(r[2]))};
 const Heat={K:{},z:null,seenT:-99,hot:0,cams:[],pend:[],eye:0,said:0,
   // how you looked at one moment, from so far away
