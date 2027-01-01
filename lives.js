@@ -6,7 +6,7 @@ const Lives={N:16,t:0,
   look(){let l=civLook();for(let i=0;i<30&&/^worker|^.(4[78]|[67]\d)$/.test(l[0]);i++)l=civLook();return l},
   step1(f,u=0){const s=Math.sin(f.ry),c=Math.cos(f.ry);return[f.x+c*u+s*(f.d+.5),f.z-s*u+c*(f.d+.5)]},
   // a front door somewhere, and a job a few minutes' walk from it
-  make(lk=this.look(),nm){const W=SHOPS.filter(s=>!HOMES.includes(s.type)&&s.type!=='law'&&s.type!=='bar'&&s.type!=='club'&&s.doorX!==undefined);if(!W.length||!fronts.length)return null;for(let k=0;k<160;k++){const w=any(W),i=Math.random()*fronts.length|0,f=fronts[i],[x,z]=this.step1(f),d=Math.hypot(x-w.doorX,z-w.doorZ);if(d<35||d>170||shut(x,z)||groundY(x,z)<.05)continue;const fem=/^w\d/.test(lk[0]),late=Math.random()<.2,st=late?R(13.5,15.5):R(7.4,9.4);
+  make(lk=this.look(),nm){const W=SHOPS.filter(s=>!HOMES.includes(s.type)&&s.type!=='law'&&s.type!=='bar'&&s.type!=='club'&&s.doorX!==undefined);if(!W.length||!fronts.length)return null;for(let k=0;k<900;k++){const w=any(W),i=Math.random()*fronts.length|0,f=fronts[i],[x,z]=this.step1(f),d=Math.hypot(x-w.doorX,z-w.doorZ);if(d<35||d>170||shut(x,z)||groundY(x,z)<.05)continue;const fem=/^w\d/.test(lk[0]),late=Math.random()<.2,st=late?R(13.5,15.5):R(7.4,9.4);
       return{id:Math.random().toString(36).slice(2,8),nm:nm||nameOf({fem,kind:'civ',look:lk[0],lk}),lk,fem,hx:x,hz:z,hr:f.ry,wx:w.W(1.3,6.4)[0],wz:w.W(1.3,6.4)[1],wr:w.ry,wn:w.n||w.name||'',st,en:st+R(7.5,9),bar:Math.random()<.55?R(.6,2.6):0,k:0,met:0}}return null},
   // where somebody ought to be at this hour
   plan(r,h=Sky.hour){const u=(h-r.st+24)%24,e=(r.en-r.st);if(u<e){const m=e/2;return u>m&&u<m+.9?'lunch':'work'}if(r.bar&&u<e+.4+r.bar&&this.venue(r))return'bar';return'home'},

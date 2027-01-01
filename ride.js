@@ -51,7 +51,7 @@ function stepRide(p,dt){const e=p.entering;if(e.st==='held')return;const c=e.c,m
   // ---- gun in their face: they do the getting out
   if(e.st==='gun'){p.sp=0;p.turn(Math.atan2(c.at(S[0],0,S[2],wr).x-p.x,wr.z-p.z),12,dt);p.aim=damp(p.aim,1,12,dt);p.aimP=-.22;p.animate(dt);
     if(!e.vic&&e.t>.34){if(Math.random()<.1&&c.ai?.mode==='traffic'){c.ai.pause=0;c.ai.scared=9;Talk.say({x:c.x,z:c.z,y:c.y,rig:{h:1.6}},'Not today!',1.6);quitRide(p);return}
-      e.vic=getOut(c,v=>{v.state='flee';v.t=11;v.fl=3.9;v.side=.12*o;const q=c.at(o*(W-.3),0,S[2]+3,wr);v.from={x:q.x,z:q.z};v.h=c.h+Math.PI-o*.3;v.sp=1.5},0,{rate:1.25,up:true});if(e.vic){speak(e.vic,'yield');jacked(c)}c.ai=null}
+      e.vic=getOut(c,v=>{v.state='flee';v.t=11;v.fl=3.9;v.side=.12*o;const q=c.at(o*(W-.3),0,S[2]+3,wr);v.from={x:q.x,z:q.z};v.h=c.h+Math.PI-o*.3;v.sp=1.5},0,{rate:1.25,up:true});if(e.vic){speak(e.vic,'yield');jacked(c,e.vic)}c.ai=null}
     const v=e.vic;if(v&&(v.removed||v.rag||!v.entering&&Math.hypot(v.x-c.at(o*(W+.36),0,S[2]+.14,wr).x,v.z-wr.z)>1||e.t>4.5)){p.aim=0;p.hold(null);e.vic=null;next('go');e.tot=0}return}
   if(me&&p.gun)p.hold(null);
   // ---- handle, pull, step round the edge of the door
@@ -65,7 +65,7 @@ function stepRide(p,dt){const e=p.entering;if(e.st==='held')return;const c=e.c,m
     const m=ease(.24,.62,e.t),q=c.at(o*(W+.36+.12*Math.sin(m*Math.PI)),0,S[2]+.14,wr);p.sp=m>0&&m<1?.9:0;p.x=lerp(e.x0,q.x,m);p.z=lerp(e.z0,q.z,m);p.y=damp(p.y,groundY(p.x,p.z),14,dt);p.turn(m>.5?c.h-o*.55:face,m>.5?9:12,dt);p.animate(dt);const w=ease(0,R0*.9,e.t)*(1-ease(.4,.6,e.t));if(w>.02&&!was){lean(p,.16*w);grab(p,hs,handle(c,e.side),w)}
     if(e.t>.62){if(me&&e.side===0&&(c.driver||c.corpse))next('yank');else if(me&&e.side===1&&c.driver){next('yank')}else{e.u=0;next('sit')}}return}
   // ---- hands on their collar and out they come
-  if(e.st==='yank'){const N=e.side?c.at(-S[0]*.2+.1*SD,S[1]+.52,S[2]+.02,hv[11]):c.at(S[0]-.06*SD,S[1]+.52,S[2]+.02,hv[11]);if(!e.vic){const dead=!c.driver&&!!c.corpse,v=e.vic=seated(c,dead);e.dead=dead;if(!dead){speak(v,'jack');if(c.fare){const f=c.fare;c.fare=null;const w=ride(newRider(c,f,c.x,c.z),c,e.side?0:1,'out',{rate:1.2,done(q){q.state='flee';q.t=10;q.from={x:p.x,z:p.z}}})}}c.ai=null;c.vx=c.vz=0;if(!dead)jacked(c)}
+  if(e.st==='yank'){const N=e.side?c.at(-S[0]*.2+.1*SD,S[1]+.52,S[2]+.02,hv[11]):c.at(S[0]-.06*SD,S[1]+.52,S[2]+.02,hv[11]);if(!e.vic){const dead=!c.driver&&!!c.corpse,v=e.vic=seated(c,dead);e.dead=dead;if(!dead){speak(v,'jack');if(c.fare){const f=c.fare;c.fare=null;const w=ride(newRider(c,f,c.x,c.z),c,e.side?0:1,'out',{rate:1.2,done(q){q.state='flee';q.t=10;q.from={x:p.x,z:p.z}}})}}c.ai=null;c.vx=c.vz=0;if(!dead)jacked(c,v)}
     const v=e.vic,t=e.t,a=ease(.3,.98,t),bx=o*lerp(W+.42,W+1.12,a),bz=S[2]+.14+.34*a,q=c.at(bx,0,bz,wr);p.sp=a>0&&a<1?-1.2:0;p.lx=p.lz=0;p.x=damp(p.x,q.x,16,dt);p.z=damp(p.z,q.z,16,dt);p.y=damp(p.y,groundY(p.x,p.z),14,dt);p.turn(c.h-o*(Math.PI/2)+o*.9*ease(.62,1,t),13,dt);p.sp=Math.abs(p.sp);p.animate(dt);lean(p,.62*ease(0,.26,t)*(1-ease(.3,.62,t))-.22*ease(.4,.75,t)*(1-ease(.95,1.15,t)));
     if(v.removed)return next('sit');
     if(t<.3){if(!v.rag)seatPose(v,c,0,1,dt,e.dead?2:0);v.rig.ShoulderR.getWorldPosition(N)}
@@ -87,7 +87,7 @@ function stepRide(p,dt){const e=p.entering;if(e.st==='held')return;const c=e.c,m
     if(e.t>.32&&!e.sh&&!run){e.sh=1;c.swing(e.side,0,6)}if(run||e.t>.58){if(!e.sh&&!(e.leave||me&&stars()>0))c.swing(e.side,0,4);return endRide(e)}return}}
 
 // ---------------------------------------------------------------- who does what
-function jacked(c){if(c.mine)return;c.mine=true;const cop=c.type==='police',who=c.driver||c.ai?.crew;crime(cop?'Stole a police car':who?'Carjacking':'Car theft',cop?1500:who?700:400,cop?3:who?1.4:.8,c)}
+function jacked(c,v){if(c.mine)return;c.mine=true;c.vic=v||null;const cop=c.type==='police',who=v||c.driver||c.ai?.crew;crime(cop?'Stole a police car':who?'Carjacking':'Car theft',cop?1500:who?700:400,cop?3:who?1.4:.8,c)}
 function newRider(c,look,x,z){const p=new Person(scene,'civ',look||civLook(),x,z),b=homeOf(x,z);Object.assign(p,{b,c:0,d:1,sp0:1.3,state:'walk',...grit(),nextDo:R(8,20)});people.push(p);return p}
 // first person: just your arms, holding this car's own steering wheel (rim height, distance and half-width from the seat)
 const RIM={hybrid:[.155,.46,.65],hatch:[.155,.44,.735],suv:[.16,.51,.395],pickup:[.17,.48,.59],sport:[.14,.5,.645],amb:[.165,.48,.58]},armGeo={};

@@ -46,7 +46,7 @@ const Past={t:0,tx:200,
     // a gun in somebody's face is something they remember
     const a=G.mode==='play'&&!G.car&&WEAPONS[G.wi].clip&&aimT>.3&&people.find(p=>p.kind==='civ'&&(p.state==='hands'||p.state==='cower'||p.state==='flee')&&!p.pg&&!p.clerk&&!p.cap&&dist(p,player)<9&&Math.cos(angd(yaw,Math.atan2(p.x-player.x,p.z-player.z)))>.94);if(a&&!G.duty){a.pg=1;if(a.res||Math.random()<.5)Lives.wrong(a,'gun',15)}
     // the driver you just pulled out
-    const J=this.jk;if(J){if(G.time>J.t)this.jk=null;else{const p=people.find(q=>q.kind==='civ'&&q.lk&&J.lk&&q.lk[0]===J.lk[0]&&!q.res&&q.state!=='dead'&&dist(q,J.c)<9);if(p){this.jk=null;Lives.wrong(p,'jack',42)}}}}
+    const J=this.jk;if(J){const p=J.p;if(G.time>J.t||p.removed||p.state==='dead')this.jk=null;else if(p.rag||p.state==='flee'||p.state==='fight'||p.state==='walk'){this.jk=null;const j=p.job;p.job=false;Lives.wrong(p,'jack',42);p.job=j}}}
 };
 // ---------------------------------------------------------------- who gets remembered, and for what
 {const a0=Lives.adopt;Lives.adopt=function(p){if(p.res)return p.res;const r0=a0.call(this,p);if(r0)return r0;if(!p.lk)return null;const L=this.L();let i=-1;if(L.length>=34){let b=18;L.forEach((r,j)=>{if(!r.p&&!r.trip&&Math.abs(r.k)<b&&!r.dead){b=Math.abs(r.k);i=j}});if(i<0)return null}const r=this.make(p.lk,nameOf(p));if(!r)return null;this.live0(r);r.pal=any(L).id;r.at='home';if(i<0)L.push(r);else L[i]=r;p.res=r;r.p=p;return r};
@@ -55,7 +55,7 @@ const m0=Lives.meet;Lives.meet=function(r,p){const e=Past.bad(r),w=r.why,o=this.
       if(G.time<(r.hi||0)||G.car||G.mode!=='play'||Cellar.in||maskOn()||dist(p,player)>9||!clear(p,player))return;r.hi=G.time+50;p.sit=p.phone=0;tidy(p);p.lookT=1;p.state='flee';p.t=6;p.from={x:player.x,z:player.z};return}
     if(e&&w&&Past.SAY[e.w])this.WHY[w]=Past.SAY[e.w].map(t=>Past.fill(t,e)).filter(t=>G.swear!==false||!RUDE.test(t));const lost=r.lost;if(e&&w==='kill')r.lost=null;const h=r.hi;try{m0.call(this,r,p)}finally{if(w){if(o)this.WHY[w]=o;else delete this.WHY[w]}if(lost)r.lost=lost}
     const g=r.log&&r.log[0];if(r.hi!==h&&r.k>=10&&g&&Past.NICE[g.w]&&Math.random()<.7)Talk.say(p,any(Past.NICE[g.w]),2.6)};
-const c0=crime;crime=function(n,w,h,at){try{if(typeof n==='string'){Past.seen(n,at);if(n==='Carjacking'&&at&&at.driver)Past.jk={c:{x:at.x,z:at.z},lk:at.driver,t:G.time+6}}}catch(e){ERR.push('past '+e.message)}return c0.apply(this,arguments)};
+const c0=crime;crime=function(n,w,h,at){try{if(typeof n==='string'){Past.seen(n,at);if(n==='Carjacking'&&at&&at.vic)Past.jk={p:at.vic,t:G.time+9}}}catch(e){ERR.push('past '+e.message)}return c0.apply(this,arguments)};
 // Y on somebody you've got history with
 const g0=Chat.greet;Chat.greet=function(){if(!G.car&&G.mode==='play'&&!stars()&&!G.duty&&!(this.t>G.time)&&!this.mad(this.who())){const p=this.who(5),r=p&&p.res;if(r&&p.kind==='civ'&&!p.cap&&!p.clerk&&!p.venge&&!(p.venue&&p.keepBar)&&(r.k<-5||r.k>=10&&(p.met||r.log&&r.log.length))){if(WEAPONS[G.wi].clip&&aimT>.3)return g0.call(this);this.t=G.time+1;player.h=Math.atan2(p.x-player.x,p.z-player.z);this.me(r.k<-5?'p_calm':'p_greet');p.met=1;return Past.open(p,r)}}return g0.apply(this,arguments)};
 const f0=Feed.step;Feed.step=function(dt){f0.call(this,dt);if(G.mode==='title')return;try{Past.step(dt)}catch(e){if(!Past.err){Past.err=1;ERR.push('past '+e.message)}}}}
