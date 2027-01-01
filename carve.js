@@ -1,7 +1,10 @@
 // Anything can be cut, anywhere, as many times as you like: through the waist, corner to corner across the chest, through the skull, and then every
 // piece again. The skin is split where the blade's own flat passes through the body in the pose it's in, and both sides get an inside.
 // Half a body is still a body: it keeps its joints and falls like one (a doll). Smaller pieces are solid.
-const CUTP={Katana:{live:[1,1,.55],dead:[1,1,1]},Axe:{live:[.9,.75,.4],dead:[1,1,.95]},Machete:{live:[.65,.35,.14],dead:[.9,.85,.65]},Knife:{live:[0,0,0],dead:[.45,.35,.28]}};
+// A blade has to get through what's there. pw: how much one good swing gets through. at: which part of its length does the work, and how little is left if you catch them with the rest
+const CUTP={Katana:{pw:1,at:[.45,1],off:.6},Axe:{pw:1.3,at:[.72,1],off:.4},Machete:{pw:.64,at:[.4,1],off:.65},Knife:{pw:.24,at:[0,1],off:1,dead:1}};
+// what each bone and the meat round it takes, and what coming down from above is worth against a flick on the way up
+const TOUGH=[3,3,3.7,3.9,1.08,2.1,1.4,1.15,.85,.5,1.4,1.15,.85,.5,2.1,1.35,.8,2.1,1.35,.8],SWK={chop:1.25,axe:1.25,chop1:1.2,over1:1.2,kesa:1.12,side:1,bat:1,slash:.92,back:.88,rise:.8};
 const Carve={dolls:[],MAX:14,TOR:[0,1,2,3,6,10],
   J:{head:{b:[4,5],j:4,pt:[2],cap:[0]},armL:{b:[7,8,9],j:7,pt:[3,4,5,17],cap:[4,5,6]},armR:{b:[11,12,13],j:11,pt:[6,7,8,18],cap:[7,8,9]},legL:{b:[14,15,16],j:14,pt:[9,10,11,15],cap:[10,11,12]},legR:{b:[17,18,19],j:17,pt:[12,13,14,16],cap:[13,14,15]}},
   M:[...Array(20)].map(()=>new T3.Matrix4()),
@@ -83,27 +86,41 @@ const Carve={dolls:[],MAX:14,TOR:[0,1,2,3,6,10],
     const vel=v||new T3.Vector3(),o=this.solid(q.look,rig,q.root.matrixWorld,R0.a.dn,R0.b&&R0.b.dn,q.key,vel.clone().multiplyScalar(.3).addScaledVector(N,-.5),R(.3,.9));if(!o)return null;const g=q.geo,on=q.near,of=q.far;q.near=R0.a.up;q.far=R0.b&&R0.b.up;if(!this.shape(q,vel.clone().multiplyScalar(.3).addScaledVector(N,.5),R(.3,.9))){q.near=on;q.far=of;Gore.drop(o);return null}
     q.geo=[q.near,q.far].filter(Boolean);rig.mesh.geometry=q.near;for(const x of g)x.dispose();const c=R0.a.caps[0];this.gush(null,rig,c,1,N,1.6,.25,q);this.gush(null,o.rig,c,-1,N,1.6,.25,o);this.mess(c.w,vel,.35);return o},
   drop(D){const i=this.dolls.indexOf(D);if(i>=0)this.dolls.splice(i,1);D.removed=true;scene.remove(D.root);D.rig.mesh.skeleton.dispose();D.rig.mesh.material.dispose();for(const g of D.ownGeo)g.dispose()},
-  step(dt){const o=pos();for(let i=this.dolls.length;i--;){const D=this.dolls[i],X=D.rag.x,d=Math.hypot(D.x-o.x,D.z-o.z);D.t+=dt;if(d>150&&!(Cellar.in&&D.x<1500)||!isFinite(X[0].x+X[19].y)){this.drop(D);continue}
+  step(dt){this.grip(dt);const o=pos();for(let i=this.dolls.length;i--;){const D=this.dolls[i],X=D.rag.x,d=Math.hypot(D.x-o.x,D.z-o.z);D.t+=dt;if(d>150&&!(Cellar.in&&D.x<1500)||!isFinite(X[0].x+X[19].y)){this.drop(D);continue}
       if(!player.rag&&!G.car&&player.sp>.6&&d<2)for(let k=0;k<NP;k++){if(D.lost[k])continue;const x=X[k],a=x.x-player.x,b=x.z-player.z,l=Math.hypot(a,b)||.01;if(l<.24&&x.y<player.y+.4)D.rag.shove(k,a*(.24-l)*.12/l,0,b*(.24-l)*.12/l)}
       const g=d>24?D.rig.far:D.rig.near;D.lo=g!==D.rig.near;if(D.rig.mesh.geometry!==g)D.rig.mesh.geometry=g;D.root.visible=d<110;D.rig.mesh.castShadow=d<45;if(!D.rag.asleep||!D.rag.set){D.rag.step(dt);D.rag.pose();D.skT=-1;D.rag.set=D.rag.asleep}
       if(!D.pl&&D.t>1.4){D.pl=1;const k=[19,0,1].find(i=>!D.lost[i])??19;splat(X[k].x,X[k].z,.1,R(.5,.85))}}},
   // which way the flat of the blade was facing when it landed
   flat(){const a=player.batV,b=player.batU;if(a&&b){const n=new T3.Vector3().crossVectors(a,b);if(n.lengthSq()>.01)return n.normalize()}return new T3.Vector3(Math.sin(player.h),.2,Math.cos(player.h)).normalize()},
   push(){const v=new T3.Vector3(Math.sin(player.h),0,Math.cos(player.h));if(player.batU)v.multiplyScalar(.8).addScaledVector(player.batU,1.2);v.y=0;return v},
-  slash(q,at,hit){const id=player.gun,S=CUTP[id];if(!S||!hit||q===player||q.removed)return null;const dead=q.state==='dead',c=dead?null:Gore.through(q,at,hit),key=dead?LIMBOF(hit.bone):c&&c.key,z=key==='head'?1:key?0:2,p=(dead?S.dead:S.live)[z]*(Kit.tired?.75:1)+(dead?q.hack||0:0);
-    if(Math.random()>p){if(dead)q.hack=(q.hack||0)+.16;return null}q.hack=0;const n=this.flat(),v=this.push(),P=dead?hit.point:at;
-    // a hard enough swing doesn't stop at the arm
-    if(!dead&&key&&key.startsWith('arm')&&Math.random()<S.live[2]*.65){Gore.sever(q,key,c.at,n,v,{bone:c.bone});if(this.halve(q,this.at(q.rig,2).setY(cl(at.y,q.y+.95,q.y+1.4)),n,v))return'torso';return key}
-    if(key==='head'&&hit.bone===5&&Math.random()<(dead?.5:.3)&&this.skull(q,hit.point,n,v))return'skull';
-    if(key&&Gore.sever(q,key,c?c.at:P,n,v,{bone:c?c.bone:hit.bone}))return key;
+  // how hard this swing is: the blade, the stroke, where along the edge it caught, how square it is to the bone, and whoever is swinging
+  force(at,ax,down){const S=CUTP[player.gun],A=player.act||{},V=player.batV;if(!S)return 0;let e=S.pw*(SWK[A.sw]||1);const len=MEL[player.gun].len;if(V){const f=v1.copy(at).sub(batSpot(player,0,v2)).dot(V)/len;if(f<S.at[0])e*=lerp(S.off,1,cl(f/S.at[0],0,1));if(ax){const c=Math.abs(V.dot(ax));e*=1-.45*c*c}}
+    return e*(Kit.tired?.7:1)*(.9+Fit.d().str*.0028)*(1-.35*Inj.arm())*(player.air?1.15:player.sp>5?1.08:1)*(down?1.3:1)*R(.82,1.18)},
+  axis(q,b){const n=b>6&&b<9||b>10&&b<13||b>13&&b<16||b>16&&b<19?b+1:b===9||b===13||b===16||b===19?b-1:b<4?b+1:b===4?5:-1;if(n<0)return null;return this.at(q.rig,n).sub(this.at(q.rig,b)).normalize()},
+  // cuts remember: another one in the same place carries on from where the last one stopped
+  work(q,bone,P,e){const b=q.rig.b[bone],r=bone<4?.3:.17,W=q.cutW||(q.cutW=[]);let s=e;for(const w of W){const d=q.rig.b[w.b].localToWorld(v1.copy(w.p)).distanceTo(P);if(d<r&&(w.b<4)===(bone<4))s+=w.e*(1-Math.max(0,d-r*.45)/(r*.55))}W.push({b:bone,p:b.worldToLocal(P.clone()),e});if(W.length>24)W.shift();return s},
+  need(q,b){return TOUGH[b]*(b<4&&b>1&&vest(q)?1.7:1)},
+  // the blade slows down in there. Not through: it stops dead in the bone and has to be pulled out. Through: it drags, then comes free
+  feel(k,thru){const A=player.act;if(!A||A.name!=='slash'||A.bite)return;k=cl(k,0,1);A.bite={r:A.rate,thru,t:thru?.07+.12*k:.09+.15*k};A.rate*=thru?lerp(.5,.18,k):.1},
+  grip(dt){const A=player.act;if(!A||!A.bite||A.stop>0)return;if((A.bite.t-=dt)>0)return;const b=A.bite;A.bite=null;if(b.thru)A.rate=b.r*.85;else{A.back=true;A.fade=1.25;A.rate=-b.r*.45}},
+  // a cut that stopped short: it gapes, and past halfway you're looking at bone
+  gape(q,k){const u=q.rig.mesh.material.u,s=stains[stains.length-1];if(!u||!u.uWd||!s)return;const i=u.uWd.value.indexOf(s.v);if(i<0)return;const o=u.uWo.value[i],a=u.uWa.value[i],f=k>.5?1.6:k>.25?1.25:1;o.w=Math.max(o.w,k>.5?3:k>.25?2:1);a.x*=f;a.y*=f;a.z*=f},
+  slash(q,at,hit){const id=player.gun,S=CUTP[id];if(!S||!hit||q===player||q.removed)return null;const dead=q.state==='dead',c=dead?null:Gore.through(q,at,hit),P=dead?hit.point:at,n=this.flat(),v=this.push(),down=!!q.rag;
+    let bone=c?c.bone:hit.bone,key=LIMBOF(bone),p=c?c.at:P,e=this.force(at,this.axis(q,bone),down),T=this.need(q,bone),s=this.work(q,bone,p,e);
+    // not enough to take the arm that was in the way: it's the ribs behind that got the rest of it
+    if(s<T&&c&&bone!==hit.bone){bone=hit.bone;key=LIMBOF(bone);p=hit.point;T=this.need(q,bone);s=this.work(q,bone,p,e*.7)}
+    if(s<T||S.dead&&!dead){const k=cl(s/T,0,1),hard=bone===5||bone>6&&bone!==10||k>.45;this.feel(k,false);this.gape(q,k);Snd.at=[p.x,p.z];Snd.play('flesh',.5+.4*k,{rate:R(.9,1.1)});if(hard&&id!=='Knife')Snd.play('wood',.3+.3*k,{at:.015,rate:R(.62,.75),x:p.x,z:p.z});G.shake=Math.max(G.shake,.1+.12*k);if(!dead&&!q.rag)q.imp(v.x*1.6,v.z*1.6,.8);return null}
+    const r=this.take(q,key,bone,p,c,hit,n,v,dead);if(r){this.feel(T/2.6,true);G.shake=Math.max(G.shake,.16);if(q.cutW)q.cutW=q.cutW.filter(w=>w.b<4!==bone<4||bone>3&&LIMBOF(w.b)!==key)}return r},
+  take(q,key,bone,p,c,hit,n,v,dead){if(bone===5&&this.skull(q,hit.point,n,v))return'skull';
+    if(key&&Gore.sever(q,key,p,n,v,{bone}))return key;
     if(key==='head'&&this.skull(q,hit.point,n,v))return'skull';
-    if(!key||hit.bone===6||hit.bone===10)if(this.halve(q,P,n,v))return'torso';return dead?this.any(q,P,n,v):null},
+    if(!key||bone===6||bone===10)if(this.halve(q,p,n,v))return'torso';return dead?this.any(q,p,n,v):null},
   // the blade found meat but not a clean way through there: take the nearest way that is
   any(q,at,n,v){const L=Object.entries(this.J).filter(([k,j])=>!(q.miss||{})[j.cap[0]]).map(([key,j])=>({key,b:j.b,d:Math.min(...j.b.map(i=>this.at(q.rig,i).distanceTo(at)))})).sort((a,b)=>a.d-b.d);for(const l of L)if(l.d<.45&&Gore.sever(q,l.key,at,n,v,{bone:l.b[0]}))return l.key;if(this.halve(q,at,n,v))return'torso';if(this.halve(q,this.at(q.rig,(q.lost||{})[1]?0:2),n,v))return'torso';for(const l of L)if(Gore.sever(q,l.key,this.at(q.rig,LIMBS[l.key].b[0]),null,v,{bone:l.b[0]}))return l.key;return null},
   // the edge came down on something that's already lying in pieces
   hit(pc,at){const id=player.gun,M=MEL[id],s=Math.sin(player.h),k=Math.cos(player.h);G.shake=Math.max(G.shake,.1);Snd.at=[at.x,at.z];Snd.play(M.snd,.9);bloody(player);if(player.act)player.act.cast=1;
-    if(pc.doll){const c=bodyDist(pc,at).cap,h=c&&gash(pc,c,at,id);pc.rag.wake();let r=null;if(h)r=this.slash(pc,at,h);else if(CUTP[id]&&Math.random()<CUTP[id].dead[2]+(pc.hack||0)){pc.hack=0;r=this.any(pc,at,this.flat(),this.push())}else pc.hack=(pc.hack||0)+.16;if(!pc.removed)pc.rag.kickAll(s*.4,.35,k*.4);if(!r)bleed(at.x,at.y,at.z,s,.1,k,5);return r}
-    pc.still=0;const S=CUTP[id];if(!S||Math.random()>S.dead[0]+(pc.hack||0)){pc.hack=(pc.hack||0)+.16;for(const x of pc.O){x.x-=s*.4*DT;x.y-=.5*DT;x.z-=k*.4*DT}bleed(at.x,at.y,at.z,s,.1,k,4);return null}pc.hack=0;return this.chunk(pc,at,this.flat(),this.push())?'piece':null},
+    if(pc.doll){const c=bodyDist(pc,at).cap,h=c&&gash(pc,c,at,id);pc.rag.wake();let r=null;if(h)r=this.slash(pc,at,h);else if((pc.hack=(pc.hack||0)+this.force(at,null,1))>2.6){pc.hack=0;r=this.any(pc,at,this.flat(),this.push());this.feel(.8,!!r)}else this.feel(pc.hack/2.6,false);if(!pc.removed)pc.rag.kickAll(s*.4,.35,k*.4);if(!r)bleed(at.x,at.y,at.z,s,.1,k,5);return r}
+    pc.still=0;const T=/^leg/.test(pc.key)?1.6:/^arm/.test(pc.key)?.9:1.7;pc.hack=(pc.hack||0)+this.force(at,null,1);if(pc.hack<T){this.feel(pc.hack/T,false);for(const x of pc.O){x.x-=s*.4*DT;x.y-=.5*DT;x.z-=k*.4*DT}bleed(at.x,at.y,at.z,s,.1,k,4);return null}pc.hack=0;this.feel(T/2.6,true);return this.chunk(pc,at,this.flat(),this.push())?'piece':null},
   // you cut what you're looking at: the arm, the knee, the lump by the kerb. Whatever's lying within reach and closest to the middle of the screen
   aimAt(r){const o=cam.position,d=cam.getWorldDirection(new T3.Vector3()),t=new T3.Vector3();let b=null,m=1.1;const go=(x,q,bias)=>{const h=Math.hypot(x.x-player.x,x.z-player.z);if(h>r||x.y>player.y+1.75||h>.4&&Math.cos(angd(yaw,Math.atan2(x.x-player.x,x.z-player.z)))<.1)return;t.subVectors(x,o);const k=t.dot(d);if(k<=0)return;const e=t.addScaledVector(d,-k).length()+h*.12+bias;if(e<m){m=e;b={q,x}}},body=q=>{for(let i=0;i<NP;i++)if(!(q.lost&&q.lost[i]))go(q.rag.x[i],q,i===0||i===19?-.03:0)};
     for(const q of people)if(q.state==='dead'&&q.rag&&!q.removed&&Math.abs(q.x-player.x)<r+1&&Math.abs(q.z-player.z)<r+1)body(q);for(const D of this.dolls)if(Math.abs(D.x-player.x)<r+1&&Math.abs(D.z-player.z)<r+1)body(D);for(const q of Gore.limbs)if(q.look&&!q.tiny)go(q.X[0].clone().lerp(q.X[1],.5),q,.1);

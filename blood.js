@@ -96,9 +96,9 @@ const STAIN_GLSL=`
     float meat=vn(vBP.xy*900.+vBP.z*700.);
     if(hl>1e-6){
       // a slice: the edges pull apart, a pale line of fat, then red, then dark
-      float dd=length(q-sa*u)+(n3-.5)*.0016,wt=(.0062+.0034*kd)*(1.-u*u)*(.86+.28*vn(vec2(u*9.,sd*40.)))+.0006,op=smoothstep(wt+.0009,wt-.0009,dd);vec3 fl=mix(vec3(.24,.014,.013),vec3(.12,.005,.006),meat);
+      float dd=length(q-sa*u)+(n3-.5)*.0016,wt=(.0062+.0034*min(kd,2.)*(kd>2.5?.75:1.))*(1.-u*u)*(.86+.28*vn(vec2(u*9.,sd*40.)))+.0006,op=smoothstep(wt+.0009,wt-.0009,dd);vec3 fl=mix(vec3(.24,.014,.013),vec3(.12,.005,.006),meat);
       float lip=smoothstep(wt+.012,wt,dd)*(1.-op),core=smoothstep(wt*.62,wt*.1,length(q-sa*u-look*.007));
-      diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.045,.002,.003),vec3(.2,.016,.014),skn),lip*.85*(1.-hr*.5));fl=mix(fl,vec3(.46,.24,.1),smoothstep(wt*.72,wt*.94,dd)*skn*.75);fl=mix(fl,vec3(.012,.0008,.001),core);
+      diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.045,.002,.003),vec3(.2,.016,.014),skn),lip*.85*(1.-hr*.5));fl=mix(fl,vec3(.46,.24,.1),smoothstep(wt*.72,wt*.94,dd)*skn*.75);fl=mix(fl,vec3(.012,.0008,.001),core);if(kd>2.5)fl=mix(fl,mix(vec3(.34,.24,.15),vec3(.16,.02,.016),smoothstep(.3,.75,meat*.6+n3*.5)),smoothstep(wt*.42,wt*.16,length(q-sa*u-look*.006))*smoothstep(.62,.3,abs(u+(n2-.5)*.5))*.85);
       diffuseColor.rgb=mix(diffuseColor.rgb,fl,op);wetAmt+=lip*1.4+op*2.6;wH+=.0011*exp(-pow((dd-wt*1.25)/(wt*.4+.001),2.))-(.003+.0015*kd)*smoothstep(wt,wt*.35,dd);
     }else{
       // a bullet hole. kd 0 going in: small and round, scraped at the edge. 1 coming out: bigger, torn open. 2 one shotgun pellet
