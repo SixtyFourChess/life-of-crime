@@ -172,7 +172,7 @@ function buildWorld(scene){
   addPlace('fixer','The Fixer',...at(7,5,2));addPlace('fixer','The Fixer',...at(2,4,0));
   for(const[i,j]of[[6,6],[3,3],[1,5],[8,1]])places.push({type:'garage',name:'Respray',x:blocks[i][j].x,z:blocks[i][j].z,ready:0,r:4,big:true});
   if(RJ>=0)buildRiver(scene,lamps);buildField(scene);cityExtras(scene);if(EXTRAS[LANDID])EXTRAS[LANDID](scene);
-  {const n=lamps.length,a=new T3.InstancedMesh(new T3.BoxGeometry(.34,.06,.2),bulbMat,n),p=new T3.InstancedMesh(flatQuad,poolMat,n),m=new T3.Matrix4();lamps.forEach(([x,z],i)=>{a.setMatrixAt(i,m.makeTranslation(x,5.36,z));p.setMatrixAt(i,m.makeScale(9,1,9).setPosition(x,.17,z))});a.frustumCulled=p.frustumCulled=false;p.renderOrder=2;scene.add(a,p)}
+  {const n=lamps.length,a=new T3.InstancedMesh(new T3.BoxGeometry(.34,.06,.2),bulbMat,n),p=new T3.InstancedMesh(flatQuad,poolMat,n),m=new T3.Matrix4();lamps.forEach(([x,z],i)=>{a.setMatrixAt(i,m.makeTranslation(x,5.36,z));p.setMatrixAt(i,m.makeScale(9,1,9).setPosition(x,.17,z))});a.frustumCulled=p.frustumCulled=false;p.renderOrder=2;scene.add(a,p);lamps.lit=[a,p]}
   return{sea,foam,lamps};
 }
 // ---- solid things

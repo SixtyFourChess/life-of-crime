@@ -94,7 +94,7 @@ const FEEL={hatch:{t:1.1,mu:16,s:1,rw:0},hybrid:{t:1.4,mu:16.3,s:1,rw:0},suv:{t:
 const massOf=c=>(FEEL[c.D.m]||FEEL.hybrid).t/1.4,tyreCurve=a=>Math.sin(1.45*Math.atan(14*a));
 // your car: each axle grips until it's asked for too much, and speeding up, braking and cornering all share the same grip
 Car.prototype.tyres=function(dt,thr,st,hb,boost,tuned,max,sand,wet){const H=FEEL[this.D.m]||FEEL.hybrid,w0=CARS[this.D.m]?.w,wb=w0?w0[0][2]-w0[1][2]:2.7,b=wb/2,MU=H.mu*(1-.2*wet)*(sand?.62:1)*(1-.1*(this.bent||0)),power=this.hp<50?lerp(.55,1,Math.max(0,this.hp)/50):1,acc=this.acc*.85*(1+tuned*.22)*power;
-  const v=this.speed;{const d=st-this.steer,k=(st===0||Math.sign(st)!==Math.sign(this.steer)?7.5:4.6)*dt;this.steer+=cl(d,-k,k)}
+  const v=this.speed;{const d=st-this.steer,k=(st===0||Math.sign(st)!==Math.sign(this.steer)?7.5:4.6)*cl(1.25-.14*H.t,.62,1.1)*dt;this.steer+=cl(d,-k,k)}
   const n=Math.max(1,Math.ceil(dt/.006)),q=dt/n;let vx=this.vx,vz=this.vz,h=this.h,r=this.av,aF=this.aF||0,aE=0,vf=0,ve=0,dl=0;
   for(let i=0;i<n;i++){const s=Math.sin(h),c=Math.cos(h);vf=vx*s+vz*c;ve=vx*c-vz*s;const V=Math.abs(vf),sg=vf<0?-1:1;
     // the faster you go the less the wheels turn, and they follow a slide on their own
@@ -112,7 +112,7 @@ Car.prototype.tyres=function(dt,thr,st,hb,boost,tuned,max,sand,wet){const H=FEEL
     if(thr===0&&Math.abs(vf)<.22)vf=0;if(hb&&V<.4)vf=0;vx=vf*s+ve*c;vz=vf*c-ve*s;h+=r*q}
   this.vx=vx;this.vz=vz;this.h=h;this.av=cl(r,-6,6);this.wa=dl;this.aF=damp(this.aF||0,aF,14,dt);this.aE=damp(this.aE||0,aE,14,dt);this.skid=v>2?Math.abs(ve-b*r):0;
   // the body leans on its springs, and rocks once when you stop
-  const pT=cl(-this.aF*.0042*H.s,-.07,.1)*(v<.3&&!thr?0:1),rT=cl(this.aE*.0058*H.s,-.16,.16);this.pV=((this.pV||0)+(pT-this.pitch)*85*dt)*Math.exp(-dt*7.5);this.rV=((this.rV||0)+(rT-this.roll)*70*dt)*Math.exp(-dt*7);this.pitch=cl(this.pitch+this.pV*dt,-.12,.14);this.roll=cl(this.roll+this.rV*dt,-.2,.2);
+  const pT=cl(-this.aF*.0056*H.s,-.09,.11)*(v<.3&&!thr?0:1),rT=cl(this.aE*.0072*H.s,-.18,.18);this.pV=((this.pV||0)+(pT-this.pitch)*85*dt)*Math.exp(-dt*7.5);this.rV=((this.rV||0)+(rT-this.roll)*70*dt)*Math.exp(-dt*7);this.pitch=cl(this.pitch+this.pV*dt,-.12,.14);this.roll=cl(this.roll+this.rV*dt,-.2,.2);
   this.brake=(thr<0&&vf>.5)||hb;return vf};
 
 // ---------------------------------------------------------------- the steering wheel, taken out of the cabin model so it can turn

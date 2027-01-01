@@ -44,7 +44,7 @@ const Past={t:0,tx:200,
     if((this.tx-=dt)<0){this.tx=R(260,520);if(G.mode==='play'&&!stars()&&!G.job)this.text()}
     if((this.t-=dt)>0)return;this.t=.4;
     // a gun in somebody's face is something they remember
-    const a=G.mode==='play'&&!G.car&&WEAPONS[G.wi].clip&&aimT>.3&&people.find(p=>p.kind==='civ'&&(p.state==='hands'||p.state==='cower')&&!p.pg&&!p.clerk&&!p.cap&&dist(p,player)<9&&Math.cos(angd(yaw,Math.atan2(p.x-player.x,p.z-player.z)))>.94);if(a&&!G.duty){a.pg=1;if(a.res||Math.random()<.5)Lives.wrong(a,'gun',15)}
+    const a=G.mode==='play'&&!G.car&&WEAPONS[G.wi].clip&&aimT>.3&&people.find(p=>p.kind==='civ'&&(p.state==='hands'||p.state==='cower'||p.state==='flee')&&!p.pg&&!p.clerk&&!p.cap&&dist(p,player)<9&&Math.cos(angd(yaw,Math.atan2(p.x-player.x,p.z-player.z)))>.94);if(a&&!G.duty){a.pg=1;if(a.res||Math.random()<.5)Lives.wrong(a,'gun',15)}
     // the driver you just pulled out
     const J=this.jk;if(J){if(G.time>J.t)this.jk=null;else{const p=people.find(q=>q.kind==='civ'&&q.lk&&J.lk&&q.lk[0]===J.lk[0]&&!q.res&&q.state!=='dead'&&dist(q,J.c)<9);if(p){this.jk=null;Lives.wrong(p,'jack',42)}}}}
 };
